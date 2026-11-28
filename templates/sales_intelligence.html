@@ -1,0 +1,973 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Intelligence | SEVA CRM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f5f7fb;
+            color: #263247;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .si-container {
+            padding: 28px;
+            margin: 115px 0 0;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .si-header, .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .si-header { margin-bottom: 24px; }
+
+        .si-header h1 {
+            font: 700 27px 'Outfit', sans-serif;
+            margin: 0;
+            color: #202d43;
+        }
+
+        .si-header p {
+            margin: 6px 0 0;
+            color: #8792a2;
+            font-size: 14px;
+        }
+
+        .si-tag {
+            background: #eaf1ff;
+            color: #315caa;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .si-panel {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(30,50,80,.04);
+            overflow: hidden;
+        }
+
+        .panel-head {
+            padding: 18px 21px;
+            border-bottom: 1px solid #e8edf4;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .panel-title > i {
+            color: #5278bd;
+            font-size: 19px;
+        }
+
+        .panel-title h2 {
+            margin: 0;
+            font: 600 18px 'Outfit', sans-serif;
+            color: #263b5c;
+        }
+
+        .panel-title p {
+            margin: 5px 0 0;
+            color: #8792a2;
+            font-size: 12px;
+        }
+
+        .si-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(140px, 1fr));
+            gap: 15px;
+            padding: 19px 21px;
+        }
+
+        .si-card {
+            background: #f7f9fc;
+            border: 1px solid #e8edf4;
+            border-radius: 11px;
+            padding: 16px;
+        }
+
+        .si-card .label {
+            color: #78869a;
+            font-size: 12px;
+        }
+
+        .si-card .value {
+            font: 700 24px 'Outfit', sans-serif;
+            margin-top: 8px;
+            color: #263b5c;
+        }
+
+        .si-card .icon {
+            float: right;
+            color: #5278bd;
+            font-size: 17px;
+        }
+
+        .si-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .si-controls label {
+            font-size: 12px;
+            color: #68778c;
+            font-weight: 600;
+        }
+
+        .si-search, .si-select {
+            padding: 9px 12px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            background: #fff;
+            color: #34445c;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .si-search { min-width: 210px; }
+
+        .si-search:focus, .si-select:focus {
+            border-color: #5278bd;
+            box-shadow: 0 0 0 2px rgba(82,120,189,.12);
+        }
+
+        .si-table-wrap {
+    max-height: 430px;
+    overflow: auto;
+    position: relative;
+    border-bottom: 1px solid #edf0f5;
+}
+.si-table-wrap .si-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.si-table-wrap .si-table {
+    min-width: 700px;
+}
+
+        .si-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .si-table th {
+            text-align: left;
+            color: #718096;
+            background: #f7f9fc;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 13px 17px;
+            white-space: nowrap;
+        }
+
+        .si-table td {
+            padding: 13px 17px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 12px;
+            color: #42516a;
+            vertical-align: middle;
+        }
+
+        .si-table tbody tr:hover { background: #f8faff; }
+
+        .si-pill {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .high, .likely {
+            background: #e5f6ed;
+            color: #21834e;
+        }
+
+        .medium {
+            background: #fff4dc;
+            color: #a66a0b;
+        }
+
+        .low, .unlikely {
+            background: #fdeaea;
+            color: #bd4545;
+        }
+
+        .neutral {
+            background: #eaf1ff;
+            color: #315caa;
+        }
+
+        .score-cell { min-width: 135px; }
+
+        .score-number {
+            font-weight: 700;
+            color: #263b5c;
+        }
+
+        .score-track {
+            height: 6px;
+            background: #e9eef6;
+            border-radius: 10px;
+            margin-top: 7px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: #5278bd;
+            border-radius: 10px;
+        }
+
+        .si-note {
+            padding: 0 21px 17px;
+            margin: 0;
+            color: #8792a2;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            padding: 18px 21px;
+        }
+
+        .metric {
+            background: #f7f9fc;
+            border: 1px solid #edf0f5;
+            padding: 12px;
+            border-radius: 9px;
+        }
+
+        .metric small {
+            display: block;
+            color: #78869a;
+            font-size: 11px;
+        }
+
+        .metric strong {
+            display: block;
+            margin-top: 7px;
+            color: #263b5c;
+            font-size: 16px;
+        }
+
+        .recommendation-summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(130px, 1fr));
+            gap: 13px;
+            padding: 18px 21px;
+        }
+
+        .recommendation-count {
+            background: #f7f9fc;
+            border: 1px solid #e8edf4;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .recommendation-count span {
+            display: block;
+            color: #78869a;
+            font-size: 11px;
+        }
+
+        .recommendation-count strong {
+            display: block;
+            color: #263b5c;
+            font: 700 22px 'Outfit', sans-serif;
+            margin-top: 6px;
+        }
+
+        .recommendation-groups {
+            padding: 0 21px 21px;
+        }
+
+        .recommendation-group {
+            border: 1px solid #e5eaf2;
+            border-radius: 11px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .recommendation-group summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: #fff;
+        }
+
+        .recommendation-group summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .recommendation-group summary:hover { background: #f8faff; }
+
+        .group-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #344b70;
+        }
+
+        .group-description {
+            margin-top: 5px;
+            font-size: 11px;
+            color: #8792a2;
+        }
+
+        .group-toggle {
+            color: #315caa;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .group-content {
+            border-top: 1px solid #edf0f5;
+            padding: 16px;
+        }
+
+        .action-box {
+            background: #eef4ff;
+            border: 1px solid #dce8fb;
+            border-radius: 9px;
+            padding: 13px;
+            margin-bottom: 14px;
+        }
+
+        .action-box strong {
+            display: block;
+            color: #315caa;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .action-box p {
+            color: #42516a;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 7px 0 0;
+        }
+
+        .si-empty {
+            text-align: center;
+            color: #8792a2 !important;
+            padding: 28px !important;
+        }
+
+        .si-error {
+            padding: 14px;
+            background: #fff0f0;
+            color: #a33b3b;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .section-space { margin-top: 22px; }
+
+        @media(max-width: 1050px) {
+            .si-kpis, .recommendation-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .metric-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media(max-width: 700px) {
+            .si-container { padding: 15px; }
+            .si-header h1 { font-size: 23px; }
+            .panel-head { align-items: flex-start; }
+            .si-controls { width: 100%; }
+            .si-search { flex: 1; min-width: 150px; }
+            .metric-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media(max-width: 420px) {
+            .si-kpis, .recommendation-summary, .metric-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+.si-recommendation-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.si-recommendation-group {
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.si-recommendation-group summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+}
+.si-recommendation-group summary::-webkit-details-marker {
+    display: none;
+}
+.si-recommendation-group summary::before {
+    content: "?";
+    font-size: 11px;
+    margin-right: 8px;
+}
+.si-recommendation-group[open] summary::before {
+    content: "?";
+}
+
+
+
+/* Lead Recommendations - full-width card layout */
+.si-recommendation-groups {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 13px;
+    margin: 18px 0 0;
+    box-sizing: border-box;
+}
+
+.si-recommendation-group {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    border: 1px solid #e5eaf2;
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(30, 50, 80, 0.05);
+}
+
+.si-recommendation-group > summary {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 58px;
+    padding: 15px 20px;
+    box-sizing: border-box;
+    cursor: pointer;
+    list-style: none;
+    background: #fff;
+    color: #344b70;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.si-recommendation-group > summary::-webkit-details-marker {
+    display: none;
+}
+
+.si-recommendation-group > summary::before {
+    content: "";
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    margin-right: 14px;
+    border-right: 2px solid #60758f;
+    border-bottom: 2px solid #60758f;
+    transform: rotate(-45deg);
+}
+
+.si-recommendation-group[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+.si-recommendation-group > summary span:first-of-type {
+    flex: 1;
+    color: #344b70;
+}
+
+.si-recommendation-group > summary span:last-of-type {
+    flex: 0 0 auto;
+}
+
+.si-recommendation-group .si-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    border-top: 1px solid #e5eaf2;
+}
+
+.si-recommendation-group[open] > summary {
+    background: #f8faff;
+}
+
+@media (max-width: 700px) {
+    .si-recommendation-group > summary {
+        padding: 13px 14px;
+    }
+}
+
+
+/* Keep shared CRM header visible */
+
+.sidebar {
+    left: 0 !important;
+}
+
+/* Keep page content clear of the fixed left sidebar */
+.si-container {
+    margin: 115px 0 0 290px !important;
+    width: calc(100% - 290px) !important;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        left: 0 !important;
+        width: 250px !important;
+    }
+
+    .si-container {
+        margin: 115px 0 0 250px !important;
+        width: calc(100% - 250px) !important;
+        padding: 16px !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+{% include 'sidebar.html' %}
+
+<main class="si-container">
+
+    <header class="si-header">
+        <div>
+            <h1>Sales Intelligence</h1>
+            <p>Lead scoring, conversion prediction and activity-based recommendations</p>
+        </div>
+        <span class="si-tag"><i class="fas fa-brain"></i>&nbsp; SEVA ML Insights</span>
+    </header>
+
+    {% if error %}
+    <div class="si-error">
+        <i class="fas fa-exclamation-circle"></i>
+        {{ error }}
+    </div>
+    {% endif %}
+    <!-- LEAD SCORING -->
+    <section class="si-panel">
+        <div class="panel-head">
+            <div class="panel-title">
+                <i class="fas fa-bullseye"></i>
+                <div>
+                    <h2>Lead Scoring</h2>
+                    <p>Random Forest lead scores generated from SEVA CRM data</p>
+                </div>
+            </div>
+
+            <div class="si-controls">
+                <input id="scoringSearch" class="si-search" type="search"
+                       placeholder="Search lead ID or customer...">
+            </div>
+        </div>
+
+        <div class="si-kpis">
+            <div class="si-card">
+                <i class="fas fa-users icon"></i>
+                <div class="label">Total Leads</div>
+                <div class="value">{{ total_leads }}</div>
+            </div>
+            <div class="si-card">
+                <i class="fas fa-user-clock icon"></i>
+                <div class="label">Active Leads</div>
+                <div class="value">{{ active_leads }}</div>
+            </div>
+            <div class="si-card">
+                <i class="fas fa-database icon"></i>
+                <div class="label">Inactive/Non-Active Leads</div>
+                <div class="value">{{ training_leads }}</div>
+            </div>
+            <div class="si-card">
+                <i class="fas fa-trophy icon"></i>
+                <div class="label">Close Wins</div>
+                <div class="value">{{ win_count }}</div>
+            </div>
+        </div>
+
+        <div class="si-table-wrap">
+            <table class="si-table" id="scoringTable">
+                <thead>
+                    <tr>
+                        <th>Lead ID</th>
+                        <th>Customer</th>
+                        <th>Lead Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in predictions %}
+                    <tr>
+                        <td>#{{ item.lead_id }}</td>
+                        <td>{{ item.customer|default:"Unnamed Lead" }}</td>
+                        <td class="score-cell">
+                            <span class="score-number">{{ item.lead_score|floatformat:1 }}/100</span>
+                            <div class="score-track">
+                                <div class="score-fill"
+                                     style="width:{{ item.lead_score }}%;"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="si-empty">No lead scores available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="si-note">
+            Scores are model estimates and should be used as decision-support indicators.
+        </p>
+    </section>
+
+    <!-- LEAD RECOMMENDATIONS -->
+    <section class="si-panel">
+        <div class="panel-head">
+            <div class="panel-title">
+                <i class="fas fa-lightbulb"></i>
+                <div>
+                    <h2>Lead Recommendations</h2>
+                    <p>Actionable recommendations based on recorded SEVA CRM activity</p>
+                </div>
+            </div>
+            <span class="si-tag">{{ active_leads }} Active Leads</span>
+        </div>
+
+        <div class="recommendation-summary">
+            {% for group in recommendation_counts %}
+            <div class="recommendation-count">
+                <span>{{ group.bucket }}</span>
+                <strong>{{ group.count }}</strong>
+            </div>
+            {% empty %}
+            <div class="recommendation-count">
+                <span>Recommendations</span>
+                <strong>0</strong>
+            </div>
+            {% endfor %}
+        </div>
+
+        
+<div class="si-recommendation-groups">
+    {% for group in recommendation_counts %}
+    <details class="si-recommendation-group">
+        <summary>
+            <span>{{ group.bucket }}</span>
+            <span class="si-pill neutral">{{ group.count }} Leads</span>
+        </summary>
+        <div class="si-table-wrap">
+            <table class="si-table">
+                <thead>
+                    <tr>
+                        <th>Recommendation</th>
+                        <th>Lead ID</th>
+                        <th>Customer</th>
+                        <th>RF Score</th>
+                        <th>Reason</th>
+                        <th>Recommended Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in group.leads %}
+                    <tr>
+                        <td><span class="si-pill neutral">{{ item.bucket }}</span></td>
+                        <td>#{{ item.lead_id }}</td>
+                        <td>{{ item.customer|default:"Unnamed Lead" }}</td>
+                        <td>{% if item.lead_score != None %}{{ item.lead_score|floatformat:1 }}/100{% else %}?{% endif %}</td>
+                        <td>{{ item.reason }}</td>
+                        <td>{{ item.recommended_action|default:"?" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="si-empty">No leads in this bucket.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+    {% empty %}
+    <div class="si-empty">No active lead recommendations available.</div>
+    {% endfor %}
+</div>
+
+    </section>
+
+    <!-- LEAD CONVERSION PREDICTION -->
+    <section class="si-panel">
+        <div class="panel-head">
+            <div class="panel-title">
+                <i class="fas fa-chart-pie"></i>
+                <div>
+                    <h2>Lead Conversion Prediction</h2>
+                    <p>Logistic Regression conversion probability and classification</p>
+                </div>
+            </div>
+
+            <div class="si-controls">
+                <label for="predictionFilter">Prediction</label>
+                <select id="predictionFilter" class="si-select">
+                    <option value="All">All</option>
+                    <option value="Likely">Likely</option>
+                    <option value="Unlikely">Unlikely</option>
+                </select>
+
+                <label for="classFilter">Class</label>
+                <select id="classFilter" class="si-select">
+                    <option value="All">All</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+
+                <input id="conversionSearch" class="si-search" type="search"
+                       placeholder="Search lead or customer...">
+            </div>
+        </div>
+
+        <div class="si-kpis">
+            <div class="si-card">
+                <i class="fas fa-arrow-trend-up icon"></i>
+                <div class="label">High Conversion</div>
+                <div class="value" id="highConversionCount">0</div>
+            </div>
+            <div class="si-card">
+                <i class="fas fa-equals icon"></i>
+                <div class="label">Medium Conversion</div>
+                <div class="value" id="mediumConversionCount">0</div>
+            </div>
+            <div class="si-card">
+                <i class="fas fa-arrow-trend-down icon"></i>
+                <div class="label">Low Conversion</div>
+                <div class="value" id="lowConversionCount">0</div>
+            </div>
+            <div class="si-card">
+                <i class="fas fa-list icon"></i>
+                <div class="label">Total Predictions</div>
+                <div class="value" id="totalConversionCount">0</div>
+            </div>
+        </div>
+
+        <div class="si-table-wrap">
+            <table class="si-table" id="conversionTable">
+                <thead>
+                    <tr>
+                        <th>Lead ID</th>
+                        <th>Customer</th>
+                        <th>Conversion Probability</th>
+                        <th>Prediction</th>
+                        <th>Conversion Class</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in predictions %}
+                    <tr
+                        data-prediction="{% if item.conversion.conversion == 1 %}Likely{% else %}Unlikely{% endif %}"
+                        data-class="{{ item.conversion.conversion_class|default:'' }}">
+                        <td>#{{ item.lead_id }}</td>
+                        <td>{{ item.customer|default:"Unnamed Lead" }}</td>
+                        <td>
+                            {% if item.conversion %}
+                                {{ item.conversion.conversion_probability|floatformat:1 }}%
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.conversion %}
+                                {% if item.conversion.conversion == 1 %}
+                                    <span class="si-pill likely">Likely</span>
+                                {% else %}
+                                    <span class="si-pill unlikely">Unlikely</span>
+                                {% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.conversion %}
+                                <span class="si-pill
+                                    {% if item.conversion.conversion_class == 'High' %}high
+                                    {% elif item.conversion.conversion_class == 'Medium' %}medium
+                                    {% else %}low{% endif %}">
+                                    {{ item.conversion.conversion_class }}
+                                </span>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="si-empty">No conversion predictions available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="si-note">
+            Conversion predictions are estimates based on the model's learned patterns, not guaranteed outcomes.
+        </p>
+    </section>
+
+</main>
+
+<script>
+(function () {
+    function attachSearch(inputId, tableId) {
+        const input = document.getElementById(inputId);
+        const table = document.getElementById(tableId);
+        if (!input || !table) return;
+
+        input.addEventListener("input", function () {
+            const term = this.value.toLowerCase().trim();
+
+            table.querySelectorAll("tbody tr").forEach(function (row) {
+                row.style.display = row.innerText.toLowerCase().includes(term)
+                    ? ""
+                    : "none";
+            });
+        });
+    }
+
+
+    // Lead Scoring: search specifically by Lead ID or Customer Name
+    const scoringSearch = document.getElementById("scoringSearch");
+    const scoringTable = document.getElementById("scoringTable");
+
+    if (scoringSearch && scoringTable) {
+        scoringSearch.addEventListener("input", function () {
+            const query = this.value.trim().toLowerCase().replace(/^#/, "");
+
+            scoringTable.querySelectorAll("tbody tr").forEach(function (row) {
+                const leadId = (row.cells[0]?.textContent || "")
+                    .trim().toLowerCase().replace(/^#/, "");
+                const customer = (row.cells[1]?.textContent || "")
+                    .trim().toLowerCase();
+
+                row.style.display =
+                    !query || leadId.includes(query) || customer.includes(query)
+                        ? ""
+                        : "none";
+            });
+        });
+    }
+
+    attachSearch("conversionSearch", "conversionTable");
+
+    const predictionFilter = document.getElementById("predictionFilter");
+    const classFilter = document.getElementById("classFilter");
+    const conversionSearch = document.getElementById("conversionSearch");
+    const conversionTable = document.getElementById("conversionTable");
+
+    function updateConversionFilters() {
+        if (!conversionTable) return;
+
+        const prediction = predictionFilter.value;
+        const conversionClass = classFilter.value;
+        const search = conversionSearch.value.toLowerCase().trim();
+
+        conversionTable.querySelectorAll("tbody tr").forEach(function (row) {
+            const matchesPrediction =
+                prediction === "All" || row.dataset.prediction === prediction;
+
+            const matchesClass =
+                conversionClass === "All" || row.dataset.class === conversionClass;
+
+            const matchesSearch =
+                row.innerText.toLowerCase().includes(search);
+
+            row.style.display =
+                matchesPrediction && matchesClass && matchesSearch ? "" : "none";
+        });
+    }
+
+    if (predictionFilter) predictionFilter.addEventListener("change", updateConversionFilters);
+    if (classFilter) classFilter.addEventListener("change", updateConversionFilters);
+    if (conversionSearch) conversionSearch.addEventListener("input", updateConversionFilters);
+
+    // Count conversion classes from the actual rendered prediction records.
+    const conversionRows = conversionTable
+        ? Array.from(conversionTable.querySelectorAll("tbody tr"))
+        : [];
+
+    const counts = { High: 0, Medium: 0, Low: 0 };
+    let total = 0;
+
+    conversionRows.forEach(function (row) {
+        const classification = row.dataset.class;
+        if (Object.prototype.hasOwnProperty.call(counts, classification)) {
+            counts[classification]++;
+            total++;
+        }
+    });
+
+    document.getElementById("highConversionCount").textContent = counts.High;
+    document.getElementById("mediumConversionCount").textContent = counts.Medium;
+    document.getElementById("lowConversionCount").textContent = counts.Low;
+    document.getElementById("totalConversionCount").textContent = total;
+
+    document.querySelectorAll(".recommendation-group").forEach(function (group) {
+        const summary = group.querySelector("summary");
+        const toggle = summary && summary.querySelector(".group-toggle");
+        if (!toggle) return;
+
+        group.addEventListener("toggle", function () {
+            toggle.innerHTML = group.open
+                ? 'Hide leads <i class="fas fa-chevron-up"></i>'
+                : 'View leads <i class="fas fa-chevron-down"></i>';
+        });
+    });
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+
+

@@ -13,7 +13,7 @@ class SevaInvoiceAdapter:
 
     @staticmethod
     def _normalize_name(value):
-        return re.sub(r"\\s+", " ", str(value or "")).strip().casefold()
+        return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
 
     def get_universal_invoice_products(self):
         catalogue = {}

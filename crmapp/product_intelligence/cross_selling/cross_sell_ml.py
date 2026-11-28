@@ -1,4 +1,3 @@
-
 from collections import defaultdict
 
 import pandas as pd
@@ -10,7 +9,7 @@ class CrossSellMLEngine:
 
     def __init__(
         self,
-        min_support=0.02,
+        min_support=0.002,
         min_confidence=0.20,
         min_lift=1.0,
     ):
@@ -25,100 +24,101 @@ class CrossSellMLEngine:
         self.min_confidence = min_confidence
         self.min_lift = min_lift
         self.rules_ = pd.DataFrame()
+        self.training_basket_count_ = 0
+        self.training_product_count_ = 0
 
     @staticmethod
-    def _customer_key(record):
-        crm = str(record.get("source_crm") or "unknown_crm").strip().lower()
+    def _crm_key(record, source_crm=None):
+        value = record.get("source_crm") or source_crm or "unknown_crm"
+        return str(value).strip().lower()
 
-        # Preserve CRM, customer, and transaction boundaries.
-        customer_id = record.get("customer_id")
-        customer = (
-            str(customer_id).strip()
-            if customer_id is not None and str(customer_id).strip()
-            else None
-        )
-
-        service_id = record.get("service_id")
-        if service_id is not None and str(service_id).strip():
-            return crm, customer, "service", str(service_id).strip()
-
-        transaction_id = record.get("transaction_id")
-        if transaction_id is not None and str(transaction_id).strip():
-            return crm, customer, "transaction", str(transaction_id).strip()
-
-        # Never merge separate purchases into one basket. Records without a
-        # transaction identifier cannot safely establish co-purchase evidence.
+    @classmethod
+    def _basket_key(cls, record, source_crm=None):
+        """Return a typed, CRM-scoped key for a genuine purchase transaction."""
+        crm = cls._crm_key(record, source_crm)
+        for field in ("service_id", "transaction_id", "quotation_id", "invoice_id"):
+            value = record.get(field)
+            if value is not None and str(value).strip():
+                return crm, field, str(value).strip()
         return None
 
-    @staticmethod
-    def _product_key(record):
-        product_id = record.get("product_id")
-        crm = str(record.get("source_crm") or "unknown_crm").strip().lower()
-        product_id = record.get("source_product_id", product_id)
+    @classmethod
+    def _customer_key(cls, record, source_crm=None):
+        """Return a CRM-scoped customer identity; never use it as a purchase basket."""
+        customer_id = record.get("customer_id")
+        if customer_id is None or not str(customer_id).strip():
+            return None
+        return cls._crm_key(record, source_crm), str(customer_id).strip()
+
+    @classmethod
+    def _product_key(cls, record, source_crm=None):
+        explicit_key = record.get("product_key")
+        if explicit_key is not None and str(explicit_key).strip():
+            return str(explicit_key).strip()
+
+        product_id = record.get("source_product_id")
+        if product_id is None or not str(product_id).strip():
+            product_id = record.get("product_id")
 
         if product_id is None or not str(product_id).strip():
             return None
 
-        return str(record.get("product_key") or f"{crm}:{product_id}")
+        return f"{cls._crm_key(record, source_crm)}:{str(product_id).strip()}"
 
     def fit(self, purchase_records, source_crm=None):
-        if source_crm is not None:
-            requested_crm = str(source_crm).strip().lower()
-            purchase_records = [
-                record for record in purchase_records
-                if str(record.get("source_crm") or "unknown_crm").strip().lower()
-                == requested_crm
-            ]
-        """Learn association rules from customer-product purchase history."""
+        """Learn association rules from transaction-level purchase records.
+
+        Records without a genuine transaction/basket identifier are excluded:
+        customer identity alone is not evidence that products were bought together.
+        An explicit source_crm supplies identity for records that omit that field.
+        """
+        normalised_records = []
+
+        for original in purchase_records:
+            if not isinstance(original, dict):
+                continue
+
+            record = dict(original)
+            record_crm = record.get("source_crm")
+
+            if source_crm is not None:
+                requested_crm = str(source_crm).strip().lower()
+                if record_crm is not None and str(record_crm).strip():
+                    if str(record_crm).strip().lower() != requested_crm:
+                        continue
+                else:
+                    record["source_crm"] = requested_crm
+
+            normalised_records.append(record)
+
         baskets = defaultdict(set)
 
-        for record in purchase_records:
-            if not isinstance(record, dict):
+        for record in normalised_records:
+            basket_key = self._basket_key(record, source_crm)
+            product_key = self._product_key(record, source_crm)
+
+            if basket_key is None or product_key is None:
                 continue
 
-            product = self._product_key(record)
-            if product is None:
-                continue
+            baskets[basket_key].add(product_key)
 
-            crm = str(
-                record.get("source_crm") or source_crm or "unknown_crm"
-            ).strip().lower()
-
-            transaction_id = (
-                record.get("service_id")
-                or record.get("transaction_id")
-                or record.get("quotation_id")
-                or record.get("invoice_id")
-            )
-
-            if transaction_id is not None:
-                basket_key = (crm, "transaction", str(transaction_id))
-            else:
-                customer = self._customer_key(record)
-                if customer is None:
-                    continue
-                basket_key = (crm, "customer", str(customer))
-
-            baskets[basket_key].add(product)
-
-        if len(baskets) < 2:
-            self.rules_ = pd.DataFrame()
-            return self
-
+        # Single-product transactions contribute to support calculations.
+        self.training_basket_count_ = len(baskets)
         products = sorted({
             product
-            for basket in baskets.values()
-            for product in basket
+            for basket_products in baskets.values()
+            for product in basket_products
         })
+        self.training_product_count_ = len(products)
 
-        if len(products) < 2:
+        if len(baskets) < 2 or len(products) < 2:
             self.rules_ = pd.DataFrame()
             return self
 
         matrix = pd.DataFrame(
             [
-                [product in baskets[customer] for product in products]
-                for customer in baskets
+                [product in basket_products for product in products]
+                for basket_products in baskets.values()
             ],
             columns=products,
             dtype=bool,
@@ -154,14 +154,11 @@ class CrossSellMLEngine:
 
     def recommend(self, purchased_product_keys, limit=10):
         """Recommend unseen products supported by learned association rules."""
-        if limit < 1:
+        if limit < 1 or self.rules_.empty:
             return []
 
         purchased = {str(key) for key in purchased_product_keys}
         scores = {}
-
-        if self.rules_.empty:
-            return []
 
         for _, rule in self.rules_.iterrows():
             source = next(iter(rule["antecedents"]))
@@ -181,7 +178,8 @@ class CrossSellMLEngine:
                 },
             )
 
-            item["source_products"].append(source)
+            if source not in item["source_products"]:
+                item["source_products"].append(source)
 
             if (
                 rule["confidence"] > item["confidence"]

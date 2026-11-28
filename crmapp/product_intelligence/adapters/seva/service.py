@@ -1,6 +1,6 @@
 """SEVA service-product adapter; shared engine remains CRM-independent."""
 
-from crmapp.models import ServiceProduct
+from crmapp.models import ServiceProduct, customer_details, lead_management
 from crmapp.product_intelligence.universal_features.product_identity import (
     UniversalProductIdentity,
 )
@@ -18,6 +18,7 @@ class SevaServiceAdapter:
             "product__category",
             "service_id",
             "service__customer_id",
+            "service__customer__customer_type",
             "service__service_date",
             "service__lead_date",
             "service__service_subject",
@@ -47,6 +48,7 @@ class SevaServiceAdapter:
                 "source_crm": self.SOURCE_CRM,
                 "history_source": "Service",
                 "customer_id": record["service__customer_id"],
+                "customer_type": record["service__customer__customer_type"],
                 "service_id": record["service_id"],
                 "transaction_id": record["service_id"],
                 "service_date": service_date,
@@ -88,3 +90,47 @@ class SevaServiceAdapter:
             })
 
         return results
+
+    def get_customer_profile(self, customer_id):
+        """Return normalized customer and latest linked lead profile."""
+        customer = customer_details.objects.filter(
+            pk=customer_id
+        ).only(
+            "customerid", "customer_type", "primarycontact"
+        ).first()
+
+        if customer is None:
+            return None
+
+        lead = None
+        contact = getattr(customer, "primarycontact", None)
+        if contact:
+            lead = lead_management.objects.filter(
+                primarycontact=contact
+            ).order_by("-enquirydate").only(
+                "customersegment", "maincategory", "subcategory",
+                "customer_type"
+            ).first()
+
+        customer_type = (
+            (customer.customer_type or "").strip()
+            or ((lead.customer_type or "").strip() if lead else "")
+            or None
+        )
+
+        attributes = {}
+        requirements = []
+        if lead:
+            for field in ("customersegment", "maincategory", "subcategory"):
+                value = (getattr(lead, field, None) or "").strip()
+                if value:
+                    attributes[field] = value
+                    requirements.append(value)
+
+        return {
+            "source_crm": self.SOURCE_CRM,
+            "customer_id": customer.pk,
+            "customer_type": customer_type,
+            "requirements": requirements,
+            "attributes": attributes,
+        }

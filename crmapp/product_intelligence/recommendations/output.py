@@ -138,6 +138,14 @@ class ProductRecommendationOutput:
             "ml_support": recommendation.get("ml_support"),
             "ml_confidence": recommendation.get("ml_confidence"),
             "ml_lift": recommendation.get("ml_lift"),
+            "cf_similarity": recommendation.get("cf_similarity"),
+            "cf_score": recommendation.get("cf_score"),
+            "cf_source_products": recommendation.get(
+                "cf_source_products", []
+            ),
+            "cf_supporting_customer_count": recommendation.get(
+                "cf_supporting_customer_count", 0
+            ),
             "source_products": recommendation.get(
                 "source_products", []
             ),

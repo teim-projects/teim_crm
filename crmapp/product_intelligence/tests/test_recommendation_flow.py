@@ -1,4 +1,4 @@
-
+﻿
 import unittest
 
 from crmapp.product_intelligence.universal_features.customer_product_features import (
@@ -464,4 +464,41 @@ class TestRecommendationFlow(unittest.TestCase):
             cross_sells[0]["relationship_strength"], 80
         )
 
+
+
+    def test_hybrid_score_combines_fp_growth_and_cf(self):
+        result = ProductScoringEngine.score_hybrid_evidence({
+            "fp_growth": {"confidence": 0.8, "lift": 2.0},
+            "collaborative_filtering": {"similarity": 0.7},
+        })
+        self.assertEqual(result["score"], 73)
+        self.assertEqual(len(result["reasons"]), 3)
+
+    def test_hybrid_score_supports_fp_growth_only(self):
+        result = ProductScoringEngine.score_hybrid_evidence({
+            "fp_growth": {"confidence": 0.5, "lift": 1.0},
+            "collaborative_filtering": {},
+        })
+        self.assertEqual(result["score"], 20)
+
+    def test_hybrid_score_supports_cf_only(self):
+        result = ProductScoringEngine.score_hybrid_evidence({
+            "fp_growth": {},
+            "collaborative_filtering": {"similarity": 0.6},
+        })
+        self.assertEqual(result["score"], 18)
+
+    def test_hybrid_score_is_capped_at_100(self):
+        result = ProductScoringEngine.score_hybrid_evidence({
+            "fp_growth": {"confidence": 1.0, "lift": 10.0},
+            "collaborative_filtering": {"similarity": 1.0},
+        })
+        self.assertEqual(result["score"], 100)
+
+    def test_hybrid_score_clamps_negative_evidence(self):
+        result = ProductScoringEngine.score_hybrid_evidence({
+            "fp_growth": {"confidence": -1.0, "lift": -2.0},
+            "collaborative_filtering": {"similarity": -1.0},
+        })
+        self.assertEqual(result["score"], 0)
 

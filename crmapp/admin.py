@@ -51,3 +51,27 @@ class UserAdmin(BaseUserAdmin):
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
 admin.site.register(MessageTemplates)
+from .models import ProductClassification
+
+
+@admin.register(ProductClassification)
+class ProductClassificationAdmin(admin.ModelAdmin):
+    list_display = (
+        "source_crm",
+        "source_product_id",
+        "classification",
+        "is_recommendable",
+        "updated_at",
+    )
+
+    list_filter = (
+        "source_crm",
+        "classification",
+        "is_recommendable",
+    )
+
+    search_fields = (
+        "source_product_id",
+        "source_crm",
+    )
+

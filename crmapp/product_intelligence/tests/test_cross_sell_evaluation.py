@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 
 from crmapp.product_intelligence.cross_selling.cross_sell_evaluation import (
     evaluate_cross_sell_model,
@@ -27,7 +27,49 @@ def make_records():
     return records
 
 
+
+
 class CrossSellEvaluationTests(unittest.TestCase):
+
+    def test_second_crm_learns_and_recommends_using_its_own_product_keys(self):
+        from crmapp.product_intelligence.cross_selling.cross_sell_ml import (
+            CrossSellMLEngine,
+        )
+
+        records = []
+        # Eight of ten independent transactions contain both products 101 and 202.
+        for i in range(8):
+            for product_id in (101, 202):
+                records.append({
+                    "source_crm": "crm_beta",
+                    "customer_id": f"customer_{i}",
+                    "transaction_id": f"transaction_{i}",
+                    "product_id": product_id,
+                })
+
+        # The remaining two transactions contain products 101 and 303.
+        for i in range(8, 10):
+            for product_id in (101, 303):
+                records.append({
+                    "source_crm": "crm_beta",
+                    "customer_id": f"customer_{i}",
+                    "transaction_id": f"transaction_{i}",
+                    "product_id": product_id,
+                })
+
+        model = CrossSellMLEngine(
+            min_support=0.1,
+            min_confidence=0.2,
+            min_lift=1.0,
+        ).fit(records, source_crm="crm_beta")
+
+        predictions = model.recommend({"crm_beta:101"}, limit=5)
+
+        self.assertFalse(model.rules_.empty)
+        self.assertTrue(
+            any(item["product_key"] == "crm_beta:202" for item in predictions),
+            "The shared engine should recommend product 202 for crm_beta:101.",
+        )
 
     def test_training_does_not_merge_separate_transactions_for_one_customer(self):
         from crmapp.product_intelligence.cross_selling.cross_sell_ml import CrossSellMLEngine

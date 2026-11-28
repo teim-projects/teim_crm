@@ -1932,10 +1932,20 @@ def notification_read(request, pk):
     notification.is_read = True
     notification.save()
 
-    return redirect(
-        "material_request_detail",
-        pk=notification.related_request.id
-    )
+    # Sales Intelligence alerts always open the Sales Intelligence page.
+    if (
+        notification.title.startswith("??")
+        or notification.title.startswith("Sales Intelligence:")
+    ):
+        return redirect("sales_intelligence")
+
+    if notification.related_request_id:
+        return redirect(
+            "material_request_detail",
+            pk=notification.related_request_id
+        )
+
+    return redirect("sales_intelligence")
 
 
 def notification_context(request):

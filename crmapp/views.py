@@ -34,7 +34,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
 
-from crmapp.models import ServiceProductFrequency   # âœ… IMPORTANT
+from crmapp.models import ServiceProductFrequency   # Ã¢Å“â€¦ IMPORTANT
 
 from .forms import (
     InventoryServiceForm,
@@ -1164,14 +1164,14 @@ def export_customer_excel(request):
 
 @login_required
 def product_list(request):
-    # ðŸ·ï¸ Get filters
+    # Ã°Å¸ÂÂ·Ã¯Â¸Â Get filters
     category_filter = request.GET.get('category', 'all')
     search_query = request.GET.get('search', '').strip()
 
-    # ðŸ§­ Base queryset
+    # Ã°Å¸Â§Â­ Base queryset
     products = Product.objects.all()
 
-    # ðŸ” Search filter
+    # Ã°Å¸â€Â Search filter
     if search_query:
         products = products.filter(
             Q(product_name__icontains=search_query) |
@@ -1179,19 +1179,19 @@ def product_list(request):
             Q(category__icontains=search_query)
         )
 
-    # ðŸ·ï¸ Category filter
+    # Ã°Å¸ÂÂ·Ã¯Â¸Â Category filter
     if category_filter and category_filter != 'all':
         products = products.filter(category=category_filter)
 
-    # ðŸ“„ Pagination
+    # Ã°Å¸â€œâ€ž Pagination
     paginator = Paginator(products, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
-    # ðŸ—‚ï¸ Category list
+    # Ã°Å¸â€”â€šÃ¯Â¸Â Category list
     categories = [choice[0] for choice in Product.CATEGORY_CHOICES]
 
-    # ðŸ§© Context
+    # Ã°Å¸Â§Â© Context
     context = {
         'page_obj': page_obj,
         'categories': categories,
@@ -1254,7 +1254,7 @@ from decimal import Decimal
 from datetime import datetime
 from django.utils import timezone
 from django.shortcuts import render, redirect
-from crmapp.models import ServiceProductFrequency   # âœ… IMPORTANT
+from crmapp.models import ServiceProductFrequency   # Ã¢Å“â€¦ IMPORTANT
 
 import json
 from decimal import Decimal
@@ -1361,20 +1361,20 @@ def service_management_create(request):
             # -------------------------
             selected_products_json = request.POST.get('selected_products_json', '[]')
             
-            print("ðŸ“¦ RAW JSON:", selected_products_json)
+            print("Ã°Å¸â€œÂ¦ RAW JSON:", selected_products_json)
             
             if selected_products_json:
                 selected_products = json.loads(selected_products_json)
             else:
                 selected_products = []
 
-            print("ðŸ“¦ PARSED:", selected_products)
+            print("Ã°Å¸â€œÂ¦ PARSED:", selected_products)
 
             # -------------------------
             # SAVE LOOP (WITH SUB-ITEMS SUPPORT)
             # -------------------------
             for item in selected_products:
-                print("ðŸ‘‰ ITEM:", item)
+                print("Ã°Å¸â€˜â€° ITEM:", item)
 
                 product_id = item.get("p_id")
                 frequency = item.get("frequency")
@@ -1388,14 +1388,14 @@ def service_management_create(request):
 
                 # Skip if no product_id
                 if not product_id:
-                    print("âŒ skip - no product_id")
+                    print("Ã¢ÂÅ’ skip - no product_id")
                     continue
 
                 # Get product
                 try:
                     product = Product.objects.get(pk=product_id)
                 except Product.DoesNotExist:
-                    print(f"âŒ product not found for id: {product_id}")
+                    print(f"Ã¢ÂÅ’ product not found for id: {product_id}")
                     continue
 
                 # -----------------------------------
@@ -1418,10 +1418,10 @@ def service_management_create(request):
                             gst_percentage=Decimal(str(gst_val)),
                         )
 
-                        print(f"âœ… PRODUCT SAVED: {product.product_name}")
+                        print(f"Ã¢Å“â€¦ PRODUCT SAVED: {product.product_name}")
 
                     except Exception as e:
-                        print("âŒ PRODUCT SAVE ERROR:", e)
+                        print("Ã¢ÂÅ’ PRODUCT SAVE ERROR:", e)
 
                 # -----------------------------------
                 # SAVE SUB ITEMS
@@ -1429,13 +1429,13 @@ def service_management_create(request):
                 if service_product:
                     sub_items = item.get("items", [])
 
-                    print("ðŸ“¦ SUB ITEMS:", sub_items)
+                    print("Ã°Å¸â€œÂ¦ SUB ITEMS:", sub_items)
 
                     for sub_item in sub_items:
                         required_item_id = sub_item.get("required_item_id")
 
                         if not required_item_id:
-                            print("âŒ No required_item_id")
+                            print("Ã¢ÂÅ’ No required_item_id")
                             continue
 
                         try:
@@ -1451,18 +1451,18 @@ def service_management_create(request):
                             )
 
                             print(
-                                f"âœ… SUB ITEM SAVED: "
+                                f"Ã¢Å“â€¦ SUB ITEM SAVED: "
                                 f"{required_item.item_name}"
                             )
 
                         except ProductRequiredItem.DoesNotExist:
                             print(
-                                f"âŒ Required item not found: "
+                                f"Ã¢ÂÅ’ Required item not found: "
                                 f"{required_item_id}"
                             )
 
                         except Exception as e:
-                            print("âŒ SUB ITEM SAVE ERROR:", e)
+                            print("Ã¢ÂÅ’ SUB ITEM SAVE ERROR:", e)
 
                 # -----------------------------------
                 # SAVE FREQUENCY (with duration_months)
@@ -1470,7 +1470,7 @@ def service_management_create(request):
                 freq_raw = str(frequency or "").strip().lower()
 
                 if not freq_raw:
-                    print("âŒ No frequency")
+                    print("Ã¢ÂÅ’ No frequency")
                     continue
 
                 if freq_raw.isdigit():
@@ -1486,7 +1486,7 @@ def service_management_create(request):
                     freq_int = 365
 
                 else:
-                    print("âŒ INVALID FREQUENCY:", freq_raw)
+                    print("Ã¢ÂÅ’ INVALID FREQUENCY:", freq_raw)
                     continue
 
                 # SAVE FREQUENCY
@@ -1509,18 +1509,18 @@ def service_management_create(request):
                         selected_months=selected_months_val
                     )
 
-                    print(f"ðŸ”¥ FREQUENCY SAVED: {product.product_name} - {frequency_value}, duration: {duration_months} months, months: {selected_months_val}")
+                    print(f"Ã°Å¸â€Â¥ FREQUENCY SAVED: {product.product_name} - {frequency_value}, duration: {duration_months} months, months: {selected_months_val}")
                 except Exception as e:
-                    print("âŒ FREQUENCY SAVE ERROR:", e)
+                    print("Ã¢ÂÅ’ FREQUENCY SAVE ERROR:", e)
                     continue
 
-            # âœ… REPLACED: Now redirect to display page with success message
-            print("âœ… Service management record created successfully")
+            # Ã¢Å“â€¦ REPLACED: Now redirect to display page with success message
+            print("Ã¢Å“â€¦ Service management record created successfully")
             messages.success(request, "Service Management Record Created Successfully")
             return redirect('display_service_management')   # <-- Changed line
 
         except Exception as e:
-            print("âŒ ERROR in service_management_create:", str(e))
+            print("Ã¢ÂÅ’ ERROR in service_management_create:", str(e))
             import traceback
             traceback.print_exc()
             return render(request, 'service_management.html', {
@@ -1653,7 +1653,7 @@ def create_complaint_service(request):
 
             subject = request.POST.get('subject') or f"Complaint Service - {customer.fullname}"
 
-            # Create complaint service management object with strictly â‚¹0 cost
+            # Create complaint service management object with strictly Ã¢â€šÂ¹0 cost
             complaint_service_obj = service_management.objects.create(
                 customer=customer,
                 branch=branch_obj,
@@ -1708,7 +1708,7 @@ def create_complaint_service(request):
                 customer_address=complaint_service_obj.address or customer.shifttopartyaddress,
                 payment_amount=Decimal('0.00'),
                 customer_payment_status="Free / Complaint",
-                work_description=f"COMPLAINT SERVICE (â‚¹0 Cost): {complaint_reason}",
+                work_description=f"COMPLAINT SERVICE (Ã¢â€šÂ¹0 Cost): {complaint_reason}",
             )
             if tech_objs:
                 work.technician.set(tech_objs)
@@ -1727,14 +1727,14 @@ def create_complaint_service(request):
                 parent_visit.complaint_service = complaint_service_obj
                 parent_visit.save(update_fields=['has_complaint', 'complaint_reason', 'complaint_service'])
 
-            messages.success(request, f"Complaint Service '{complaint_service_obj.service_subject}' created successfully with â‚¹0 cost!")
+            messages.success(request, f"Complaint Service '{complaint_service_obj.service_subject}' created successfully with Ã¢â€šÂ¹0 cost!")
             
             if parent_amc:
                 return redirect('amc:detail', pk=parent_amc.pk)
             return redirect('display_service_management')
 
         except Exception as e:
-            print("âŒ ERROR in create_complaint_service:", e)
+            print("Ã¢ÂÅ’ ERROR in create_complaint_service:", e)
             import traceback
             traceback.print_exc()
             messages.error(request, f"Error creating Complaint Service: {e}")
@@ -1804,11 +1804,11 @@ def approve_service(request, id):
             'message': 'This service is already approved.',
         })
 
-    # Attempt stock deduction â€” returns {'warnings': [...], 'errors': [...], 'blocked': bool}
+    # Attempt stock deduction Ã¢â‚¬â€ returns {'warnings': [...], 'errors': [...], 'blocked': bool}
     result = deduct_stock_for_service(service, request.user)
 
     if result.get('blocked'):
-        # One or more products have no stock at this location â€” refuse approval
+        # One or more products have no stock at this location Ã¢â‚¬â€ refuse approval
         return JsonResponse({
             'status': 'blocked',
             'success': False,
@@ -1817,7 +1817,7 @@ def approve_service(request, id):
             'warnings': result.get('warnings', []),
         }, status=400)
 
-    # All products either deducted OK or partially â€” allow approval with warnings
+    # All products either deducted OK or partially Ã¢â‚¬â€ allow approval with warnings
     service.is_approved = True
     service.save()
 
@@ -1836,7 +1836,7 @@ def reject_service(request, id):
 
     warnings = []
     if service.is_approved:
-        # Stock was deducted on approval â€” add it back
+        # Stock was deducted on approval Ã¢â‚¬â€ add it back
         warnings = reverse_stock_for_service(service, request.user)
 
     service.is_approved = False
@@ -1879,7 +1879,7 @@ def approve_amc_visit(request, schedule_id):
     per_visit_info = []   # summary of what will be / was deducted this visit
 
     with transaction.atomic():
-        # â”€â”€ 1. Lock & mark the schedule approved â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # Ã¢â€â‚¬Ã¢â€â‚¬ 1. Lock & mark the schedule approved Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
         schedule = get_object_or_404(
             AMCServiceSchedule.objects.select_for_update(), id=schedule_id
         )
@@ -1895,8 +1895,8 @@ def approve_amc_visit(request, schedule_id):
 
         amc = schedule.amc
 
-        # â”€â”€ 2. Find the AMCServiceVisit for this schedule date â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-        # IMPORTANT: Multiple visits can exist on the same date â€” one per product.
+        # Ã¢â€â‚¬Ã¢â€â‚¬ 2. Find the AMCServiceVisit for this schedule date Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+        # IMPORTANT: Multiple visits can exist on the same date Ã¢â‚¬â€ one per product.
         # We must NOT touch visits for other products.
         # Strategy: find a PENDING visit with no crm_service on this date.
         # If the user is approving a specific product visit, pick that one.
@@ -1911,7 +1911,7 @@ def approve_amc_visit(request, schedule_id):
 
         if pending_visits.count() > 1:
             # Multiple PENDING visits on same date: pick the one for a specific product
-            # (no auto-delete â€” they belong to different products)
+            # (no auto-delete Ã¢â‚¬â€ they belong to different products)
             visit = pending_visits.first()
             visit_created = False
         elif pending_visits.count() == 1:
@@ -1940,18 +1940,18 @@ def approve_amc_visit(request, schedule_id):
         visit.save(update_fields=['allocation_status'])
 
 
-        # â”€â”€ 3. Find or create the linked crm_service â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # Ã¢â€â‚¬Ã¢â€â‚¬ 3. Find or create the linked crm_service Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
         if not visit.crm_service:
             parent_service = amc.service  # the original service_management
 
-            # â”€â”€ CORRECT DISTRIBUTION LOGIC â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-            # Each AMCServiceVisit already has `visit.product` â€” the ONE product
+            # Ã¢â€â‚¬Ã¢â€â‚¬ CORRECT DISTRIBUTION LOGIC Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+            # Each AMCServiceVisit already has `visit.product` Ã¢â‚¬â€ the ONE product
             # this visit is scheduled for. We ONLY deduct that product, NOT all
             # products from the parent service.
             #
             # The divisor = how many visits exist for THIS product in the AMC.
-            # e.g. Ant Management has 15 visit rows â†’ each visit deducts qty/15
-            #      Agenda 500 ML has 2 visit rows  â†’ each visit deducts qty/2
+            # e.g. Ant Management has 15 visit rows Ã¢â€ â€™ each visit deducts qty/15
+            #      Agenda 500 ML has 2 visit rows  Ã¢â€ â€™ each visit deducts qty/2
             #
             # If visit.product is None (old data / no product-wise frequencies),
             # fall back to copying all parent products with total_schedule_count divisor.
@@ -1972,7 +1972,7 @@ def approve_amc_visit(request, schedule_id):
                         'selected_items__required_item'
                     ).get(product=visit_product)
                 except ServiceProduct.DoesNotExist:
-                    # Product not in parent service â€” warn and skip
+                    # Product not in parent service Ã¢â‚¬â€ warn and skip
                     warnings.append(
                         f"Product '{visit_product.product_name}' is not in the parent service "
                         f"(SRV-{parent_service.id:04d}). Cannot deduct stock."
@@ -1983,8 +1983,8 @@ def approve_amc_visit(request, schedule_id):
                     customer=parent_service.customer,
                     branch=parent_service.branch,
                     service_subject=(
-                        f"AMC Visit â€“ {amc.contract_number} â€“ {schedule.service_date} "
-                        f"â€“ {visit_product.product_name} "
+                        f"AMC Visit Ã¢â‚¬â€œ {amc.contract_number} Ã¢â‚¬â€œ {schedule.service_date} "
+                        f"Ã¢â‚¬â€œ {visit_product.product_name} "
                         f"(1 of {product_visit_count} visits)"
                     ),
                     contract_type='AMC',
@@ -2018,7 +2018,7 @@ def approve_amc_visit(request, schedule_id):
                         total_with_gst=per_visit_total_with_gst,
                         description=(
                             f"[Visit share: {per_visit_qty} of {parent_sp.quantity} total "
-                            f"Ã· {product_visit_count} visits] {parent_sp.description or ''}"
+                            f"ÃƒÂ· {product_visit_count} visits] {parent_sp.description or ''}"
                         ).strip(),
                     )
 
@@ -2041,7 +2041,7 @@ def approve_amc_visit(request, schedule_id):
                             quantity=per_visit_sub_qty,
                             notes=(
                                 f"[Visit share: {per_visit_sub_qty} of {spi.quantity} total "
-                                f"Ã· {product_visit_count} visits] {spi.notes or ''}"
+                                f"ÃƒÂ· {product_visit_count} visits] {spi.notes or ''}"
                             ).strip(),
                         )
 
@@ -2055,7 +2055,7 @@ def approve_amc_visit(request, schedule_id):
                     customer=parent_service.customer,
                     branch=parent_service.branch,
                     service_subject=(
-                        f"AMC Visit â€“ {amc.contract_number} â€“ {schedule.service_date} "
+                        f"AMC Visit Ã¢â‚¬â€œ {amc.contract_number} Ã¢â‚¬â€œ {schedule.service_date} "
                         f"(1 of {total_schedule_count} visits)"
                     ),
                     contract_type='AMC',
@@ -2091,7 +2091,7 @@ def approve_amc_visit(request, schedule_id):
                         total_with_gst=per_visit_total_with_gst,
                         description=(
                             f"[Visit share: {per_visit_qty} of {sp.quantity} total "
-                            f"Ã· {total_schedule_count} visits] {sp.description or ''}"
+                            f"ÃƒÂ· {total_schedule_count} visits] {sp.description or ''}"
                         ).strip(),
                     )
 
@@ -2118,7 +2118,7 @@ def approve_amc_visit(request, schedule_id):
 
             if not new_svc.service_products.exists():
                 warnings.append(
-                    f"AMC parent service (SRV-{parent_service.id:04d}) has no products â€” "
+                    f"AMC parent service (SRV-{parent_service.id:04d}) has no products Ã¢â‚¬â€ "
                     "stock deduction skipped. Add products to the parent service first."
                 )
 
@@ -2130,14 +2130,14 @@ def approve_amc_visit(request, schedule_id):
 
 
         else:
-            # crm_service already exists â€” gather distribution info for the response
+            # crm_service already exists Ã¢â‚¬â€ gather distribution info for the response
             for sp in visit.crm_service.service_products.select_related('product').all():
                 per_visit_info.append({
                     'product': sp.product.product_name,
                     'per_visit_qty': float(sp.quantity),
                 })
 
-        # â”€â”€ 4. Deduct stock (idempotent guard via is_approved flag) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # Ã¢â€â‚¬Ã¢â€â‚¬ 4. Deduct stock (idempotent guard via is_approved flag) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
         crm_svc = service_management.objects.select_for_update().get(pk=visit.crm_service.pk)
 
         if crm_svc.is_approved:
@@ -2149,7 +2149,7 @@ def approve_amc_visit(request, schedule_id):
         if crm_svc.service_products.exists():
             stock_result = deduct_stock_for_service(crm_svc, request.user)
             if stock_result.get('blocked'):
-                # Not enough stock at this branch â€” roll back visit approval
+                # Not enough stock at this branch Ã¢â‚¬â€ roll back visit approval
                 schedule.is_approved = False
                 schedule.save(update_fields=['is_approved'])
                 return JsonResponse({
@@ -2382,7 +2382,7 @@ def get_products_with_amc_schedules(service, amc_contracts=None, visit_lookup=No
     """
     products = []
 
-    # â”€â”€ Regular products (already prefetched via select_related) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ Regular products (already prefetched via select_related) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     for sp in service.service_products.all():
         product_data = {
             "name": sp.product.product_name,
@@ -2401,7 +2401,7 @@ def get_products_with_amc_schedules(service, amc_contracts=None, visit_lookup=No
             })
         products.append(product_data)
 
-    # â”€â”€ AMC schedule entries â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ AMC schedule entries Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     # Use preloaded data when available; fall back to DB queries otherwise.
     if amc_contracts is None:
         amc_contracts = AMCContract.objects.filter(service=service).prefetch_related(
@@ -2460,7 +2460,7 @@ def bharat_page(request):
         service_ids_with_amc = AMCContract.objects.values_list('service_id', flat=True).distinct()
         services = services.filter(id__in=service_ids_with_amc)
 
-    # â”€â”€ Pre-fetch ALL AMC contracts + schedules + visits in bulk â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ Pre-fetch ALL AMC contracts + schedules + visits in bulk Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     # This eliminates N+1 queries (previously 1 query per schedule for visits).
     service_ids = list(services.values_list('id', flat=True))
 
@@ -2473,12 +2473,12 @@ def bharat_page(request):
         )
     )
 
-    # Build contract lookup: service_id â†’ [AMCContract, ...]
+    # Build contract lookup: service_id Ã¢â€ â€™ [AMCContract, ...]
     contracts_by_service = {}
     for amc in all_contracts:
         contracts_by_service.setdefault(amc.service_id, []).append(amc)
 
-    # Build visit lookup: (amc_id, service_date) â†’ list[AMCServiceVisit]
+    # Build visit lookup: (amc_id, service_date) Ã¢â€ â€™ list[AMCServiceVisit]
     # Using a list because multiple visits can occur on the same date (one per product).
     visit_lookup = {}
     for amc in all_contracts:
@@ -2486,7 +2486,7 @@ def bharat_page(request):
             key = (amc.id, visit.service_date)
             visit_lookup.setdefault(key, []).append(visit)
 
-    # â”€â”€ Pre-compute which services have actual StockLedger deductions â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ Pre-compute which services have actual StockLedger deductions Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     # A single query: extract service IDs from refs like 'SERVICE_303' or 'SERVICE_303_SUBITEM_3'
     # This prevents the "Return Stock" button showing for services with no stock deducted.
     from new_inventory.models import StockLedger
@@ -2503,7 +2503,7 @@ def bharat_page(request):
     grouped = {}
 
     for service in services:
-        # Group by customer phone â€” sibling services collapse into one card
+        # Group by customer phone Ã¢â‚¬â€ sibling services collapse into one card
         key = service.customer.primarycontact if service.customer else f"no_{service.id}"
 
         # Resolve this service's AMC contracts from the preloaded dict FIRST
@@ -2523,13 +2523,13 @@ def bharat_page(request):
 
             from decimal import Decimal, ROUND_HALF_UP
 
-            # Pre-build parent product lookup: product_id â†’ ServiceProduct
+            # Pre-build parent product lookup: product_id Ã¢â€ â€™ ServiceProduct
             parent_product_map = {}
             if hasattr(amc, 'service') and amc.service:
                 for sp in amc.service.service_products.select_related('product').all():
                     parent_product_map[sp.product_id] = sp
 
-            # Pre-build visit count per product: product_id â†’ count of AMCServiceVisit rows
+            # Pre-build visit count per product: product_id Ã¢â€ â€™ count of AMCServiceVisit rows
             from django.db.models import Count
             product_visit_counts = {}
             if hasattr(amc, 'service') and amc.service:
@@ -2574,7 +2574,7 @@ def bharat_page(request):
                             'per_visit_qty': float(qty_per_visit),
                         }]
                     elif not visit or not visit.product_id:
-                        # Legacy: no product on visit â€” show all products Ã· total_visits
+                        # Legacy: no product on visit Ã¢â‚¬â€ show all products ÃƒÂ· total_visits
                         for sp in parent_product_map.values():
                             divisor = Decimal(str(max(1, total_visits)))
                             qty_per_visit = (
@@ -2593,7 +2593,7 @@ def bharat_page(request):
                         "type": "AMC",
                         "product": (
                             f"AMC Visit ({amc.contract_number})"
-                            + (f" â€“ {visit.product.product_name}" if visit and visit.product else "")
+                            + (f" Ã¢â‚¬â€œ {visit.product.product_name}" if visit and visit.product else "")
                         ),
                         "service_date": schedule.service_date,
                         "service_date_display": schedule.service_date.strftime('%b %d, %Y'),
@@ -2629,7 +2629,7 @@ def bharat_page(request):
             "sub_services": amc_sub_services,
         }
 
-        # Group by customer â€” sibling services go into 'subs' (shown as expandable panel)
+        # Group by customer Ã¢â‚¬â€ sibling services go into 'subs' (shown as expandable panel)
         if key not in grouped:
             grouped[key] = {"main": main_service_data, "subs": []}
         else:
@@ -4185,7 +4185,7 @@ def handle_customer_csv(file):
     for row in reader:
         try:
             if len(row) < 16:
-                print(f"âš ï¸ Skipped incomplete row: {row}")
+                print(f"Ã¢Å¡Â Ã¯Â¸Â Skipped incomplete row: {row}")
                 continue
 
             customer_details.objects.create(
@@ -4208,7 +4208,7 @@ def handle_customer_csv(file):
             )
 
         except Exception as e:
-            print(f"âŒ Error importing row {row}: {e}")
+            print(f"Ã¢ÂÅ’ Error importing row {row}: {e}")
 
 
 from crmapp.models import Reschedule
@@ -4400,7 +4400,7 @@ def display_allocation(request):
     sort_order = request.GET.get('order', 'asc')
     sort_by = request.GET.get('sort_by', 'customerid')
 
-    # âœ… Base queryset depending on role
+    # Ã¢Å“â€¦ Base queryset depending on role
     if user_profile.role == 'admin':
         base_qs = service_management.objects.all()
         print("Admin called")
@@ -4414,21 +4414,21 @@ def display_allocation(request):
         base_qs = service_management.objects.filter(branch=operation_person.branch)
         print("Operation called")
 
-    # âœ… Base queryset depending on search
+    # Ã¢Å“â€¦ Base queryset depending on search
     if query:
         base_qs = service_management.objects.filter(
             Q(customer__customerid__icontains=query) |
             Q(customer__primarycontact__icontains=query)
         )
 
-    # âœ… Split into groups
+    # Ã¢Å“â€¦ Split into groups
     allocated_ids = WorkAllocation.objects.values_list('service_id', flat=True)
 
     unallocated = base_qs.exclude(id__in=allocated_ids)
     pending = base_qs.filter(work_allocations__status="Pending").distinct()
     completed = base_qs.filter(work_allocations__status="Completed").distinct()
 
-    # âœ… Sorting field
+    # Ã¢Å“â€¦ Sorting field
     if sort_by == 'firstname':
         order_field = 'customer__firstname'
     else:
@@ -4441,19 +4441,19 @@ def display_allocation(request):
     # After (recommended fix)
     sort_field_map = {
     'customerid': 'customer__customerid',
-    'fullname':   'customer__fullname',     # â† add this line
+    'fullname':   'customer__fullname',     # Ã¢â€ Â add this line
         }
 
    
-    # âœ… Apply sorting
+    # Ã¢Å“â€¦ Apply sorting
     unallocated = unallocated.order_by(order_field)
     pending = pending.order_by(order_field)
     completed = completed.order_by(order_field)
 
-    # âœ… Merge in required order
+    # Ã¢Å“â€¦ Merge in required order
     m = list(chain(unallocated, pending, completed))
 
-    # âœ… Pagination
+    # Ã¢Å“â€¦ Pagination
     paginator = Paginator(m, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -4540,7 +4540,7 @@ def display_quotation(request):
     if sfs_representatives:
         m = m.filter(contact_by = sfs_representatives)
 
-    # NEW FILTER â€“ selected service
+    # NEW FILTER Ã¢â‚¬â€œ selected service
     if selected_service:
         m = m.filter(selected_services__product_id=selected_service)
 
@@ -4563,10 +4563,10 @@ def display_quotation(request):
     start_index = (page_obj.number - 1) * paginator.per_page
 
     branch_list = Branch.objects.all()
-    # This overwrites the GET variable, but that's fine â€“ we use it for the dropdown
+    # This overwrites the GET variable, but that's fine Ã¢â‚¬â€œ we use it for the dropdown
     sfs_representatives_list = quotation_management.objects.values_list("contact_by", flat=True).distinct()
 
-    # NEW â€“ list of products for the service dropdown
+    # NEW Ã¢â‚¬â€œ list of products for the service dropdown
     selected_services = Product.objects.all().order_by('product_name')
 
     context = {
@@ -4758,7 +4758,7 @@ def display_lead_management(request):
                 lid for lid, status in latest_status_map.items() if status == 'Not Closed'
             ]
 
-            # Leads that have NO follow-up â†’ also considered Not Closed
+            # Leads that have NO follow-up Ã¢â€ â€™ also considered Not Closed
             leads_no_followup = list(
                 filtered_leads.exclude(id__in=lead_ids_with_followup)
                             .values_list('id', flat=True)
@@ -5179,7 +5179,7 @@ def edit_service_records(request, rid):
                 new_products = json.loads(selected_products_json)
             except json.JSONDecodeError:
                 new_products = []
-                print("âš ï¸ Warning: Invalid JSON in selected_products_json, defaulting to empty list.")
+                print("Ã¢Å¡Â Ã¯Â¸Â Warning: Invalid JSON in selected_products_json, defaulting to empty list.")
 
             for item in new_products:
                 product_id = item.get('p_id')
@@ -6035,7 +6035,7 @@ def create_technician_profile(request):
                 'form_data': request.POST
             })
 
-        # âœ… Create Django User
+        # Ã¢Å“â€¦ Create Django User
         username = contact_number
         user = User.objects.create_user(
             username=username,
@@ -6045,7 +6045,7 @@ def create_technician_profile(request):
             last_name=last_name
         )
 
-        # âœ… Assign role to user via UserProfile
+        # Ã¢Å“â€¦ Assign role to user via UserProfile
        # update the auto-created profile
         user_profile = user.userprofile  
         user_profile.role = 'technician'
@@ -6053,7 +6053,7 @@ def create_technician_profile(request):
         user_profile.save()
 
 
-        # âœ… Create the TechnicianProfile linked to the user
+        # Ã¢Å“â€¦ Create the TechnicianProfile linked to the user
         TechnicianProfile.objects.create(
             user=user,
             first_name=first_name,
@@ -6097,7 +6097,7 @@ def display_technician(request):
         operation_person = OperationPerson.objects.get(user=request.user)
         technicians = TechnicianProfile.objects.filter(branch=operation_person.branch)
     # Manual dictionary to simulate decrypted passwords for each technician
-    # This is just for demonstration/testing purposes â€” do not use in production!
+    # This is just for demonstration/testing purposes Ã¢â‚¬â€ do not use in production!
     password_map = {
         tech.id: f"password{tech.id}"  # Replace with actual known plain passwords if you have them
         for tech in technicians
@@ -6141,7 +6141,7 @@ def edit_technician(request, technician_id):
         password = request.POST.get('password')
         branch_id = request.POST.get('branch')
         branch = Branch.objects.get(id = int(branch_id))
-        # âœ… Create or update User
+        # Ã¢Å“â€¦ Create or update User
         if user:
             user.first_name = first_name
             user.last_name = last_name
@@ -6160,13 +6160,13 @@ def edit_technician(request, technician_id):
             )
             technician.user = user  # Link new user to technician
 
-        # âœ… Create or update UserProfile
+        # Ã¢Å“â€¦ Create or update UserProfile
         user_profile, created = UserProfile.objects.get_or_create(user=user)
         user_profile.role = 'technician'
         user_profile.phone = contact_number
         user_profile.save()
 
-        # âœ… Update TechnicianProfile
+        # Ã¢Å“â€¦ Update TechnicianProfile
         technician.first_name = first_name
         technician.last_name = last_name
         technician.email = email
@@ -6404,7 +6404,7 @@ def technician_dashboard(request):
     except TechnicianProfile.DoesNotExist:
         technician_profile = None
 
-    # ðŸ‘‡ Donâ€™t re-create TechWorkList here blindly
+    # Ã°Å¸â€˜â€¡ DonÃ¢â‚¬â„¢t re-create TechWorkList here blindly
     # Just display existing work assignments
 
     # Get current month/year from query params or today
@@ -6429,14 +6429,14 @@ def technician_dashboard(request):
         23, 59, 59
     ))
 
-    # âœ… Completed works this month
+    # Ã¢Å“â€¦ Completed works this month
     completed_works = TechWorkList.objects.filter(
         technician=user,
         status='Completed',
         completion_datetime__range=[first_day_of_month, last_day_of_month]
     )
 
-    # âœ… Weekly counts
+    # Ã¢Å“â€¦ Weekly counts
     weekly_work_counts = {}
     current_date = first_day_of_month
     while current_date <= last_day_of_month:
@@ -6449,14 +6449,14 @@ def technician_dashboard(request):
         weekly_work_counts[week_label] = count
         current_date = week_end + timedelta(days=1)
 
-    # âœ… Chart data
+    # Ã¢Å“â€¦ Chart data
     chart_data = {
         'labels': list(weekly_work_counts.keys()),
         'data': list(weekly_work_counts.values())
     }
     chart_data_json = json.dumps(chart_data)
 
-    # âœ… Notifications directly from TechWorkList
+    # Ã¢Å“â€¦ Notifications directly from TechWorkList
     notifications = TechWorkList.objects.filter(
         technician=user,
         is_notified=True
@@ -7014,10 +7014,10 @@ def complete_work(request, work_id):
         print(w.payment_amount)
         
         
-    # ðŸ” Get related work
+    # Ã°Å¸â€Â Get related work
     work_allocation = tech_work.work.first()
 
-    # âœ… ðŸ‘‰ YAHI ADD KIYA HAI
+    # Ã¢Å“â€¦ Ã°Å¸â€˜â€° YAHI ADD KIYA HAI
     if work_allocation and work_allocation.service:
         if not work_allocation.service.is_approved:
             messages.error(request, "Service not approved yet.")
@@ -7129,7 +7129,7 @@ from .models import TechWorkList
 class AdminCompletedWorkView(ListView):
     model = TechWorkList
     template_name = 'admin_completed_work_list.html'
-    paginate_by = 10  # âœ… Enable pagination
+    paginate_by = 10  # Ã¢Å“â€¦ Enable pagination
 
     def get_queryset(self):
         request = self.request
@@ -7147,7 +7147,7 @@ class AdminCompletedWorkView(ListView):
             )
         )
 
-        # âœ… Role-based access
+        # Ã¢Å“â€¦ Role-based access
         if user_profile.role == 'branch_manager':
             branch_manager = BranchManager.objects.get(mobile_no=request.user.username)
             qs = qs.filter(work__service__branch=branch_manager.branch)
@@ -7159,7 +7159,7 @@ class AdminCompletedWorkView(ListView):
         elif user_profile.role != 'admin':
             return TechWorkList.objects.none()
 
-        # âœ… Filters
+        # Ã¢Å“â€¦ Filters
         search = request.GET.get("search", "").strip()
         technician = request.GET.get("technician", "").strip()
         from_date = request.GET.get("from_date", "").strip()
@@ -7188,16 +7188,16 @@ class AdminCompletedWorkView(ListView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
 
-        # âœ… Technician dropdown list
+        # Ã¢Å“â€¦ Technician dropdown list
         ctx["technicians"] = TechnicianProfile.objects.all().order_by('first_name')
 
-        # âœ… Preserve filters
+        # Ã¢Å“â€¦ Preserve filters
         query = self.request.GET.copy()
         if "page" in query:
             query.pop("page")
         ctx["querystring"] = query.urlencode()
 
-        # âœ… Return filter values to template
+        # Ã¢Å“â€¦ Return filter values to template
         ctx["search"] = self.request.GET.get("search", "")
         ctx["technician"] = self.request.GET.get("technician", "")
         ctx["from_date"] = self.request.GET.get("from_date", "")
@@ -7289,7 +7289,7 @@ def handle_csv(file):
                 state=row[19].strip(),
             )
         except Exception as e:
-            print(f"âŒ Error importing row {row}: {e}")
+            print(f"Ã¢ÂÅ’ Error importing row {row}: {e}")
 
 
 def handle_xlsx(file):
@@ -8380,7 +8380,7 @@ def payment_records_list(request):
     if ageing_filter:
         payments = [
             p for p in payments 
-            if p.ageing and p.ageing.replace('â€“', '-').replace(' Days', '') == ageing_filter
+            if p.ageing and p.ageing.replace('Ã¢â‚¬â€œ', '-').replace(' Days', '') == ageing_filter
         ]
 
     if due_order == "asc":
@@ -8419,7 +8419,7 @@ def payment_records_details(request , pk):
     if ageing_filter:
         payments = [
             p for p in payments 
-            if p.ageing and p.ageing.replace('â€“', '-').replace(' Days', '') == ageing_filter
+            if p.ageing and p.ageing.replace('Ã¢â‚¬â€œ', '-').replace(' Days', '') == ageing_filter
         ]
 
     if due_order == "asc":
@@ -8628,7 +8628,7 @@ def reportlab_quotation_pdf(request, id):
 
     elements = []
 
-    # â”€â”€ Customer + Quotation Details â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ Customer + Quotation Details Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     left_style = ParagraphStyle(name='left', fontSize=10, leading=13)
     right_style = ParagraphStyle(name='right', fontSize=10, alignment=TA_RIGHT, leading=12)
     address_style = ParagraphStyle('address', parent=left_style, leading=14)
@@ -8677,7 +8677,7 @@ def reportlab_quotation_pdf(request, id):
     elements.append(combined_table)
     elements.append(Spacer(1, 5))
 
-    # â”€â”€ Subject and Intro â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ Subject and Intro Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     thank_u_note_style = ParagraphStyle(name="thank_u_note_style", parent=full_width, fontSize=10, leading=14)
 
     elements.append(Paragraph(f"<b>Subject:</b> {quotation.subject}", full_width))
@@ -8685,7 +8685,7 @@ def reportlab_quotation_pdf(request, id):
     elements.append(Paragraph(f"<b>{quotation.thank_u_note}:</b>", thank_u_note_style))
     elements.append(Spacer(1, 10))
 
-    # â”€â”€ Product Table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ Product Table Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     product_data = [["Sr. No.", "Product / Service", "HSN", "Rate (Rs)", "Qty", "Total (Rs)"]]
 
     calculated_total = 0.0
@@ -8744,11 +8744,11 @@ def reportlab_quotation_pdf(request, id):
     ]))
     elements.append(hr)
 
-    # â”€â”€ GST & Totals Calculation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ GST & Totals Calculation Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     gst_amount = cgst = sgst = igst = 0.0
 
     if quotation.apply_gst:
-        gst_rate = 18  # â† you can make this dynamic later if needed
+        gst_rate = 18  # Ã¢â€ Â you can make this dynamic later if needed
 
         if quotation.igst:
             igst = (calculated_total * gst_rate) / 100
@@ -8760,7 +8760,7 @@ def reportlab_quotation_pdf(request, id):
 
     grand_total = calculated_total + gst_amount
 
-    # â”€â”€ Totals Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ Totals Section Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     totals_data = []
 
     # Total
@@ -8826,7 +8826,7 @@ def reportlab_quotation_pdf(request, id):
 
     elements.append(totals_wrapper)
 
-    # â”€â”€ Terms & Conditions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Ã¢â€â‚¬Ã¢â€â‚¬ Terms & Conditions Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
     elements.append(Spacer(1, 5))
     elements.append(Paragraph("<b>Terms & Conditions</b>", bold))
 
@@ -9079,7 +9079,7 @@ def send_group_lead_email(request, lead_type):
         # send_email_task.delay(subject, body, recipient=lead.customeremail)
         sent_count += 1
 
-    messages.success(request, f"âœ… Emails sent: {sent_count}, â­ï¸ Skipped: {skipped_count}")
+    messages.success(request, f"Ã¢Å“â€¦ Emails sent: {sent_count}, Ã¢ÂÂ­Ã¯Â¸Â Skipped: {skipped_count}")
     # return redirect("display_lead_management")
     return redirect(request.META.get("HTTP_REFERER", "display_lead_management"))
 
@@ -9195,7 +9195,7 @@ def send_group_lead_email(request, lead_type):
 
 #         sent_count += 1
 
-#     messages.success(request, f"âœ… WhatsApp sent: {sent_count}, â­ï¸ Skipped: {skipped_count}")
+#     messages.success(request, f"Ã¢Å“â€¦ WhatsApp sent: {sent_count}, Ã¢ÂÂ­Ã¯Â¸Â Skipped: {skipped_count}")
 #     return redirect(request.META.get("HTTP_REFERER", "display_lead_management"))
 
 
@@ -9416,7 +9416,7 @@ def delete_product_item(request, item_id):
 
 def get_amc_or_normal_services(service):
 
-    # âŒ if not AMC â†’ normal service
+    # Ã¢ÂÅ’ if not AMC Ã¢â€ â€™ normal service
     if service.contract_type != "AMC":
         return [
             {
@@ -9431,7 +9431,7 @@ def get_amc_or_normal_services(service):
             for sp in service.service_products.all()
         ]
 
-    # âœ… AMC SERVICE â†’ get AMC of this customer
+    # Ã¢Å“â€¦ AMC SERVICE Ã¢â€ â€™ get AMC of this customer
     amc = AMCContract.objects.filter(
         customer=service.customer
     ).order_by('-id').first()
@@ -9481,7 +9481,7 @@ def service_list_with_amc(request):
 
     for service in services:
 
-        # ðŸ”¹ Get AMC (if exists)
+        # Ã°Å¸â€Â¹ Get AMC (if exists)
         amc = service.amccontract_set.first()
 
         if amc:
@@ -9534,13 +9534,13 @@ def format_compact_revenue(amount):
     elif val >= 100_000:
         return f"{val / 100_000:.2f}L"
     else:
-        return f"â‚¹{val:,.2f}"
+        return f"Ã¢â€šÂ¹{val:,.2f}"
 
 def format_indian_currency(amount):
     try:
         val = float(amount or 0)
     except (ValueError, TypeError):
-        return "â‚¹0.00"
+        return "Ã¢â€šÂ¹0.00"
     
     is_negative = val < 0
     val = abs(val)
@@ -9560,7 +9560,7 @@ def format_indian_currency(amount):
         res.reverse()
         formatted = ','.join(res) + ',' + last3
         
-    prefix = "-â‚¹" if is_negative else "â‚¹"
+    prefix = "-Ã¢â€šÂ¹" if is_negative else "Ã¢â€šÂ¹"
     return f"{prefix}{formatted}.{decimals}"
 
 def sales_dashboard(request):
@@ -10014,6 +10014,8 @@ def product_recommendations(request):
         "selected_customer": None,
         "mode": "",
         "recommendations": [],
+        "service_recommendations": [],
+        "service_recommendation_status": "",
         "purchase_history": [],
         "customer_activity": [],
         "cross_sell_status": "",
@@ -10096,111 +10098,94 @@ def product_recommendations(request):
             )
 
             if mode == "CROSS_SELL":
-                # FP-Growth learns only from real service and verified invoice baskets.
-                matched_invoice_records = [
-                    r for r in invoice_records
-                    if r.get("product_id") is not None
-                    and r.get("product_mapping_status") == "matched"
+                # CRM-specific adapters are injected into the reusable hybrid engine.
+                engine = ProductRecommendationEngine(
+                    source_crm="seva",
+                    product_adapter=SevaProductAdapter(),
+                    service_adapter=SevaServiceAdapter(),
+                    quotation_adapter=SevaQuotationAdapter(),
+                    amc_adapter=SevaAMCAdapter(),
+                    invoice_adapter=SevaInvoiceAdapter(),
+                )
+
+                engine_results = engine.recommend(
+                    customer_id=selected_customer.id
+                )
+
+                # This page displays cross-selling only.
+                cross_sell_results = [
+                    item for item in engine_results
+                    if str(
+                        item.get("candidate_type")
+                        or item.get("recommendation_type")
+                        or ""
+                    ).strip().upper() in {"CROSS_SELL", "CROSS_SELLING"}
                 ]
 
-                training_records = service_records + matched_invoice_records
-                customer_purchase_records = [
-                    r for r in training_records
-                    if str(r.get("customer_id")) == str(selected_customer.id)
-                    and r.get("product_id") is not None
-                ]
+                context["recommendations"] = cross_sell_results
 
-                purchased_keys = set()
-                for record in customer_purchase_records:
-                    product_id = (
-                        record.get("source_product_id")
-                        or record.get("product_id")
-                    )
-                    if product_id is None or not str(product_id).strip():
-                        continue
-                    product_key = record.get("product_key")
-                    if not product_key:
-                        source_crm = record.get("source_crm")
-                        source_product_id = (
-                            record.get("source_product_id") or product_id
-                        )
-                        if source_crm and source_product_id is not None:
-                            product_key = (
-                                f"{str(source_crm).strip().lower()}:"
-                                f"{str(source_product_id).strip()}"
-                            )
-                    if product_key:
-                        purchased_keys.add(str(product_key).strip())
+                fp_count = sum(
+                    item.get("ml_confidence") is not None
+                    for item in cross_sell_results
+                )
+                cf_count = sum(
+                    item.get("cf_similarity") is not None
+                    for item in cross_sell_results
+                )
+                hybrid_count = sum(
+                    str(item.get("relationship_source", "")).upper()
+                    == "HYBRID_ML"
+                    for item in cross_sell_results
+                )
 
-                if not purchased_keys:
-                    context["cross_sell_status"] = (
-                        "No personalized recommendations found."
+                context["cross_sell_status"] = (
+                    f"{len(cross_sell_results)} cross-selling recommendation(s) "
+                    f"returned by the shared engine. "
+                    f"FP-Growth evidence: {fp_count}; "
+                    f"collaborative-filtering evidence: {cf_count}; "
+                    f"both models: {hybrid_count}."
+                    if cross_sell_results
+                    else
+                    "The hybrid engine returned no eligible cross-selling "
+                    "recommendations for this customer. This does not mean "
+                    "the models failed; the available history may not support "
+                    "an eligible recommendation."
+                )
+
+                # Service recommendations run independently of product recommendations.
+                try:
+                    from crmapp.product_intelligence.adapters.seva.service_catalog import (
+                        SevaServiceCatalogAdapter,
                     )
-                else:
-                    model = CrossSellMLEngine().fit(
-                        training_records,
+                    from crmapp.product_intelligence.recommendations.service_recommendation_engine import (
+                        ServiceRecommendationEngine,
+                    )
+
+                    service_history_adapter = SevaServiceAdapter()
+                    service_engine = ServiceRecommendationEngine(
                         source_crm="seva",
+                        history_adapter=service_history_adapter,
+                        catalog_adapter=SevaServiceCatalogAdapter(),
+                        profile_adapter=service_history_adapter,
                     )
-                    predictions = model.recommend(purchased_keys, limit=10)
-
-                    products = SevaProductAdapter().get_universal_products()
-                    product_map = {}
-                    for product in products:
-                        pid = product.get("product_id") or product.get("source_product_id")
-                        if pid is None:
-                            continue
-                        product_key = product.get("product_key")
-                        if not product_key:
-                            source_crm = product.get("source_crm")
-                            source_product_id = (
-                                product.get("source_product_id") or pid
-                            )
-                            if source_crm and source_product_id is not None:
-                                product_key = (
-                                    f"{str(source_crm).strip().lower()}:"
-                                    f"{str(source_product_id).strip()}"
-                                )
-                        if product_key:
-                            product_map[str(product_key).strip()] = product
-
-                    added = 0
-                    for prediction in predictions:
-                        key = str(prediction.get("product_key", "")).strip()
-                        product = product_map.get(key)
-                        if not product or key in purchased_keys:
-                            continue
-
-                        confidence = float(prediction["confidence"])
-                        support = float(prediction["support"])
-                        lift = float(prediction["lift"])
-
-                        context["recommendations"].append({
-                            "product_id": product.get("product_id"),
-                            "product_name": product.get("product_name"),
-                            "category": product.get("category"),
-                            "candidate_type": "CROSS_SELL",
-                            "recommendation_type": "PERSONALIZED_FP_GROWTH",
-                            "relationship_source": "FP_GROWTH_ASSOCIATION",
-                            "score": round(confidence * 100, 2),
-                            "ml_support": support,
-                            "ml_confidence": confidence,
-                            "ml_lift": lift,
-                            "source_products": prediction.get("source_products", []),
-                            "reasons": [
-                                "Generated from FP-Growth association rules matching this customer's purchase history",
-                                f"Confidence: {confidence:.1%}",
-                                f"Lift: {lift:.2f}",
-                                f"Support: {support:.1%}",
-                            ],
-                        })
-                        added += 1
-
-                    context["cross_sell_status"] = (
-                        f"{added} FP-Growth recommendations generated from this "
-                        "customer's verified purchase history."
-                        if added
-                        else
-                        "No personalized recommendations found."
+                    context["service_recommendations"] = (
+                        service_engine.recommend(
+                            customer_id=selected_customer.id,
+                            limit=10,
+                        )
+                    )
+                    context["service_recommendation_status"] = (
+                        f'{len(context["service_recommendations"])} service '
+                        "recommendation(s) returned."
+                    )
+                except Exception:
+                    import logging
+                    logging.getLogger(__name__).exception(
+                        "Service recommendations unavailable"
+                    )
+                    context["service_recommendation_status"] = (
+                        "Service recommendations are currently unavailable. "
+                        "Product recommendations were processed separately."
                     )
 
             elif mode == "UPSELL":
@@ -10226,4 +10211,309 @@ def product_recommendations(request):
             )
 
     return render(request, "product_recommendations.html", context)
+
+
+
+@login_required
+@role_required(["admin", "branch_manager", "sales"])
+def sales_intelligence(request):
+    from collections import Counter
+
+    from crmapp.models import lead_management
+    from sales_intelligence.crm_adapters.seva.lead import (
+        get_seva_lead_features,
+        get_seva_training_data,
+    )
+    from sales_intelligence.conversion_prediction.model import (
+        train_test_conversion_model,
+    )
+    from sales_intelligence.conversion_prediction.pipeline import (
+        train_conversion_pipeline,
+        predict_conversion_pipeline,
+    )
+    from sales_intelligence.lead_scoring.scoring_engine import (
+        train_scoring_model,
+        score_leads,
+    )
+    from sales_intelligence.recommendation_engine.engine import (
+        recommend_leads,
+        bucket_leads,
+    )
+    from sklearn.model_selection import train_test_split
+    from sklearn.metrics import (
+        accuracy_score, precision_score, recall_score,
+        f1_score, roc_auc_score,
+    )
+
+    context = {
+        "total_leads": 0,
+        "active_leads": 0,
+        "training_leads": 0,
+        "win_count": 0,
+        "loss_count": 0,
+        "rf_status": "Unavailable",
+        "conversion_status": "Unavailable",
+        "rf_metrics": {},
+        "conversion_metrics": {},
+        "predictions": [],
+        "recommendations": [],
+        "recommendation_counts": [],
+        "model_notice": "",
+        "recommendation_error": None,
+        "error": None,
+    }
+
+    try:
+        leads = list(lead_management.objects.all())
+        context["total_leads"] = len(leads)
+
+        training_features, outcome_records = get_seva_training_data(leads)
+        feature_records = get_seva_lead_features(leads)
+
+        # RECOMMENDATIONS_INDEPENDENT_OF_ML
+        try:
+            # Keep the existing active-lead rule for recommendations.
+            active_ids = {
+                str(lead.pk) for lead in leads
+                if getattr(lead, "stage", 0) != 0
+            }
+
+            # Keep recommendation-only activity separate from ML features.
+            recommendation_inputs = [
+                dict(item)
+                for item in feature_records
+                if str(item.get("lead_id")) in active_ids
+            ]
+
+            from django.db.models import Count, Max
+            from django.utils import timezone
+            from crmapp.models import main_followup
+
+            lead_ids = [item["lead_id"] for item in recommendation_inputs]
+
+            followup_activity = (
+                main_followup.objects
+                .filter(lead_id__in=lead_ids)
+                .values("lead_id")
+                .annotate(
+                    followup_count=Count("id"),
+                    last_activity=Max("created_at"),
+                )
+            )
+
+            activity_by_lead = {
+                str(item["lead_id"]): item
+                for item in followup_activity
+            }
+
+            today = timezone.localdate()
+
+            # Verify SEVA quotation mapping without changing ML features.
+            import re
+            from django.apps import apps
+
+            Customer = apps.get_model("crmapp", "customer_details")
+            Quotation = apps.get_model("crmapp", "quotation_management")
+
+            def normalize_customer_name(value):
+                return re.sub(r"[^a-z0-9]", "", (value or "").lower())
+
+            all_lead_rows = [
+                {
+                    "pk": lead.pk,
+                    "primarycontact": lead.primarycontact,
+                    "customername": lead.customername,
+                }
+                for lead in leads
+            ]
+
+            leads_by_contact = {}
+            for lead_row in all_lead_rows:
+                contact = str(lead_row["primarycontact"])
+                leads_by_contact.setdefault(contact, []).append(lead_row)
+
+            customers_by_contact = {
+                str(customer.primarycontact): customer
+                for customer in Customer.objects.exclude(
+                    primarycontact__isnull=True
+                )
+            }
+
+            safe_quotation_pairs = []
+
+            active_lead_rows = {
+                str(row["pk"]): row
+                for row in all_lead_rows
+                if str(row["pk"]) in {
+                    str(item["lead_id"]) for item in recommendation_inputs
+                }
+            }
+
+            for lead_id, lead_row in active_lead_rows.items():
+                contact = str(lead_row["primarycontact"])
+
+                # Reject contacts shared by any lead, active or inactive.
+                if not contact or contact == "0":
+                    continue
+                if len(leads_by_contact.get(contact, [])) != 1:
+                    continue
+
+                customer = customers_by_contact.get(contact)
+                if not customer:
+                    continue
+
+                if normalize_customer_name(lead_row["customername"]) != (
+                    normalize_customer_name(customer.fullname)
+                ):
+                    continue
+
+                safe_quotation_pairs.append((lead_id, customer.pk))
+
+            safe_customer_ids = {
+                customer_id for _, customer_id in safe_quotation_pairs
+            }
+
+            quoted_customer_ids = set(
+                Quotation.objects.filter(
+                    is_latest=True,
+                    customer_id__in=safe_customer_ids,
+                ).values_list("customer_id", flat=True)
+            )
+
+            verified_quotation_lead_ids = {
+                lead_id
+                for lead_id, customer_id in safe_quotation_pairs
+                if customer_id in quoted_customer_ids
+            }
+
+            from sales_intelligence.lead_scoring.scoring_rules import (
+                calculate_enhanced_lead_score,
+            )
+
+            for item in recommendation_inputs:
+                activity = activity_by_lead.get(str(item["lead_id"]))
+                item["followup_count"] = activity["followup_count"] if activity else 0
+
+                last_activity = activity["last_activity"] if activity else None
+
+                if last_activity:
+                    last_date = (
+                        timezone.localtime(last_activity).date()
+                        if timezone.is_aware(last_activity)
+                        else last_activity.date()
+                    )
+                    item["activity_age_days"] = max((today - last_date).days, 0)
+                else:
+                    item["activity_age_days"] = None
+
+                item["has_quotation"] = (
+                    str(item["lead_id"]) in verified_quotation_lead_ids
+                )
+
+                item["lead_score"] = calculate_enhanced_lead_score(item)
+
+            recommendations = recommend_leads(recommendation_inputs)
+
+            from sales_intelligence.notification_service import sync_recommendation_notifications
+            sync_recommendation_notifications(recommendations)
+
+            context["recommendations"] = recommendations
+            context["recommendation_counts"] = bucket_leads(recommendations)
+            context["active_leads"] = len(recommendation_inputs)
+        except Exception as recommendation_exc:
+            import logging
+            logging.getLogger(__name__).exception(
+                "SEVA lead recommendation/notification generation failed"
+            )
+            context["recommendation_error"] = str(recommendation_exc)
+        targets = [int(item["converted"]) for item in outcome_records]
+
+        context["training_leads"] = len(training_features)
+        outcome_counts = Counter(targets)
+        context["win_count"] = outcome_counts.get(1, 0)
+        context["loss_count"] = outcome_counts.get(0, 0)
+
+        if len(training_features) < 10 or len(set(targets)) < 2:
+            raise ValueError(
+                "At least 10 resolved leads and both outcome classes "
+                "are required to train the models."
+            )
+
+        import pandas as pd
+
+        # Random Forest: evaluate on a stratified holdout set.
+        X_train, X_test, y_train, y_test = train_test_split(
+            training_features,
+            targets,
+            test_size=0.20,
+            random_state=42,
+            stratify=targets,
+        )
+        X_test = pd.DataFrame(X_test)
+        rf_test_model = train_scoring_model(X_train, y_train)
+        rf_classifier = rf_test_model.named_steps["classifier"]
+        rf_predictions = rf_test_model.predict(X_test)
+        rf_probabilities = rf_test_model.predict_proba(X_test)
+        rf_classes = list(rf_classifier.classes_)
+        positive_index = rf_classes.index(1)
+
+        context["rf_metrics"] = {
+            "accuracy": round(float(accuracy_score(y_test, rf_predictions)), 3),
+            "precision": round(float(precision_score(y_test, rf_predictions, zero_division=0)), 3),
+            "recall": round(float(recall_score(y_test, rf_predictions, zero_division=0)), 3),
+            "f1": round(float(f1_score(y_test, rf_predictions, zero_division=0)), 3),
+            "roc_auc": round(float(roc_auc_score(
+                y_test, rf_probabilities[:, positive_index]
+            )), 3),
+        }
+
+        # Logistic Regression: shared train/test workflow.
+        conversion_test = train_test_conversion_model(
+            training_features, targets, test_size=0.20, random_state=42
+        )
+        context["conversion_metrics"] = conversion_test["metrics"]
+
+        # Train final models on all resolved SEVA records.
+        rf_model = train_scoring_model(training_features, targets)
+        conversion_model = train_conversion_pipeline(
+            training_features, outcome_records
+        )
+
+        scored_records = score_leads(feature_records, rf_model)
+        conversion_outputs = predict_conversion_pipeline(
+            conversion_model, feature_records
+        )
+
+        conversion_by_id = {
+            str(item["lead_id"]): item for item in conversion_outputs
+        }
+        for item in scored_records:
+            item["conversion"] = conversion_by_id.get(str(item["lead_id"]), {})
+
+        context["predictions"] = sorted(
+            scored_records,
+            key=lambda item: item.get("lead_score", 0),
+            reverse=True,
+        )
+        context["rf_status"] = "Trained"
+        context["conversion_status"] = "Trained"
+
+        context["model_notice"] = (
+            "Both models were trained using SEVA Close Win/Close Loss records. "
+            "The displayed metrics are stratified holdout results. Current "
+            "lead predictions are generated using models retrained on all "
+            "resolved records. Historical lead attributes may have been edited "
+            "after creation, so validate these results before production use."
+        )
+
+    except Exception as exc:
+        context["error"] = str(exc)
+        context["model_notice"] = (
+            "Model training or prediction could not be completed. "
+            "See the error above."
+        )
+
+    return render(request, "sales_intelligence.html", context)
+
+
 

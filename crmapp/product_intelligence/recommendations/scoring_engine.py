@@ -1,3 +1,4 @@
+﻿
 class ProductScoringEngine:
     """CRM-independent product recommendation scoring engine."""
 
@@ -22,6 +23,18 @@ class ProductScoringEngine:
             return None
 
         return f"{source_crm}:{source_product_id}"
+
+    @staticmethod
+    def _safe_float(value, default=0.0):
+        try:
+            result = float(value)
+        except (TypeError, ValueError):
+            return default
+
+        if result != result or result in (float("inf"), float("-inf")):
+            return default
+
+        return result
 
     def score_candidate(
         self,
@@ -122,9 +135,7 @@ class ProductScoringEngine:
                 )
             elif co_occurrence_count == 1:
                 score += 20
-                reasons.append(
-                    "Observed together in 1 service"
-                )
+                reasons.append("Observed together in 1 service")
 
             if len(source_products) >= 2:
                 score += 15
@@ -143,18 +154,45 @@ class ProductScoringEngine:
                     f"Product appears in {quotation_count} quotation records"
                 )
 
-            # Learned association evidence, when available.
+            # FP-Growth association evidence.
             ml_confidence = candidate.get("ml_confidence")
             ml_lift = candidate.get("ml_lift")
+
             if ml_confidence is not None:
-                score += min(20, round(float(ml_confidence) * 20))
-                reasons.append(
-                    f"ML association confidence: {float(ml_confidence):.1%}"
+                confidence = max(
+                    0.0, min(1.0, self._safe_float(ml_confidence))
                 )
+                score += min(20, round(confidence * 20))
+                reasons.append(
+                    f"ML association confidence: {confidence:.1%}"
+                )
+
             if ml_lift is not None:
-                lift = float(ml_lift)
+                lift = self._safe_float(ml_lift)
                 score += min(10, max(0, round((lift - 1.0) * 5)))
                 reasons.append(f"ML association lift: {lift:.2f}")
+
+            # Item-Based Collaborative Filtering evidence.
+            cf_similarity = candidate.get("cf_similarity")
+
+            if cf_similarity is not None:
+                similarity = max(
+                    0.0, min(1.0, self._safe_float(cf_similarity))
+                )
+                cf_points = round(similarity * 20)
+                score += cf_points
+                reasons.append(
+                    "Item-based collaborative filtering similarity: "
+                    f"{similarity:.1%} (+{cf_points} points)"
+                )
+
+                supporting_customers = candidate.get(
+                    "cf_supporting_customer_count", 0
+                )
+                reasons.append(
+                    "Collaborative filtering supporting customers: "
+                    f"{supporting_customers}"
+                )
 
             # Historical association evidence.
             if (
@@ -194,13 +232,11 @@ class ProductScoringEngine:
                         best_pair_count, pair_count
                     )
 
-                if (
-                    best_pair_count >= 2
-                    and best_confidence >= 0.10
-                ):
+                if best_pair_count >= 2 and best_confidence >= 0.10:
                     score += 10
                     reasons.append(
-                        f"Historical association confidence is {best_confidence:.1%}"
+                        "Historical association confidence is "
+                        f"{best_confidence:.1%}"
                     )
                 elif best_pair_count >= 1 and best_lift > 1:
                     score += 5
@@ -208,16 +244,11 @@ class ProductScoringEngine:
                         f"Historical association lift is {best_lift:.2f}"
                     )
 
-            # Configured relationship evidence.
+            # Configured relationship evidence, if supplied by an adapter.
             if candidate.get("relationship_source") == "configured":
-                try:
-                    strength = float(
-                        candidate.get("relationship_strength", 0)
-                    )
-                except (TypeError, ValueError):
-                    strength = 0
-
-                # Invalid strengths should not add scoring points.
+                strength = self._safe_float(
+                    candidate.get("relationship_strength", 0)
+                )
                 strength = max(0.0, min(100.0, strength))
                 score += round(strength * 0.30)
 
@@ -231,6 +262,15 @@ class ProductScoringEngine:
                     f"Configured relationship strength: {strength:.0f}/100"
                 )
 
+            # Make the combined evidence explicit for diagnostics.
+            if (
+                ml_confidence is not None
+                and cf_similarity is not None
+            ):
+                reasons.append(
+                    "Hybrid evidence: FP-Growth and collaborative filtering"
+                )
+
         elif candidate_type == "QUOTATION":
             quotation_count = feature.get("quotation_count", 0)
 
@@ -242,7 +282,7 @@ class ProductScoringEngine:
 
         return {
             **candidate,
-            "score": min(score, 100),
+            "score": min(max(round(score), 0), 100),
             "reasons": reasons,
         }
 
@@ -268,3 +308,39 @@ class ProductScoringEngine:
             key=lambda candidate: candidate["score"],
             reverse=True,
         )
+    @classmethod
+    def score_hybrid_evidence(cls, candidate):
+        """Score FP-Growth and collaborative-filtering evidence."""
+        fp = candidate.get("fp_growth") or {}
+        cf = candidate.get("collaborative_filtering") or {}
+
+        confidence = max(
+            0.0, min(1.0, cls._safe_float(fp.get("confidence")))
+        )
+        lift = max(0.0, cls._safe_float(fp.get("lift")))
+        similarity = max(
+            0.0, min(1.0, cls._safe_float(cf.get("similarity")))
+        )
+
+        score = (
+            confidence * 40
+            + min(max(lift - 1.0, 0.0), 3.0) * 10
+            + similarity * 30
+        )
+
+        has_fp_evidence = confidence > 0 or lift > 1
+        has_cf_evidence = similarity > 0
+
+        if has_fp_evidence and has_cf_evidence:
+            score += 10
+
+        return {
+            **candidate,
+            "score": min(round(score), 100),
+            "reasons": [
+                f"FP-Growth confidence: {confidence:.1%}",
+                f"Association lift: {lift:.2f}",
+                f"Collaborative filtering similarity: {similarity:.1%}",
+            ],
+        }
+

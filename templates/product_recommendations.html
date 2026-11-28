@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,6 +64,13 @@
         .panel-title { font-size:17px; font-weight:800; margin:0 0 7px; }
         .panel-subtitle { color:var(--muted); font-size:13px; margin:0 0 23px; line-height:1.6; }
         label { display:block; font-size:13px; font-weight:700; margin-bottom:9px; }
+        input, select, button, option {
+            font-family: inherit;
+        }
+        #customer_search {
+            font-family: inherit;
+            font-size: 14px;
+        }
         select {
             width:100%; padding:14px; background:white; border:1px solid #d9deea;
             border-radius:10px; color:var(--ink); font:inherit; font-size:14px; outline:none;
@@ -114,7 +121,142 @@
             .btn { width:100%; }
             .recommendation { grid-template-columns:1fr; }
         }
-    </style>
+    
+    /* Professional ML recommendation cards */
+    .recommendation {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 24px;
+        align-items: start;
+        padding: 26px;
+        margin: 18px 0;
+        background: #fff;
+        border: 1px solid #e5e9f2;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(23, 32, 51, .045);
+        transition: box-shadow .2s ease, transform .2s ease;
+    }
+    .recommendation:hover {
+        box-shadow: 0 10px 28px rgba(23, 32, 51, .09);
+        transform: translateY(-2px);
+    }
+    .recommendation h3 {
+        margin: 0 0 7px;
+        color: #172033;
+        font-size: 19px;
+        line-height: 1.4;
+        font-weight: 700;
+    }
+    .recommendation .meta {
+        color: #667085;
+        font-size: 13px;
+        line-height: 1.65;
+        margin: 5px 0;
+    }
+    .recommendation-evidence {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        margin: 8px 0 18px;
+        border-radius: 7px;
+        background: #eef2ff;
+        color: #4338ca;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .045em;
+    }
+    .recommendation-evidence.hybrid {
+        background: #e8f7ef;
+        color: #187747;
+    }
+    .recommendation-evidence.cf {
+        background: #eaf3ff;
+        color: #245db5;
+    }
+    .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+        gap: 10px;
+        margin: 14px 0 20px;
+    }
+    .metric-tile {
+        min-width: 0;
+        padding: 13px;
+        background: #f8f9fc;
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+    }
+    .metric-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #737e91;
+        font-size: 11px;
+        line-height: 1.4;
+        font-weight: 600;
+    }
+    .metric-value {
+        color: #202b42;
+        font-size: 21px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+    .reason-heading {
+        margin: 16px 0 8px;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .recommendation .reason-list {
+        margin: 0;
+        padding-left: 19px;
+        color: #596579;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+    .recommendation .reason-list li {
+        padding-left: 3px;
+        margin: 3px 0;
+    }
+    .recommendation-score {
+        display: inline-block;
+        padding: 9px 13px;
+        background: #f0f2ff;
+        color: #4338ca;
+        border: 1px solid #e1e5ff;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+    .result-count {
+        display: inline-flex;
+        padding: 7px 11px;
+        margin: 4px 0;
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    @media (max-width: 640px) {
+        .recommendation {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+            padding: 17px;
+        }
+        .recommendation-score { white-space: normal; }
+        .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* metric label and value spacing cleanup */
+
+    .metric-label { display:block; margin-bottom:8px; }
+    .metric-value { display:block; line-height:1.25; }
+    .recommendation-evidence { margin-bottom:14px; }
+    .reason-heading { margin-top:12px; }
+
+</style>
 </head>
 <body>
 <div class="layout">
@@ -136,29 +278,6 @@
             <span class="status"><i class="fa-solid fa-circle-check"></i> Recommendation Workspace</span>
         </section>
 
-        <section class="stats">
-  <div class="stat">
-    <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
-    <div><div class="stat-label">Total Customers</div><div class="stat-value">{{ total_customers }}</div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon green"><i class="fa-solid fa-clock-rotate-left"></i></div>
-    <div><div class="stat-label">With Purchase History</div><div class="stat-value">{{ customers_with_purchase_history }}</div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon orange"><i class="fa-solid fa-user-clock"></i></div>
-    <div><div class="stat-label">Without Purchase History</div><div class="stat-value">{{ customers_without_purchase_history }}</div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon green"><i class="fa-solid fa-lightbulb"></i></div>
-    <div><div class="stat-label">With ML Recommendations</div><div class="stat-value">{{ customers_with_recommendations }}</div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon orange"><i class="fa-solid fa-ban"></i></div>
-    <div><div class="stat-label">Without ML Recommendations</div><div class="stat-value">{{ customers_without_recommendations }}</div></div>
-  </div>
-</section>
-
         {% if error_message %}
             <div class="message error"><i class="fa-solid fa-circle-exclamation"></i> {{ error_message }}</div>
         {% endif %}
@@ -169,16 +288,24 @@
 
             <form method="post">
                 {% csrf_token %}
-                <label for="customer_id">Customer name / customer ID</label>
-                <select id="customer_id" name="customer_id" required>
-                    <option value="">Choose a customer...</option>
-                    {% for customer in customers %}
-                        <option value="{{ customer.id }}"
-                            {% if selected_customer_id == customer.id|stringformat:"s" %}selected{% endif %}>
-                            {{ customer.fullname }}{% if customer.customerid %} ({{ customer.customerid }}){% endif %}
-                        </option>
-                    {% endfor %}
-                </select>
+                <label for="customer_search">Search or select customer</label>
+                <div id="customer_combo" style="position:relative;width:100%;margin-bottom:16px">
+                    <div style="display:flex;position:relative">
+                        <input type="text" id="customer_search"
+                               placeholder="Type customer name or ID, or open the list"
+                               autocomplete="off" required
+                               style="width:100%;box-sizing:border-box;padding:12px 44px 12px 14px">
+                        <button type="button" id="customer_toggle"
+                                aria-label="Show customer list"
+                                style="position:absolute;right:4px;top:4px;bottom:4px;width:36px;border:0;background:transparent;cursor:pointer;font-size:18px;color:#64748b" aria-label="Show customer list">&#9662;</button>
+                    </div>
+                    <div id="customer_options" role="listbox"
+                         style="display:none;position:absolute;top:100%;left:0;right:0;max-height:260px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.12);z-index:1000"></div>
+                    <input type="hidden" id="customer_id" name="customer_id"
+                           value="{{ selected_customer_id }}">
+                    <div id="customer_no_results"
+                         style="display:none;padding:10px;color:#64748b">No matching customers found.</div>
+                </div>
 
                 <div class="actions">
                     <button class="btn btn-primary" type="submit" name="mode" value="UPSELL">
@@ -192,6 +319,121 @@
                     </button>
                 </div>
             </form>
+
+            <script>
+            (function () {
+                const input = document.getElementById("customer_search");
+                const hidden = document.getElementById("customer_id");
+                const toggle = document.getElementById("customer_toggle");
+                const list = document.getElementById("customer_options");
+                const empty = document.getElementById("customer_no_results");
+                const combo = document.getElementById("customer_combo");
+                if (!input || !hidden || !toggle || !list || !combo) return;
+
+                const customers = [
+                    {% for customer in customers %}
+                    {
+                        id: "{{ customer.id|escapejs }}",
+                        label: "{{ customer.fullname|escapejs }}{% if customer.customerid %} ({{ customer.customerid|escapejs }}){% endif %}"
+                    },
+                    {% endfor %}
+                ];
+
+                let matches = [];
+
+                function closeList() {
+                    list.style.display = "none";
+                }
+
+                function choose(customer) {
+                    input.value = customer.label;
+                    hidden.value = customer.id;
+                    closeList();
+                }
+
+                function render(showAll) {
+                    const query = input.value.trim().toLowerCase();
+                    matches = customers.filter(c =>
+                        (showAll && !query) || c.label.toLowerCase().includes(query)
+                    );
+                    list.replaceChildren();
+
+                    matches.forEach(customer => {
+                        const option = document.createElement("div");
+                        option.setAttribute("role", "option");
+                        option.textContent = customer.label;
+                        option.style.cssText =
+                            "padding:10px 12px;cursor:pointer;border-bottom:1px solid #f1f5f9";
+                        option.addEventListener("mouseenter", () => {
+                            option.style.backgroundColor = "#f1f5f9";
+                        });
+                        option.addEventListener("mouseleave", () => {
+                            option.style.backgroundColor = "#fff";
+                        });
+                        option.addEventListener("mousedown", event => {
+                            event.preventDefault();
+                            choose(customer);
+                        });
+                        list.appendChild(option);
+                    });
+
+                    list.style.display = matches.length ? "block" : "none";
+                    empty.style.display = (!matches.length && query) ? "block" : "none";
+                }
+
+                input.addEventListener("focus", () => render(!input.value.trim()));
+                input.addEventListener("input", () => {
+                    hidden.value = "";
+                    render(false);
+                });
+                toggle.addEventListener("click", () => {
+                    if (list.style.display === "block") closeList();
+                    else {
+                        input.focus();
+                        render(true);
+                    }
+                });
+                input.addEventListener("keydown", event => {
+                    if (event.key === "Escape") closeList();
+                    if (event.key === "Enter" && list.style.display === "block"
+                        && matches.length === 1) {
+                        event.preventDefault();
+                        choose(matches[0]);
+                    }
+                });
+                document.addEventListener("click", event => {
+                    if (!combo.contains(event.target)) closeList();
+                });
+
+                const initial = customers.find(c => c.id === hidden.value);
+                if (initial) input.value = initial.label;
+
+                const form = input.closest("form");
+                if (form) {
+                    form.addEventListener("submit", event => {
+                        if (!hidden.value || !customers.some(c => c.id === hidden.value)) {
+                            event.preventDefault();
+                            input.setCustomValidity("Please choose a customer from the list.");
+                            input.reportValidity();
+                        }
+                    });
+                    input.addEventListener("input", () => input.setCustomValidity(""));
+                }
+
+                const clearButton = document.querySelector(
+                    'button[onclick*="customer_id"]'
+                );
+                if (clearButton) {
+                    clearButton.addEventListener("click", () => {
+                        input.value = "";
+                        hidden.value = "";
+                        input.setCustomValidity("");
+                        closeList();
+                    });
+                }
+            })();
+            </script>
+
         </section>
 
         {% if selected_customer %}
@@ -241,7 +483,6 @@
                 <tr style="border-top:1px solid #edf2f7">
                     <td style="padding:15px 16px">
                         <div style="font-size:13px;font-weight:650;color:#0f172a">{{ item.product_name|default:"Unknown product" }}</div>
-                        {% if item.product_key %}<div style="margin-top:4px;font-size:11px;color:#94a3b8">{{ item.product_key }}</div>{% endif %}
                     </td>
                     <td style="padding:15px 12px;font-size:12px;color:#475569">{{ item.category|default:"?" }}</td>
                     <td style="padding:15px 12px">
@@ -297,25 +538,92 @@
             {% if recommendations %}
                 <div class="result-count">{{ recommendations|length }} recommendation(s) returned</div>
                 {% for item in recommendations %}
+                    
                     <article class="recommendation">
-                        <div>
-                            
-<h3><i class="fa-solid fa-cube" style="color:#6366f1;margin-right:8px"></i>{{ item.product_name|default:"Recommended Product" }}</h3>
+                        <div class="recommendation-content">
+                            <h3>
+                                <i class="fa-solid fa-cube"
+                                   style="color:#6366f1;margin-right:8px"></i>
+                                {{ item.product_name|default:"Recommended Product" }}
+                            </h3>
 
-                            {% if item.category %}<p class="meta">Category: {{ item.category }}</p>{% endif %}
+                            {% if item.category %}
+                                <p class="meta">{{ item.category }}</p>
+                            {% endif %}
+
+                            {% if item.relationship_source %}
+                                <div class="recommendation-evidence {% if item.relationship_source == 'HYBRID_ML' %}hybrid{% elif item.relationship_source == 'ITEM_BASED_CF' %}cf{% endif %}">
+                                    <i class="fa-solid fa-brain"></i>
+                                    {{ item.relationship_source }}
+                                </div>
+                            {% endif %}
+
+                            <div class="metric-grid">
+                                {% if item.ml_confidence != None %}
+                                    <div class="metric-tile">
+                                        <span class="metric-label">Confidence</span>
+                                        <span class="metric-value">{% widthratio item.ml_confidence 1 100 %}%</span>
+                                    </div>
+                                {% endif %}
+
+                                {% if item.ml_support != None %}
+                                    <div class="metric-tile">
+                                        <span class="metric-label">Support</span>
+                                        <span class="metric-value">{% widthratio item.ml_support 1 100 %}%</span>
+                                    </div>
+                                {% endif %}
+
+                                {% if item.ml_lift != None %}
+                                    <div class="metric-tile">
+                                        <span class="metric-label">Lift</span>
+                                        <span class="metric-value">{{ item.ml_lift|floatformat:2 }}</span>
+                                    </div>
+                                {% endif %}
+
+                                {% if item.cf_similarity != None %}
+                                    <div class="metric-tile">
+                                        <span class="metric-label">CF similarity</span>
+                                        <span class="metric-value">{% widthratio item.cf_similarity 1 100 %}%</span>
+                                    </div>
+                                {% endif %}
+
+                                {% if item.cf_supporting_customer_count != None %}
+                                    <div class="metric-tile">
+                                        <span class="metric-label">Supporting customers</span>
+                                        <span class="metric-value">{{ item.cf_supporting_customer_count }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <p class="reason-heading">
+                                <i class="fa-solid fa-circle-check"
+                                   style="color:#0f766e;margin-right:6px"></i>
+                                Why this is recommended
+                            </p>
+
                             {% if item.reasons %}
-                                <p class="meta"><strong>Why this is recommended</strong></p>
                                 <ul class="reason-list">
-                                    {% for reason in item.reasons %}<li>{{ reason }}</li>{% endfor %}
+                                    {% for reason in item.reasons %}
+                                        {% if "confidence" not in reason|lower and "lift" not in reason|lower and "similarity" not in reason|lower and "supporting customers" not in reason|lower and "hybrid evidence" not in reason|lower %}
+                                            <li>{{ reason }}</li>
+                                        {% endif %}
+                                    {% endfor %}
                                 </ul>
                             {% else %}
-                                <p class="meta">The recommendation engine did not return an explanation for this item.</p>
+                                <p class="meta">No additional explanation is available.</p>
                             {% endif %}
                         </div>
+
                         <div>
-                            {% if item.score != None %}<span class="score">Score: {{ item.score }}</span>{% endif %}
+                            {% if item.score != None %}
+                                <span class="recommendation-score">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                    Score: {{ item.score }}
+                                </span>
+                            {% endif %}
                         </div>
                     </article>
+
                 {% endfor %}
             {% else %}
                 <div class="empty">
@@ -328,20 +636,51 @@
         </section>
         {% endif %}
 
+        {% if selected_customer and mode == "CROSS_SELL" %}
         <section class="panel">
-            <div class="amc-note">
-                <div class="stat-icon orange"><i class="fa-solid fa-calendar-check"></i></div>
+            <div class="results-head">
                 <div>
-                    <h2 class="panel-title">AMC Recommendations</h2>
-                    <p class="panel-subtitle" style="margin-bottom:0">
-                        AMC renewal, upgrade, and expansion are part of the planned Product Intelligence workflow.
-                        This section will display live AMC results once connected to the AMC recommendation engine.
-                    </p>
+                    <h2 class="panel-title">Service Cross-selling Recommendations</h2>
+                    <p class="panel-subtitle">Relevant services based on service history and customer profile.</p>
                 </div>
             </div>
+
+            {% if service_recommendation_status %}
+                <p class="meta">{{ service_recommendation_status }}</p>
+            {% endif %}
+
+            {% if service_recommendations %}
+                <div class="result-count">{{ service_recommendations|length }} service recommendation(s) returned</div>
+                {% for item in service_recommendations %}
+                    <article class="recommendation">
+                        <div class="recommendation-content">
+                            <h3>
+                                <i class="fa-solid fa-hand-holding-heart" style="color:#0f766e;margin-right:8px"></i>
+                                {{ item.service_name|default:"Recommended Service" }}
+                            </h3>
+                            {% if item.category %}
+                                <p class="meta">{{ item.category }}</p>
+                            {% endif %}
+                            <div class="recommendation-evidence">
+                                {{ item.recommendation_type }}
+                            </div>
+                            {% if item.historical_frequency %}
+                                <p class="meta">Historical frequency: {{ item.historical_frequency }}</p>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <div class="empty">
+                    <h3>No service recommendations available</h3>
+                    <p>There may be insufficient classified service catalogue or historical data for this customer.</p>
+                </div>
+            {% endif %}
         </section>
-        <div class="footer">SEVA CRM · Product Intelligence · Customer-specific recommendations</div>
+        {% endif %}
+        <div class="footer">SEVA CRM Â· Product Intelligence Â· Customer-specific recommendations</div>
     </main>
 </div>
 </body>
 </html>
+

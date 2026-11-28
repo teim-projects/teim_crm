@@ -24,6 +24,7 @@ urlpatterns = [
     path('sales_dashboard/', views.sales_dashboard, name='sales_dashboard'),
     path('invetory_dashbord/', views.invetory_dashbord, name='invetory_dashbord'),
     path('product-recommendations/', views.product_recommendations, name='product_recommendations'),
+    path('sales-intelligence/', views.sales_intelligence, name='sales_intelligence'),
 
 
     # path('approve/<int:id>/', views.approve_service),

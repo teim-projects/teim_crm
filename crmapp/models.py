@@ -2227,3 +2227,50 @@ class CrossSellTrainingRecord(models.Model):
 
     def __str__(self):
         return f"{self.source_crm}:{self.transaction_id}:{self.product_id}"
+
+class ProductClassification(models.Model):
+    """CRM-independent classification of catalogue entries."""
+
+    SERVICE = "SERVICE"
+    PHYSICAL_PRODUCT = "PHYSICAL_PRODUCT"
+    CHARGE = "CHARGE"
+    REVIEW_REQUIRED = "REVIEW_REQUIRED"
+
+    CLASSIFICATION_CHOICES = [
+        (SERVICE, "Service"),
+        (PHYSICAL_PRODUCT, "Physical Product"),
+        (CHARGE, "Charge"),
+        (REVIEW_REQUIRED, "Review Required"),
+    ]
+
+    source_crm = models.CharField(max_length=100)
+    source_product_id = models.CharField(max_length=255)
+
+    classification = models.CharField(
+        max_length=30,
+        choices=CLASSIFICATION_CHOICES,
+        default=REVIEW_REQUIRED,
+        db_index=True,
+    )
+
+    is_recommendable = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source_crm", "source_product_id"],
+                name="uq_product_classification_crm_product",
+            )
+        ]
+        indexes = [
+            models.Index(
+                fields=["source_crm", "classification"],
+                name="ix_product_class_crm_type",
+            )
+        ]
+        ordering = ["source_crm", "source_product_id"]
+
+    def __str__(self):
+        return f"{self.source_crm}:{self.source_product_id} - {self.classification}"
+
