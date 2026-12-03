@@ -10832,3 +10832,491 @@ def work_order_download_pdf(request, service_id):
         response["Content-Disposition"] = f'attachment; filename="WO_{branch_shortcut}_{service_id}.pdf"'
 
     return response
+
+from collections import Counter, defaultdict
+
+from .analytics.customer_intelligence.feature_engineering import (
+    build_customer_features,
+)
+from .analytics.customer_intelligence.rfm import calculate_rfm
+from .analytics.customer_intelligence.rule_segmentation import (
+    segment_customers,
+)
+from .analytics.customer_intelligence.preprocessing import (
+    prepare_customer_features,
+)
+from .analytics.customer_intelligence.segmentation import (
+    evaluate_kmeans,
+    select_best_k,
+    fit_kmeans,
+)
+from .analytics.customer_intelligence.profiling import profile_clusters
+from .analytics.customer_intelligence.comparison import (
+    compare_rule_and_ml_segments,
+)
+from .analytics.customer_intelligence.recommendation_adapter import (
+    build_seva_customer_recommendations,
+)
+
+
+
+@login_required
+@role_required(['admin', 'branch_manager', 'sales'])
+def customer_intelligence(request):
+
+    # 1. Build customer-level features
+    customer_features = build_customer_features()
+
+    # 2. Prepare transaction data for RFM
+    transaction_features = {}
+
+    for customer in customer_features:
+        payment_count = customer.get("payment_count", 0)
+        service_count = customer.get("completed_service_count", 0)
+        invoice_count = customer.get("transaction_count", 0)
+
+        # Frequency: count payment events and completed service work.
+        # Use invoice count as a fallback for invoice-only customers.
+        frequency = payment_count + service_count
+
+        if frequency == 0:
+            frequency = invoice_count
+
+        if frequency == 0:
+            continue
+
+        # Recency: latest verified payment, completed service, or invoice date.
+        activity_dates = [
+            customer.get("latest_payment"),
+            customer.get("latest_service_date"),
+            customer.get("latest_invoice"),
+        ]
+
+        activity_dates = [
+            value.date() if hasattr(value, "date") else value
+            for value in activity_dates
+            if value is not None
+        ]
+
+        if not activity_dates:
+            continue
+
+        latest_activity = max(activity_dates)
+
+        # Monetary: prefer invoice billed value.
+        # Otherwise use completed service value.
+        # Keep the two sources separate to avoid possible double-counting.
+        invoice_value = float(customer.get("revenue", 0) or 0)
+        service_amount = float(customer.get("service_value", 0) or 0)
+
+        if invoice_value > 0:
+            monetary = invoice_value
+        elif service_amount > 0:
+            monetary = service_amount
+        else:
+            # Do not invent a monetary value when none is recorded.
+            continue
+
+        transaction_features[customer["customer_id"]] = {
+            "transaction_count": frequency,
+            "latest_invoice": latest_activity,
+            "monetary": monetary,
+        }
+
+    # 3. Calculate RFM and apply rule-based segmentation
+    rfm_results = calculate_rfm(
+        transaction_features,
+        timezone.localdate(),
+    )
+
+    segmented_customers = segment_customers(
+        customer_features,
+        rfm_results,
+    )
+
+    # 4. Prepare data for K-Means
+    prepared = prepare_customer_features(segmented_customers)
+
+    evaluation_results = evaluate_kmeans(prepared["X_scaled"])
+    best_k = select_best_k(evaluation_results)
+
+    kmeans_result = fit_kmeans(
+        prepared["X_scaled"],
+        n_clusters=best_k,
+    )
+
+    cluster_labels = kmeans_result["labels"]
+
+    # 5. Cluster profiling and comparison
+    cluster_profiles = profile_clusters(
+        segmented_customers,
+        cluster_labels,
+        prepared["feature_names"],
+    )
+
+    comparison_results = compare_rule_and_ml_segments(
+        segmented_customers,
+        cluster_labels,
+    )
+
+    # 6. Customer recommendations
+    recommendations = build_seva_customer_recommendations()
+
+    recommendation_by_customer = {
+        item["customer_id"]: item
+        for item in recommendations
+    }
+
+    recommendation_groups = defaultdict(int)
+
+    for item in recommendations:
+        key = (
+            item.get("recommended_action", "Not available"),
+            item.get("priority", "Low"),
+        )
+        recommendation_groups[key] += 1
+
+    recommendation_summary = [
+        {
+            "recommendation": action,
+            "priority": priority,
+            "customer_count": count,
+        }
+        for (action, priority), count in sorted(
+            recommendation_groups.items(),
+            key=lambda item: (
+                {"High": 0, "Medium": 1, "Low": 2}.get(item[0][1], 3),
+                item[0][0],
+            ),
+        )
+    ]
+
+    # 7. Attach ML cluster assignments to customers
+    cluster_by_customer = {
+        customer["customer_id"]: int(label)
+        for customer, label in zip(
+            segmented_customers,
+            cluster_labels,
+        )
+    }
+
+    # 8. Build customer directory
+    customer_directory = []
+
+    for customer in segmented_customers:
+        customer_id = customer["customer_id"]
+        recommendation = recommendation_by_customer.get(
+            customer_id, {}
+        )
+
+        rfm = customer.get("rfm")
+
+        customer_directory.append({
+            "customer_id": customer_id,
+            "customer": customer.get("customer_name") or "Unnamed Customer",
+            "lead_count": customer.get("lead_count", 0),
+            "active_leads": customer.get("active_leads", 0),
+            "won_leads": customer.get("won_leads", 0),
+            "lost_leads": customer.get("lost_leads", 0),
+            "followup_count": customer.get("followup_count", 0),
+            "transaction_count": customer.get("transaction_count", 0),
+            "revenue": round(
+                float(customer.get("revenue", 0) or 0), 2
+            ),
+            "customer_value": (
+                rfm.get("customer_value")
+                if rfm else "Unclassified"
+            ),
+            "segment": customer.get("segment", "Unclassified"),
+            "rfm": rfm,
+            "cluster": cluster_by_customer.get(customer_id),
+            "recommended_action": recommendation.get(
+                "recommended_action", "Review customer engagement"
+            ),
+            "recommendation_reason": recommendation.get(
+                "recommendation_reason",
+                "Review the available customer activity before deciding the next action.",
+            ),
+            "priority": recommendation.get("priority", "Low"),
+        })
+
+    customer_directory.sort(
+        key=lambda item: (
+            {"High": 0, "Medium": 1, "Low": 2}.get(
+                item["priority"], 3
+            ),
+            item["customer"].lower(),
+        )
+    )
+
+    # 9. Dashboard KPIs
+    total_customers = len(customer_features)
+
+    customers_with_leads = sum(
+        1 for item in customer_features
+        if item.get("lead_count", 0) > 0
+    )
+
+    customers_with_transactions = sum(
+        1 for item in customer_features
+        if item.get("transaction_count", 0) > 0
+    )
+
+    total_revenue = sum(
+        float(item.get("revenue", 0) or 0)
+        for item in customer_features
+    )
+
+    # 10. Chart data
+    rfm_counts = Counter(
+        item.get("customer_value", "Unclassified")
+        for item in rfm_results.values()
+    )
+
+    rule_counts = Counter(
+        item.get("segment", "Unclassified")
+        for item in segmented_customers
+    )
+
+    rfm_labels = list(rfm_counts.keys())
+    rfm_values = list(rfm_counts.values())
+
+    rule_labels = list(rule_counts.keys())
+    rule_values = list(rule_counts.values())
+
+    cluster_labels_for_chart = [
+        f"Cluster {item['cluster']}"
+        for item in cluster_profiles
+    ]
+
+    cluster_values = [
+        item["customer_count"]
+        for item in cluster_profiles
+    ]
+
+    # 11. Detailed Rule-vs-ML comparison
+    cluster_comparison = [
+        {
+            "cluster": item["cluster"],
+            "customer_count": item["customer_count"],
+            "dominant_segment": item["dominant_rule_segment"],
+            "alignment_percentage": item["alignment_percentage"],
+            "dominant_segment_count": item["dominant_segment_count"],
+            "rule_segment_distribution": item["rule_segment_distribution"],
+        }
+        for item in comparison_results
+    ]
+
+    # 12. Customer segmentation descriptions
+    segment_descriptions = {
+        "High Value": {
+            "description": "Customer classified as high value using available invoice history.",
+            "action": "Review purchase history and identify repeat-business opportunities.",
+        },
+        "Active": {
+            "description": "Customer has one or more active leads.",
+            "action": "Maintain engagement and review pending follow-ups.",
+        },
+        "Prospect/New": {
+            "description": "Customer has lead history but no recorded invoice transaction.",
+            "action": "Review lead status and identify the next sales step.",
+        },
+        "At Risk": {
+            "description": "Customer has invoice history but no active leads.",
+            "action": "Review recent activity and possible future service requirements.",
+        },
+        "Low Value": {
+            "description": "Customer falls into the low-value RFM category.",
+            "action": "Review transaction history and suitable engagement opportunities.",
+        },
+        "Unengaged": {
+            "description": "No matched lead or invoice activity was identified.",
+            "action": "Review available customer details and assess requirements.",
+        },
+        "Unclassified": {
+            "description": "Customer could not be assigned to an available business segment.",
+            "action": "Review customer records and available activity.",
+        },
+    }
+
+    segmentation_cards = []
+
+    for segment, count in rule_counts.items():
+        details = segment_descriptions.get(
+            segment,
+            segment_descriptions["Unclassified"],
+        )
+
+        segmentation_cards.append({
+            "segment": segment,
+            "customer_count": count,
+            "description": details["description"],
+            "action": details["action"],
+        })
+
+    segmentation_cards.sort(
+        key=lambda item: item["customer_count"],
+        reverse=True,
+    )
+
+    # 13. RFM value cards
+    rfm_value_order = [
+        "High Value",
+        "Medium Value",
+        "Low Value",
+    ]
+
+    rfm_value_cards = []
+
+    for value in rfm_value_order:
+        count = rfm_counts.get(value, 0)
+
+        percentage = (
+            round(count / len(rfm_results) * 100, 2)
+            if rfm_results else 0
+        )
+
+        rfm_value_cards.append({
+            "value": value,
+            "customer_count": count,
+            "percentage": percentage,
+        })
+
+
+    # 14. Individual RFM insights
+
+    rfm_insights = []
+
+    # Map customer IDs to their actual names.
+    customer_name_map = {
+        item["customer_id"]: item.get("customer_name", "")
+        for item in customer_features
+    }
+
+    for customer_id, data in rfm_results.items():
+        r_score = data.get("R", 0)
+        f_score = data.get("F", 0)
+        m_score = data.get("M", 0)
+
+        recency = data.get("recency", 0)
+        frequency = data.get("frequency", 0)
+        monetary = data.get("monetary", 0)
+        customer_value = data.get("customer_value", "Low Value")
+
+        customer_name = customer_name_map.get(
+            customer_id,
+            f"Customer {customer_id}"
+        )
+
+        # Generate insights and actions from actual RFM metrics.
+        if recency > 365:
+            insight = (
+                f"Latest recorded customer activity was "
+                f"{recency} days ago, indicating a long period "
+                "of inactivity."
+            )
+            action = (
+                "Contact the customer and assess the opportunity "
+                "to reactivate the relationship."
+            )
+
+        elif recency > 180:
+            insight = (
+                f"Latest recorded customer activity was "
+                f"{recency} days ago. Engagement has reduced."
+            )
+            action = (
+                "Follow up with the customer and identify "
+                "current service or business requirements."
+            )
+
+        elif frequency <= 1:
+            insight = (
+                "Customer has recent recorded activity but "
+                "limited repeat transaction or service history."
+            )
+            action = (
+                "Explore repeat-business and additional "
+                "service opportunities."
+            )
+
+        elif customer_value == "High Value":
+            insight = (
+                "Customer has a strong overall RFM profile "
+                "compared with the evaluated customer base."
+            )
+            action = (
+                "Maintain engagement and explore additional "
+                "business opportunities."
+            )
+
+        elif customer_value == "Medium Value":
+            insight = (
+                "Customer has a moderate RFM profile with "
+                "scope to improve engagement and frequency."
+            )
+            action = (
+                "Encourage repeat business and complementary services."
+            )
+
+        else:
+            insight = (
+                "Customer has a relatively low RFM profile "
+                "compared with the evaluated customer base."
+            )
+            action = (
+                "Review customer history and identify "
+                "opportunities to improve engagement."
+            )
+
+        rfm_insights.append({
+            "customer_id": customer_id,
+            "customer": customer_name,
+            "rfm_score": data.get("rfm_score", ""),
+            "recency": recency,
+            "frequency": frequency,
+            "monetary": monetary,
+            "R": r_score,
+            "F": f_score,
+            "M": m_score,
+            "customer_value": customer_value,
+            "insight": insight,
+            "action": action,
+        })
+
+    # 15. Send data to dashboard
+    context = {
+        "total_customers": total_customers,
+        "customers_with_leads": customers_with_leads,
+        "customers_with_transactions": customers_with_transactions,
+        "total_revenue": total_revenue,
+
+        "rfm_labels": json.dumps(rfm_labels),
+        "rfm_values": json.dumps(rfm_values),
+
+        "rule_labels": json.dumps(rule_labels),
+        "rule_values": json.dumps(rule_values),
+
+        "cluster_labels": json.dumps(cluster_labels_for_chart),
+        "cluster_values": json.dumps(cluster_values),
+
+        "cluster_comparison": cluster_comparison,
+        "recommendation_summary": recommendation_summary,
+
+        "segmentation_cards": segmentation_cards,
+        "segment_descriptions": segment_descriptions,
+
+        "rfm_value_cards": rfm_value_cards,
+        "rfm_insights": rfm_insights,
+
+        "cluster_profiles": cluster_profiles,
+        "cluster_feature_names": prepared["feature_names"],
+        "cluster_comparison_details": cluster_comparison,
+
+        "customer_directory": customer_directory,
+
+        "best_k": best_k,
+        "rfm_customer_count": len(rfm_results),
+    }
+
+    return render(request, "customer_intelligence.html", context)

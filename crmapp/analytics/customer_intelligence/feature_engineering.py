@@ -1,0 +1,381 @@
+
+from collections import defaultdict
+from decimal import Decimal
+
+from crmapp.models import (
+    customer_details,
+    lead_management,
+    main_followup,
+    firstfollowup,
+    secondfollowup,
+    thirdfollowup,
+    finalfollowup,
+    TaxInvoice,
+    PaymentsRecord,
+    TechWorkList,
+    WorkAllocation,
+    service_management,
+)
+
+
+def _normalize_phone(value):
+    """Normalize phone numbers for matching."""
+    if value is None:
+        return ""
+
+    digits = "".join(ch for ch in str(value) if ch.isdigit())
+    return digits if digits else ""
+
+
+def _normalize_email(value):
+    """Normalize email addresses for matching."""
+    return (value or "").strip().lower()
+
+
+def build_customer_features():
+    """
+    Build customer-level behavioral features using Seva CRM models.
+
+    Leads are linked through phone/email identifiers.
+    Ambiguous matches are deliberately excluded.
+    """
+
+    customers = list(customer_details.objects.all())
+    leads = list(lead_management.objects.all())
+
+    # --------------------------------------------------
+    # 1. Build customer lookup indexes
+    # --------------------------------------------------
+
+    phone_index = defaultdict(set)
+    email_index = defaultdict(set)
+
+    for customer in customers:
+        customer_id = customer.pk
+
+        for value in (
+            customer.primarycontact,
+            customer.secondarycontact,
+            customer.or_contact,
+        ):
+            phone = _normalize_phone(value)
+            if phone:
+                phone_index[phone].add(customer_id)
+
+        for value in (
+            customer.primaryemail,
+            customer.secondaryemail,
+        ):
+            email = _normalize_email(value)
+            if email:
+                email_index[email].add(customer_id)
+
+    # --------------------------------------------------
+    # 2. Match leads to customers
+    # --------------------------------------------------
+
+    customer_leads = defaultdict(list)
+
+    for lead in leads:
+        candidates = set()
+
+        for value in (
+            lead.primarycontact,
+            lead.secondarycontact,
+            lead.or_contact,
+        ):
+            phone = _normalize_phone(value)
+            if phone:
+                candidates.update(phone_index.get(phone, set()))
+
+        email = _normalize_email(lead.customeremail)
+        if email:
+            candidates.update(email_index.get(email, set()))
+
+        # Only accept a match if all available identifiers
+        # point to exactly one customer.
+        if len(candidates) == 1:
+            matched_customer_id = next(iter(candidates))
+            customer_leads[matched_customer_id].append(lead)
+
+    # --------------------------------------------------
+    # 3. Collect follow-up counts
+    # --------------------------------------------------
+
+    matched_lead_ids = [
+        lead.pk
+        for leads_for_customer in customer_leads.values()
+        for lead in leads_for_customer
+    ]
+
+    followup_counts = defaultdict(int)
+
+    followup_models = (
+        main_followup,
+        firstfollowup,
+        secondfollowup,
+        thirdfollowup,
+        finalfollowup,
+    )
+
+    for model in followup_models:
+        counts = (
+            model.objects
+            .filter(lead_id__in=matched_lead_ids)
+            .values_list("lead_id", flat=True)
+        )
+
+        for lead_id in counts:
+            followup_counts[lead_id] += 1
+
+    # Latest main follow-up outcome per lead
+    latest_followups = {}
+
+    for followup in main_followup.objects.filter(
+        lead_id__in=matched_lead_ids
+    ).order_by("lead_id", "-created_at", "-pk"):
+
+        latest_followups.setdefault(
+            followup.lead_id,
+            followup.order_status,
+        )
+
+    # Latest final-follow-up outcome per lead
+    final_outcomes = {}
+
+    for followup in finalfollowup.objects.filter(
+        lead_id__in=matched_lead_ids
+    ).order_by("lead_id", "-pk"):
+
+        final_outcomes.setdefault(
+            followup.lead_id,
+            followup.finalstatus,
+        )
+
+    # --------------------------------------------------
+    # 4. Collect invoice information
+    # --------------------------------------------------
+
+    invoice_counts = defaultdict(int)
+    invoice_revenue = defaultdict(Decimal)
+    latest_invoice_dates = {}
+
+    invoices = TaxInvoice.objects.all().order_by("pk")
+
+    for invoice in invoices:
+        customer_id = invoice.customer_id
+
+        invoice_counts[customer_id] += 1
+        invoice_revenue[customer_id] += (
+            invoice.grand_total or Decimal("0.00")
+        )
+
+        invoice_date = invoice.dated
+
+        if not invoice_date and invoice.created_at:
+            invoice_date = invoice.created_at.date()
+
+        if invoice_date:
+            previous_date = latest_invoice_dates.get(customer_id)
+
+            if previous_date is None or invoice_date > previous_date:
+                latest_invoice_dates[customer_id] = invoice_date
+
+    # --------------------------------------------------
+    # 4B. Collect actual payment information
+    # --------------------------------------------------
+
+    payment_counts = defaultdict(int)
+    payment_amounts = defaultdict(Decimal)
+    latest_payment_dates = {}
+
+    payments = PaymentsRecord.objects.select_related(
+        "main_invoice"
+    ).filter(
+        main_invoice__customer__isnull=False
+    )
+
+    for payment in payments:
+        customer_id = payment.main_invoice.customer_id
+        amount = payment.amount_paid or Decimal("0.00")
+
+        # Only count positive actual payments
+        if amount <= 0:
+            continue
+
+        payment_counts[customer_id] += 1
+        payment_amounts[customer_id] += amount
+
+        payment_date = payment.payment_date
+
+        if payment_date:
+            previous_date = latest_payment_dates.get(customer_id)
+
+            if previous_date is None or payment_date > previous_date:
+                latest_payment_dates[customer_id] = payment_date
+
+    # --------------------------------------------------
+    # 4C. Collect completed service work from both sources
+    # --------------------------------------------------
+
+    completed_service_ids = defaultdict(set)
+    latest_service_dates = {}
+    services_with_completion_date = set()
+
+    # Source 1: Completed technician work
+    completed_work = TechWorkList.objects.filter(
+        status="Completed",
+        service__customer__isnull=False,
+    ).select_related("service")
+
+    for work in completed_work:
+        customer_id = work.service.customer_id
+        service_id = work.service_id
+
+        if not service_id:
+            continue
+
+        completed_service_ids[customer_id].add(service_id)
+
+        # Prefer the actual technician completion date
+        completion_datetime = work.completion_datetime
+
+        if completion_datetime:
+            completion_date = completion_datetime.date()
+            services_with_completion_date.add(service_id)
+
+            previous_date = latest_service_dates.get(customer_id)
+
+            if previous_date is None or completion_date > previous_date:
+                latest_service_dates[customer_id] = completion_date
+
+    # Source 2: Completed work allocations
+    completed_allocations = WorkAllocation.objects.filter(
+        status="Completed",
+        service__customer__isnull=False,
+    ).select_related("service")
+
+    for allocation in completed_allocations:
+        customer_id = allocation.service.customer_id
+        service_id = allocation.service_id
+
+        if not service_id:
+            continue
+
+        completed_service_ids[customer_id].add(service_id)
+
+        # Use allocation date only when this service has no
+        # actual technician completion date.
+        if service_id not in services_with_completion_date:
+            activity_datetime = (
+                allocation.allocated_datetime
+                or allocation.created_at
+            )
+
+            if activity_datetime:
+                activity_date = activity_datetime.date()
+                previous_date = latest_service_dates.get(customer_id)
+
+                if previous_date is None or activity_date > previous_date:
+                    latest_service_dates[customer_id] = activity_date
+
+    # Count distinct completed services, not technician/allocation rows
+    completed_service_counts = {
+        customer_id: len(service_ids)
+        for customer_id, service_ids in completed_service_ids.items()
+    }
+
+    # --------------------------------------------------
+    # 4D. Calculate completed service value separately
+    # --------------------------------------------------
+
+    service_value = defaultdict(Decimal)
+
+    for customer_id, service_ids in completed_service_ids.items():
+        services = service_management.objects.filter(
+            pk__in=service_ids,
+            customer_id=customer_id,
+        )
+
+        for service in services:
+            amount = (
+                service.total_price_with_gst
+                or service.total_price
+                or service.total_charges
+                or Decimal("0.00")
+            )
+
+            service_value[customer_id] += amount
+
+    # --------------------------------------------------
+    # 5. Build final customer features
+    # --------------------------------------------------
+
+    customer_features = []
+
+    for customer in customers:
+        customer_id = customer.pk
+        matched_leads = customer_leads.get(customer_id, [])
+
+        lead_count = len(matched_leads)
+        active_leads = 0
+        won_leads = 0
+        lost_leads = 0
+        followup_count = 0
+
+        for lead in matched_leads:
+            lead_type = (lead.typeoflead or "").strip().lower()
+            latest_status = latest_followups.get(lead.pk, "")
+            final_status = final_outcomes.get(lead.pk, "")
+
+            is_won = (
+                latest_status == "Close Win"
+                or final_status == "Deal Done"
+            )
+
+            is_lost = (
+                latest_status == "Close Loss"
+                or lead_type.replace(" ", "") == "lossoforder"
+            )
+
+            is_not_interested = (
+                lead_type.replace(" ", "") == "notinterested"
+            )
+
+            if is_won:
+                won_leads += 1
+            elif is_lost:
+                lost_leads += 1
+            elif not is_not_interested:
+                active_leads += 1
+
+            followup_count += followup_counts.get(lead.pk, 0)
+
+        customer_features.append({
+            "customer_id": customer_id,
+            "customer_name": customer.fullname,
+            "lead_count": lead_count,
+            "active_leads": active_leads,
+            "won_leads": won_leads,
+            "lost_leads": lost_leads,
+            "followup_count": followup_count,
+            "transaction_count": invoice_counts.get(customer_id, 0),
+            "revenue": float(
+                invoice_revenue.get(customer_id, Decimal("0.00"))
+            ),
+            "latest_invoice": latest_invoice_dates.get(customer_id),
+            "payment_count": payment_counts.get(customer_id, 0),
+            "collected_amount": float(
+                payment_amounts.get(customer_id, Decimal("0.00"))
+            ),
+            "latest_payment": latest_payment_dates.get(customer_id),
+            "completed_service_count": completed_service_counts.get(
+                customer_id, 0
+            ),
+            "latest_service_date": latest_service_dates.get(customer_id),
+            "service_value": float(
+                service_value.get(customer_id, Decimal("0.00"))
+            ),
+        })
+
+    return customer_features
