@@ -744,6 +744,27 @@
             font-size: 16px;
         }
 
+        /* AI Analytics submenu links: consistent CRM sidebar typography */
+        .sidebar .submenu ul li a {
+            display: block;
+            padding: 2px 6px;
+            color: #000000 !important;
+            font-family: "Cardo", serif;
+            font-size: 16px !important;
+            font-weight: 400;
+            line-height: 1.4;
+            text-decoration: none;
+            white-space: normal;
+        }
+
+        .sidebar .submenu ul li:hover a {
+            color: #000000 !important;
+        }
+
+        .sidebar .submenu ul li.active a {
+            color: #ffffff !important;
+        }
+
         /* Fix for submenu header text */
         .submenu-header {
             font-weight: 600 !important;
@@ -904,12 +925,15 @@
             <span class="arrow-down"></span>
             <div class="submenu">
                 <ul>
-                    <a href="{% url 'quotation_prediction_dashboard' %}">
-                        <li>Quotation Prediction</li>
-                    </a>
-                   <a href="{% url 'churn_analysis_dashboard' %}">
-    <li>Churn & CLV Analysis</li>
-</a>
+                    <li>
+                        <a href="{% url 'quotation_prediction_dashboard' %}">Quotation Prediction</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'churn_analysis_dashboard' %}">Churn &amp; CLV Analysis</a>
+                    </li>
+                    <li data-link="/lead-conversion-prediction/">
+                        <a href="{% url 'lead_conversion_prediction_dashboard' %}">Lead Conversion Prediction</a>
+                    </li>
                 </ul>
             </div>
         </li>
@@ -1434,6 +1458,7 @@
                 
                 { path: "/sales_dashboard", main: "Dashboard", sub: "Sales Dashboard", subtitle: "Sales metrics & revenue overview" },
                 { path: "/invetory_dashbord", main: "Dashboard", sub: "Inventory Dashboard", subtitle: "Inventory status & analytics" },
+                { path: "/lead-conversion-prediction/", main: "AI Analytics", sub: "Lead Conversion Prediction", subtitle: "Lead conversion probability & classification" },
                 
                 { path: "/sales_person_list", main: "Team", sub: "Sales Team", subtitle: "Sales staff directory & roles" },
                 { path: "/operation_person_list", main: "Team", sub: "Operations Team", subtitle: "Operations staff & workflow" },

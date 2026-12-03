@@ -3,6 +3,7 @@ from django.urls import path,include
 from crmapp import views , forms
 from crmapp.quotation_prediction_views import quotation_prediction_dashboard
 from crmapp.churn_prediction_views import churn_analysis_dashboard
+from crmapp.lead_conversion_prediction_views import lead_conversion_prediction_dashboard
 from crm import settings
 from django.conf.urls.static import static
 from crmapp.views import landing_page_lead_create_api
@@ -264,6 +265,11 @@ urlpatterns = [
         churn_analysis_dashboard,
         name='churn_analysis_dashboard'
     ),
+    path(
+    'lead-conversion-prediction/',
+    lead_conversion_prediction_dashboard,
+    name='lead_conversion_prediction_dashboard'
+),
 ]
 
 
