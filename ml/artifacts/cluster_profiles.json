@@ -1,0 +1,302 @@
+{
+  "0": {
+    "cluster_id": 0,
+    "size": 140,
+    "label": "Organization | Industrial / Commercial | Seva Facility Services Pvt Ltd HO",
+    "dominant_customer_type": "Organization",
+    "dominant_segment": "Industrial / Commercial",
+    "dominant_branch": "Seva Facility Services Pvt Ltd HO",
+    "amc_rate": 0.0,
+    "median_service_amount": 13808.0,
+    "top_products": [
+      {
+        "product_id": 57,
+        "product_name": "General Pest Control Service",
+        "category": "Pest Control",
+        "count": 20
+      },
+      {
+        "product_id": 1,
+        "product_name": "Cockroach Management Service",
+        "category": "Pest Control",
+        "count": 10
+      },
+      {
+        "product_id": 62,
+        "product_name": "Silo Fumigation",
+        "category": "Fumigation",
+        "count": 10
+      },
+      {
+        "product_id": 34,
+        "product_name": "Rat Snap Trap",
+        "category": "Product Sale",
+        "count": 10
+      },
+      {
+        "product_id": 349,
+        "product_name": "Rodent Bait Station (RBS Box)",
+        "category": "Product Sale",
+        "count": 10
+      },
+      {
+        "product_id": 73,
+        "product_name": "Filled Silo Fumigation",
+        "category": "Fumigation",
+        "count": 10
+      },
+      {
+        "product_id": 68,
+        "product_name": "Mahira Fly Catcher Machine",
+        "category": "Product Sale",
+        "count": 9
+      },
+      {
+        "product_id": 51,
+        "product_name": "O2 Analyser Machine",
+        "category": "Product Sale",
+        "count": 9
+      }
+    ]
+  },
+  "1": {
+    "cluster_id": 1,
+    "size": 231,
+    "label": "Organization | Industrial / Commercial | Seva Facility Services Pvt Ltd Bhiwandi",
+    "dominant_customer_type": "Organization",
+    "dominant_segment": "Industrial / Commercial",
+    "dominant_branch": "Seva Facility Services Pvt Ltd Bhiwandi",
+    "amc_rate": 0.0833,
+    "median_service_amount": 1200.0,
+    "top_products": [
+      {
+        "product_id": 8,
+        "product_name": "Rodent Management Service",
+        "category": "Pest Control",
+        "count": 129
+      },
+      {
+        "product_id": 57,
+        "product_name": "General Pest Control Service",
+        "category": "Pest Control",
+        "count": 90
+      },
+      {
+        "product_id": 1,
+        "product_name": "Cockroach Management Service",
+        "category": "Pest Control",
+        "count": 37
+      },
+      {
+        "product_id": 64,
+        "product_name": "Mosquito Management Service",
+        "category": "Pest Control",
+        "count": 32
+      },
+      {
+        "product_id": 13,
+        "product_name": "Termite Management",
+        "category": "Pest Control",
+        "count": 18
+      },
+      {
+        "product_id": 46,
+        "product_name": "Snake Management",
+        "category": "Pest Control",
+        "count": 15
+      },
+      {
+        "product_id": 25,
+        "product_name": "Genus Fly Catcher Machine",
+        "category": "Product Sale",
+        "count": 12
+      },
+      {
+        "product_id": 85,
+        "product_name": "RodeXit Installation",
+        "category": "Product Sale",
+        "count": 11
+      }
+    ]
+  },
+  "2": {
+    "cluster_id": 2,
+    "size": 403,
+    "label": "Organization | Industrial / Commercial | Seva Facility Services Pvt Ltd  Pune",
+    "dominant_customer_type": "Organization",
+    "dominant_segment": "Industrial / Commercial",
+    "dominant_branch": "Seva Facility Services Pvt Ltd  Pune",
+    "amc_rate": 0.283,
+    "median_service_amount": 4000.0,
+    "top_products": [
+      {
+        "product_id": 8,
+        "product_name": "Rodent Management Service",
+        "category": "Pest Control",
+        "count": 165
+      },
+      {
+        "product_id": 1,
+        "product_name": "Cockroach Management Service",
+        "category": "Pest Control",
+        "count": 113
+      },
+      {
+        "product_id": 57,
+        "product_name": "General Pest Control Service",
+        "category": "Pest Control",
+        "count": 102
+      },
+      {
+        "product_id": 6,
+        "product_name": "Mosquito Management (Spraying)",
+        "category": "Pest Control",
+        "count": 43
+      },
+      {
+        "product_id": 64,
+        "product_name": "Mosquito Management Service",
+        "category": "Pest Control",
+        "count": 41
+      },
+      {
+        "product_id": 46,
+        "product_name": "Snake Management",
+        "category": "Pest Control",
+        "count": 32
+      },
+      {
+        "product_id": 68,
+        "product_name": "Mahira Fly Catcher Machine",
+        "category": "Product Sale",
+        "count": 26
+      },
+      {
+        "product_id": 102,
+        "product_name": "Cockroach Management Drainage Chamber Service",
+        "category": "Pest Control",
+        "count": 25
+      }
+    ]
+  },
+  "3": {
+    "cluster_id": 3,
+    "size": 12,
+    "label": "Unknown | Unknown | Seva Facility Services Pvt Ltd  Pune",
+    "dominant_customer_type": "Unknown",
+    "dominant_segment": "Unknown",
+    "dominant_branch": "Seva Facility Services Pvt Ltd  Pune",
+    "amc_rate": 0.0,
+    "median_service_amount": 7080.0,
+    "top_products": [
+      {
+        "product_id": 8,
+        "product_name": "Rodent Management Service",
+        "category": "Pest Control",
+        "count": 3
+      },
+      {
+        "product_id": 42,
+        "product_name": "ECO BIOTRAPS",
+        "category": "Product Sale",
+        "count": 3
+      },
+      {
+        "product_id": 34,
+        "product_name": "Rat Snap Trap",
+        "category": "Product Sale",
+        "count": 3
+      },
+      {
+        "product_id": 46,
+        "product_name": "Snake Management",
+        "category": "Pest Control",
+        "count": 3
+      },
+      {
+        "product_id": 1,
+        "product_name": "Cockroach Management Service",
+        "category": "Pest Control",
+        "count": 2
+      },
+      {
+        "product_id": 13,
+        "product_name": "Termite Management",
+        "category": "Pest Control",
+        "count": 1
+      },
+      {
+        "product_id": 9,
+        "product_name": "Ant Management",
+        "category": "Pest Control",
+        "count": 1
+      },
+      {
+        "product_id": 56,
+        "product_name": "Post Construction - Anti Termite Treatment",
+        "category": "Pest Control",
+        "count": 1
+      }
+    ]
+  },
+  "4": {
+    "cluster_id": 4,
+    "size": 370,
+    "label": "Individual | Residential | Seva Facility Services Pvt Ltd  Pune",
+    "dominant_customer_type": "Individual",
+    "dominant_segment": "Residential",
+    "dominant_branch": "Seva Facility Services Pvt Ltd  Pune",
+    "amc_rate": 0.3003,
+    "median_service_amount": 2800.0,
+    "top_products": [
+      {
+        "product_id": 1,
+        "product_name": "Cockroach Management Service",
+        "category": "Pest Control",
+        "count": 227
+      },
+      {
+        "product_id": 2,
+        "product_name": "Bedbugs Management Service",
+        "category": "Pest Control",
+        "count": 52
+      },
+      {
+        "product_id": 225,
+        "product_name": "Agenda 500 ML",
+        "category": "Product Sale",
+        "count": 14
+      },
+      {
+        "product_id": 8,
+        "product_name": "Rodent Management Service",
+        "category": "Pest Control",
+        "count": 10
+      },
+      {
+        "product_id": 57,
+        "product_name": "General Pest Control Service",
+        "category": "Pest Control",
+        "count": 7
+      },
+      {
+        "product_id": 158,
+        "product_name": "Pre Construction - Anti Termite Treatment",
+        "category": "Pest Control",
+        "count": 6
+      },
+      {
+        "product_id": 3,
+        "product_name": "Beehive Management Service",
+        "category": "Pest Control",
+        "count": 3
+      },
+      {
+        "product_id": 102,
+        "product_name": "Cockroach Management Drainage Chamber Service",
+        "category": "Pest Control",
+        "count": 3
+      }
+    ]
+  }
+}

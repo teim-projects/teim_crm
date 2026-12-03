@@ -1,0 +1,447 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seva Facility Services — Customer Feedback</title>
+  <link rel="icon" href="{% static 'images/crono.png' %}" type="image/png" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Ensure fixed navbar from sidebar.html spans edge-to-edge cleanly */
+    body .header {
+      left: 0;
+      right: 0;
+      width: 100%;
+    }
+
+    body .header > div:first-child {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    body .header #page-nav-title,
+    body .header #page-nav-subtitle {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 42vw;
+    }
+
+    .feedback-main {
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      color: #0f172a;
+    }
+
+    body.has-crm-nav .feedback-main {
+      padding-top: 112px;
+    }
+
+    .feedback-card {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      color: #0f172a;
+    }
+
+    .feedback-header {
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .feedback-header .brand {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f2942;
+      line-height: 1.3;
+    }
+
+    .feedback-header .sub {
+      font-size: 13px;
+      color: #475569;
+      margin-top: 4px;
+    }
+
+    .feedback-card .question {
+      margin-bottom: 20px;
+    }
+
+    .feedback-card label {
+      margin-top: 0;
+      color: #0f172a;
+    }
+
+    .feedback-card .q-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-top: 0;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .feedback-card .form-select {
+      width: 100%;
+      max-width: 100%;
+      padding: 10px 36px 10px 12px;
+      font-size: 14px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #0f172a;
+      text-overflow: ellipsis;
+    }
+
+    .feedback-card .form-select:focus {
+      border-color: #059669;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+      outline: none;
+    }
+
+    .feedback-card .scale-row ul,
+    .feedback-card .scale-row .rating-radio,
+    .feedback-card .scale-row .nps-radio,
+    .feedback-card .chip-list ul,
+    .feedback-card .chip-list .chip-checkbox {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .feedback-card .scale-row label,
+    .feedback-card .chip-list label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .feedback-card .scale-row label:hover,
+    .feedback-card .chip-list label:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .feedback-card .scale-row label:has(input:checked),
+    .feedback-card .chip-list label:has(input:checked) {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .feedback-card .scale-row input,
+    .feedback-card .chip-list input {
+      accent-color: #059669;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .feedback-card .errorlist {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .feedback-card .alert-success {
+      background: #ecfdf5;
+      border: 1px solid #10b981;
+      color: #065f46;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .feedback-card .submit-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #059669;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background-color 0.15s ease;
+    }
+
+    .feedback-card .submit-btn:hover {
+      background: #047857;
+    }
+
+    /* Responsive adjustments for navbar, sidebar, and feedback card */
+    @media (max-width: 991px) {
+      body .header h4 {
+        font-size: 0.95rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body .header {
+        padding: 8px 12px !important;
+        gap: 6px;
+      }
+
+      body .header .hamburger {
+        margin-right: 8px !important;
+      }
+
+      body .header .navbar-brand {
+        margin-right: 6px !important;
+        padding: 0;
+      }
+
+      body .header .navbar-brand img {
+        height: 44px !important;
+        margin-bottom: 0 !important;
+      }
+
+      body .header .border-start {
+        margin-left: 4px !important;
+        padding-left: 8px !important;
+      }
+
+      body .header #page-nav-title {
+        font-size: 0.92rem !important;
+        max-width: 44vw;
+      }
+
+      body .header #page-nav-subtitle {
+        font-size: 0.68rem !important;
+        max-width: 44vw;
+      }
+
+      body .header h4 {
+        display: none;
+      }
+
+      body .header .dropdown-menu {
+        width: min(320px, calc(100vw - 24px)) !important;
+      }
+
+      body .sidebar {
+        max-width: 85vw;
+      }
+
+      body.has-crm-nav .feedback-main {
+        padding: 84px 12px 32px;
+      }
+
+      .feedback-main {
+        padding: 18px 12px 32px;
+      }
+
+      .feedback-card {
+        padding: 20px 16px;
+        border-radius: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body .header .navbar-brand img {
+        height: 36px !important;
+      }
+
+      body .header #page-nav-subtitle {
+        display: none !important;
+      }
+
+      body .header #page-nav-title {
+        font-size: 0.85rem !important;
+        max-width: 42vw;
+      }
+
+      .feedback-header .brand {
+        font-size: 18px;
+      }
+
+      .feedback-card .scale-row label,
+      .feedback-card .chip-list label {
+        padding: 8px 10px;
+        font-size: 12.5px;
+      }
+    }
+  </style>
+</head>
+<body class="{% if request.user.is_authenticated %}has-crm-nav{% endif %}">
+  {% include 'sidebar.html' %}
+
+  <main class="feedback-main">
+    <div class="feedback-card">
+      <div class="feedback-header">
+        <div class="brand">Seva Facility Services</div>
+        <div class="sub">Customer Feedback Form</div>
+      </div>
+
+      {% if submitted %}
+        <div class="alert-success">Thank you! Your feedback has been recorded.</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="question">
+          <label class="q-label" for="{{ form.customer.id_for_label }}">
+            Customer
+          </label>
+          {{ form.customer }}
+          {{ form.customer.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label" for="{{ form.branch.id_for_label }}">
+            Branch
+          </label>
+          {{ form.branch }}
+          {{ form.branch.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label" for="{{ form.amc_contract.id_for_label }}">
+            AMC Contract
+          </label>
+          {{ form.amc_contract }}
+          {{ form.amc_contract.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label" for="{{ form.service.id_for_label }}">
+            Service
+          </label>
+          {{ form.service }}
+          {{ form.service.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label" for="{{ form.q1_service_effectiveness.id_for_label }}">
+            1. How well did the service work?
+          </label>
+          {{ form.q1_service_effectiveness }}
+          {{ form.q1_service_effectiveness.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label" for="{{ form.q2_arrival_schedule.id_for_label }}">
+            2. Did the technician arrive on schedule without delays?
+          </label>
+          {{ form.q2_arrival_schedule }}
+          {{ form.q2_arrival_schedule.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label">
+            3. How polite, neat, and odorless/safe was the technician's work? (1 = Poor to 5 = Excellent)
+          </label>
+          <div class="scale-row">{{ form.q3_technician_conduct }}</div>
+          {{ form.q3_technician_conduct.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label" for="{{ form.q4_site_usage_changed.id_for_label }}">
+            4. Has your storage area, occupancy, or site usage changed since starting?
+          </label>
+          {{ form.q4_site_usage_changed }}
+          {{ form.q4_site_usage_changed.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label" for="{{ form.q5_plan_frequency_fit.id_for_label }}">
+            5. How well does your current plan and visit frequency match your needs?
+          </label>
+          {{ form.q5_plan_frequency_fit }}
+          {{ form.q5_plan_frequency_fit.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label">
+            6. Overall, how satisfied are you with Seva Facility Services? (1 = Very Dissatisfied to 5 = Very Satisfied)
+          </label>
+          <div class="scale-row">{{ form.q6_overall_satisfaction }}</div>
+          {{ form.q6_overall_satisfaction.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label">
+            7. How likely are you to renew with or recommend Seva (0-10)? (0 = Never to 10 = Definitely)
+          </label>
+          <div class="scale-row">{{ form.q7_renewal_recommendation }}</div>
+          {{ form.q7_renewal_recommendation.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label">
+            8. Are you noticing any other pests on your premises?
+          </label>
+          <div class="chip-list">{{ form.q8_other_pests }}</div>
+          {{ form.q8_other_pests.errors }}
+        </div>
+
+        <div class="question">
+          <label class="q-label">
+            9. Which uncovered area needs protection next?
+          </label>
+          <div class="chip-list">{{ form.q9_uncovered_areas }}</div>
+          {{ form.q9_uncovered_areas.errors }}
+        </div>
+
+        <button type="submit" class="submit-btn">Submit Feedback</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.querySelectorAll('.chip-list').forEach(group => {
+      const boxes = Array.from(group.querySelectorAll('input[type="checkbox"]'));
+      const noneBox = boxes.find(b => b.value === 'none');
+      if (!noneBox) return;
+      boxes.forEach(box => {
+        box.addEventListener('change', () => {
+          if (box.value === 'none' && box.checked) {
+            boxes.forEach(other => { if (other !== noneBox) other.checked = false; });
+          } else if (box.value !== 'none' && box.checked) {
+            noneBox.checked = false;
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

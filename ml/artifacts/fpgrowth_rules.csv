@@ -1,0 +1,73 @@
+antecedent_items,antecedent_len,consequent_item,consequent_product_id,consequent_category,support,confidence,lift,conviction
+40ft Container Fumigation(48g/m3),1,20ft Container Fumigation (48g/m3),90,Fumigation,0.005471956224350205,0.8,116.96000000000001,4.965800273597813
+20ft Container Fumigation (48g/m3),1,40ft Container Fumigation(48g/m3),94,Fumigation,0.005471956224350205,0.8,116.96000000000001,4.965800273597813
+Manual Aspirator With Adapter,1,O2 Analyser Machine,51,Product Sale,0.006155950752393981,1.0,112.46153846153847,inf
+O2 Analyser Machine,1,Manual Aspirator With Adapter,52,Product Sale,0.006155950752393981,0.6923076923076923,112.46153846153847,3.2299931600547196
+Empty Silo Fumigation,1,Filled Silo Fumigation,73,Fumigation,0.005471956224350205,0.7272727272727273,88.60606060606061,3.636570907432741
+Filled Silo Fumigation,1,Empty Silo Fumigation,72,Fumigation,0.005471956224350205,0.6666666666666666,88.60606060606061,2.977428180574555
+Cocoon 1 MT,1,Cocoon 5 MT,118,Product Sale,0.005471956224350205,0.6666666666666666,81.22222222222221,2.9753761969904238
+Cocoon 5 MT,1,Cocoon 1 MT,117,Product Sale,0.005471956224350205,0.6666666666666666,81.22222222222221,2.9753761969904238
+Genus Fly Catcher Machine | Mahira Fly Catcher Machine,2,FLYght Duo (Fly Catcher Machine),97,Product Sale,0.009575923392612859,0.6666666666666666,60.916666666666664,2.9671682626538987
+FLYght Duo (Fly Catcher Machine) | Mahira Fly Catcher Machine,2,Genus Fly Catcher Machine,25,Product Sale,0.009575923392612859,0.9333333333333333,40.13333333333333,14.651162790697677
+FLYght Duo (Fly Catcher Machine),1,Genus Fly Catcher Machine,25,Product Sale,0.009575923392612859,0.875,37.625,7.813953488372093
+Genus Fly Catcher Machine,1,FLYght Duo (Fly Catcher Machine),97,Product Sale,0.009575923392612859,0.4117647058823529,37.625,1.6813953488372093
+FLYght Duo (Fly Catcher Machine) | Genus Fly Catcher Machine,2,Mahira Fly Catcher Machine,68,Product Sale,0.009575923392612859,1.0,35.65853658536585,inf
+FLYght Duo (Fly Catcher Machine),1,Mahira Fly Catcher Machine,68,Product Sale,0.010259917920656635,0.9375,33.42987804878049,15.551299589603284
+Mahira Fly Catcher Machine,1,FLYght Duo (Fly Catcher Machine),97,Product Sale,0.010259917920656635,0.36585365853658536,33.42987804878049,1.5596653688308955
+MBr Fumigation,1,ALP Fumigation,33,Fumigation,0.005471956224350205,0.3076923076923077,29.989743589743593,1.429624563003496
+ALP Fumigation,1,MBr Fumigation,32,Fumigation,0.005471956224350205,0.5333333333333333,29.98974358974359,2.1047488762947038
+Genus Fly Catcher Machine,1,Mahira Fly Catcher Machine,68,Product Sale,0.014363885088919288,0.6176470588235294,22.02439024390244,2.5420393559928445
+Mahira Fly Catcher Machine,1,Genus Fly Catcher Machine,25,Product Sale,0.014363885088919288,0.5121951219512195,22.024390243902438,2.0023255813953487
+Rodent Management Service | Snake Management,2,Fly Management Service,44,Pest Control,0.005471956224350205,0.2222222222222222,12.995555555555555,1.2637287473128787
+Cockroach Management Drainage Chamber Service | Rodent Management Service,2,Mosquito Management (Spraying),6,Pest Control,0.008207934336525308,0.46153846153846156,12.976331360946746,1.7910885284346298
+Mosquito Management (Spraying) | Rodent Management Service,2,Cockroach Management Drainage Chamber Service,102,Pest Control,0.008207934336525308,0.2857142857142857,11.93469387755102,1.366484268125855
+Fly Management Service | Rodent Management Service,2,Snake Management,46,Pest Control,0.005471956224350205,0.34782608695652173,9.971014492753623,1.4798449612403102
+Mosquito Management (Spraying),1,Cockroach Management Drainage Chamber Service,102,Pest Control,0.008207934336525308,0.23076923076923078,9.63956043956044,1.2688782489740085
+Cockroach Management Drainage Chamber Service,1,Mosquito Management (Spraying),6,Pest Control,0.008207934336525308,0.34285714285714286,9.639560439560439,1.4676143460417534
+Fly Management Service,1,Snake Management,46,Pest Control,0.005471956224350205,0.32,9.173333333333334,1.4192886456908347
+Snake Management,1,Fly Management Service,44,Pest Control,0.005471956224350205,0.1568627450980392,9.173333333333334,1.1657652785289345
+Rodent Management Service | Snake Management,2,Mosquito Management Service,64,Pest Control,0.011627906976744186,0.4722222222222222,9.08406432748538,1.7962416300669595
+Cockroach Management Service | Rodent Management Service,2,Fly Management Service,44,Pest Control,0.010259917920656635,0.15463917525773194,9.043298969072163,1.1626989423109007
+Mosquito Management Service | Rodent Management Service,2,Snake Management,46,Pest Control,0.011627906976744186,0.2786885245901639,7.989071038251366,1.3380021141649048
+Snake Management,1,Mosquito Management Service,64,Pest Control,0.013679890560875513,0.39215686274509803,7.543859649122807,1.5596399099774942
+Mosquito Management Service,1,Snake Management,46,Pest Control,0.013679890560875513,0.2631578947368421,7.5438596491228065,1.3098006644518272
+Rodent Management Service | Snake Management,2,Mosquito Management (Spraying),6,Pest Control,0.006155950752393981,0.25,7.028846153846154,1.2859097127222983
+Cockroach Management Service | Rodent Management Service,2,Mosquito Management Service,64,Pest Control,0.02188782489740082,0.3298969072164948,6.3461747151383605,1.4147321898347889
+Mosquito Management (Spraying) | Rodent Management Service,2,Snake Management,46,Pest Control,0.006155950752393981,0.21428571428571427,6.142857142857142,1.2283298097251587
+Cockroach Management Service | Rodent Management Service,2,Mosquito Management (Spraying),6,Pest Control,0.014363885088919288,0.21649484536082472,6.086835844567803,1.230920152638779
+Snake Management,1,Mosquito Management (Spraying),6,Pest Control,0.006155950752393981,0.17647058823529413,4.961538461538462,1.1710963455149503
+Mosquito Management (Spraying),1,Snake Management,46,Pest Control,0.006155950752393981,0.17307692307692307,4.961538461538462,1.167117360735533
+Cockroach Management Service | Mosquito Management (Spraying),2,Rodent Management Service,8,Pest Control,0.014363885088919288,1.0,4.70096463022508,inf
+Cockroach Management Service | Snake Management,2,Rodent Management Service,8,Pest Control,0.010259917920656635,1.0,4.70096463022508,inf
+Cockroach Management Service | Fly Management Service,2,Rodent Management Service,8,Pest Control,0.010259917920656635,1.0,4.70096463022508,inf
+Cockroach Management Drainage Chamber Service | Mosquito Management (Spraying),2,Rodent Management Service,8,Pest Control,0.008207934336525308,1.0,4.70096463022508,inf
+Mosquito Management (Spraying) | Snake Management,2,Rodent Management Service,8,Pest Control,0.006155950752393981,1.0,4.70096463022508,inf
+Fly Management Service | Snake Management,2,Rodent Management Service,8,Pest Control,0.005471956224350205,1.0,4.70096463022508,inf
+Cockroach Management Service | Mosquito Management Service,2,Rodent Management Service,8,Pest Control,0.02188782489740082,0.9696969696969697,4.558511156581896,25.98016415868675
+Cockroach Management Service | Rodent Management Service,2,Snake Management,46,Pest Control,0.010259917920656635,0.15463917525773194,4.432989690721649,1.1416619398752128
+Fly Management Service,1,Rodent Management Service,8,Pest Control,0.01573187414500684,0.92,4.324887459807074,9.840971272229826
+Mosquito Management Service | Snake Management,2,Rodent Management Service,8,Pest Control,0.011627906976744186,0.85,3.995819935691318,5.2485180118559045
+Mosquito Management (Spraying),1,Rodent Management Service,8,Pest Control,0.028727770177838577,0.8076923076923077,3.796932970566411,4.093844049247606
+Rodent Management Service,1,Mosquito Management (Spraying),6,Pest Control,0.028727770177838577,0.135048231511254,3.7969329705664108,1.1150127899348552
+Mosquito Management Service,1,Rodent Management Service,8,Pest Control,0.041723666210670314,0.8026315789473685,3.7731426637332883,3.988873689010489
+Rodent Management Service,1,Mosquito Management Service,64,Pest Control,0.041723666210670314,0.19614147909967844,3.773142663733288,1.1793324213406293
+Cockroach Management Drainage Chamber Service,1,Rodent Management Service,8,Pest Control,0.017783857729138167,0.7428571428571429,3.4921451538814883,3.0616355069159447
+Snake Management,1,Rodent Management Service,8,Pest Control,0.024623803009575923,0.7058823529411765,3.3183279742765275,2.6767441860465118
+Prophylactic Treatment,1,Rodent Management Service,8,Pest Control,0.008207934336525308,0.631578947368421,2.9690302927737346,2.136896619112761
+Mosquito Management Spraying & Fogging Service,1,Rodent Management Service,8,Pest Control,0.005471956224350205,0.6153846153846154,2.892901310907742,2.046922024623803
+Mosquito Management (Fogging),1,Rodent Management Service,8,Pest Control,0.005471956224350205,0.5333333333333333,2.507181136120043,1.6870236466679693
+Fly Management Service | Rodent Management Service,2,Cockroach Management Service,1,Pest Control,0.010259917920656635,0.6521739130434783,2.451100927685258,2.1100376196990425
+Fly Management Service,1,Cockroach Management Service,1,Pest Control,0.010259917920656635,0.6,2.2550128534704372,1.834815321477428
+Mosquito Management Service | Rodent Management Service,2,Cockroach Management Service,1,Pest Control,0.02188782489740082,0.5245901639344263,1.9715959374604917,1.5437756497948019
+Mosquito Management (Spraying) | Rodent Management Service,2,Cockroach Management Service,1,Pest Control,0.014363885088919288,0.5,1.8791773778920309,1.4678522571819426
+Termite Management,1,Rodent Management Service,8,Pest Control,0.008207934336525308,0.3870967741935484,1.8197282439580955,1.2845057239542084
+Mosquito Management Service,1,Cockroach Management Service,1,Pest Control,0.022571819425444596,0.4342105263157895,1.631917196590448,1.2971717621607866
+Rodent Management Service | Snake Management,2,Cockroach Management Service,1,Pest Control,0.010259917920656635,0.4166666666666667,1.5659811482433592,1.2581590775845224
+Mosquito Management (Spraying),1,Cockroach Management Service,1,Pest Control,0.014363885088919288,0.40384615384615385,1.5177971129127943,1.231101893120339
+Snake Management,1,General Pest Control Service,57,Pest Control,0.007523939808481532,0.21568627450980393,1.4398782343987824,1.0840116279069767
+Rodent Bait Station (RBS Box),1,Rodent Management Service,8,Pest Control,0.006155950752393981,0.28125,1.3221463022508038,1.0953428894307975
+General Pest Control Service,1,Rodent Management Service,8,Pest Control,0.04103967168262654,0.273972602739726,1.2879355151301588,1.0843636269777766
+Rodent Management Service,1,General Pest Control Service,57,Pest Control,0.04103967168262654,0.19292604501607716,1.2879355151301588,1.0534415007548465
+Rodent Management Service,1,Cockroach Management Service,1,Pest Control,0.06634746922024624,0.3118971061093248,1.1722199720612672,1.0665935794008976
+Cockroach Management Service,1,Rodent Management Service,8,Pest Control,0.06634746922024624,0.24935732647814912,1.172219972061267,1.0488048835335344
+Snake Management,1,Cockroach Management Service,1,Pest Control,0.010259917920656635,0.29411764705882354,1.1053984575835476,1.0397286821705427

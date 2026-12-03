@@ -6,7 +6,7 @@ from django.utils import timezone
 from num2words import num2words # type: ignore
 from django.contrib.auth.models import User
 from pydantic import ValidationError
-
+from django.db import models
 
 def generate_customerid():
     random_number = str(random.randint(1000, 9999))
@@ -1248,3 +1248,81 @@ class ServiceProductFrequency(models.Model):
 
     def __str__(self):
         return f"{self.product} - {self.frequency} visits - {self.duration_months} months"
+
+class ServiceFeedback(models.Model):
+    STAGE_CHOICES = [
+        ("post_visit_day1", "Day 1 / Post-Technician Return"),
+        ("post_visit", "Post-Visit Check (Days 3-7)"),
+        ("in_use_midterm", "Mid-Contract / Active-Use Check"),
+        ("pre_renewal", "Pre-Renewal Check (30-45 Days)"),
+        ("post_revisit", "Post-Revisit / Issue Resolution"),
+    ]
+
+    EFFECTIVENESS_CHOICES = [
+        ("worked_completely", "Worked completely"),
+        ("mostly_worked", "Mostly worked"),
+        ("partially_worked", "Partially worked"),
+        ("did_not_work", "Did not work"),
+    ]
+
+    SCHEDULE_CHOICES = [
+        ("on_time", "On Time"),
+        ("minor_delay", "Minor Delay (<30 mins)"),
+        ("late", "Late (>30 mins)"),
+        ("rescheduled", "Rescheduled"),
+    ]
+
+    PLAN_FIT_CHOICES = [
+        ("just_right", "Just Right"),
+        ("too_light", "Too Light (Need More Coverage/Visits)"),
+        ("too_heavy", "Too Heavy (Overkill)"),
+    ]
+
+    crm_source = models.CharField(max_length=30, default="seva", db_index=True)
+    feedback_stage = models.CharField(
+        max_length=30, choices=STAGE_CHOICES, default="post_visit", db_index=True
+    )
+
+    customer = models.ForeignKey(
+        "customer_details", on_delete=models.SET_NULL, null=True, blank=True
+    )
+    branch = models.ForeignKey(
+        "Branch", on_delete=models.SET_NULL, null=True, blank=True
+    )
+    amc_contract = models.ForeignKey(
+        "amc.AMCContract", on_delete=models.SET_NULL, null=True, blank=True
+    )
+    service_visit = models.ForeignKey(
+        "amc.AMCServiceVisit", on_delete=models.SET_NULL, null=True, blank=True
+    )
+    service = models.ForeignKey(
+        "service_management", on_delete=models.SET_NULL, null=True, blank=True
+    )
+
+    # Q1 - Q7
+    q1_service_effectiveness = models.CharField(
+        max_length=30, choices=EFFECTIVENESS_CHOICES, null=True, blank=True
+    )
+    q2_arrival_schedule = models.CharField(
+        max_length=30, choices=SCHEDULE_CHOICES, null=True, blank=True
+    )
+    q3_technician_conduct = models.PositiveSmallIntegerField(null=True, blank=True)  # 1-5
+    q4_site_usage_changed = models.BooleanField(null=True, blank=True)  # Yes(1) / No(0)
+    q5_plan_frequency_fit = models.CharField(
+        max_length=30, choices=PLAN_FIT_CHOICES, null=True, blank=True
+    )
+    q6_overall_satisfaction = models.PositiveSmallIntegerField(null=True, blank=True)  # 1-5
+    q7_renewal_recommendation = models.PositiveSmallIntegerField(null=True, blank=True)  # 0-10
+
+    # Q8 - Q9 (multi-select lists)
+    q8_other_pests = models.JSONField(default=list, blank=True)
+    q9_uncovered_areas = models.JSONField(default=list, blank=True)
+
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "crmapp_service_feedback"
+        ordering = ["-submitted_at"]
+
+    def __str__(self):
+        return f"{self.crm_source.upper()} | {self.feedback_stage} | #{self.pk}"

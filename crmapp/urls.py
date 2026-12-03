@@ -271,6 +271,19 @@ urlpatterns = [
     name='work_order_download_pdf'
      ),
 
+    path("feedback/seva/", views.seva_feedback_form, name="seva_feedback_form"),
+
+    path(
+    "customer-recommendations/",
+    views.customer_recommendations_view,
+    name="customer_recommendations",
+),
+    path(
+    "customer-recommendations/",
+    views.customer_recommendations_view,
+    name="customer_recommendations",
+),
+
 ]
 
 
