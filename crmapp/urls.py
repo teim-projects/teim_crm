@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.urls import path,include
 from crmapp import views , forms
+from crmapp.quotation_prediction_views import quotation_prediction_dashboard
+from crmapp.churn_prediction_views import churn_analysis_dashboard
 from crm import settings
 from django.conf.urls.static import static
 from crmapp.views import landing_page_lead_create_api
@@ -251,7 +253,17 @@ urlpatterns = [
     views.work_order_download_pdf,
     name='work_order_download_pdf'
      ),
-
+         # AI Analytics Dashboards
+    path(
+        'quotation-prediction/',
+        quotation_prediction_dashboard,
+        name='quotation_prediction_dashboard'
+    ),
+    path(
+        'churn-analysis/',
+        churn_analysis_dashboard,
+        name='churn_analysis_dashboard'
+    ),
 ]
 
 

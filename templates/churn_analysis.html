@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Intelligence | Seva CRM</title>
+<link rel="stylesheet" href="{% static 'css/customer.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+:root{--navy:#172554;--blue:#4338ca;--ink:#172033;--muted:#64748b;--line:#e5e7eb}
+body{background:#f4fbf8;color:var(--ink);font-family:Arial,sans-serif}
+.wrap{padding:18px 20px 36px;margin-top:100px}
+.hero{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border-radius:14px;padding:17px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hero h1{font-size:22px;font-weight:750;margin:0 0 4px}.hero p{margin:0;color:#dbeafe;font-size:13px}
+.model-note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:10px 13px;color:#1e40af;font-size:12px;margin-bottom:10px}
+.subnote{font-size:11px;color:var(--muted);margin-bottom:14px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;height:100%;box-shadow:0 2px 8px #0f172a08}
+.metric .label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.metric .value{font-size:24px;font-weight:750;margin-top:4px;color:var(--navy)}
+.metric .hint{font-size:11px;color:var(--muted);margin-top:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px #0f172a08;overflow:hidden;margin-top:16px}
+.panel-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.panel-head h2{font-size:16px;font-weight:700;margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.table{margin:0}.table thead th{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);background:#f8fafc;white-space:nowrap;padding:10px}
+.table td{vertical-align:middle;font-size:12px;padding:10px}
+.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:700;white-space:nowrap}
+.high{background:#fee2e2;color:#b91c1c}.medium{background:#fef3c7;color:#92400e}.low{background:#dcfce7;color:#166534}.unknown{background:#e2e8f0;color:#475569}
+.searchbar{padding:11px 14px;background:#f8fafc;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.searchbar input,.searchbar select{border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:12px;background:#fff}
+.reason{font-size:11px;color:var(--muted);max-width:300px}.details-link{border:0;background:transparent;color:#3730a3;font-size:11px;font-weight:700;padding:2px 4px}.factor-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.factor{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:6px;padding:4px 7px;font-size:11px}.detail-row td{background:#f8fafc!important;padding:10px 14px!important}.detail-grid{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:#475569}.detail-grid strong{color:#172554}
+.bar{height:8px;background:#e5e7eb;border-radius:8px;overflow:hidden;min-width:90px}.bar span{display:block;height:100%;background:#4f46e5}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+@media(max-width:800px){.wrap{padding:12px;margin-top:90px}.hero{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+{% include 'sidebar.html' %}
+<div class="wrap container-fluid">
+  <div class="hero">
+    <div><h1><i class="fa-solid fa-user-shield me-2"></i>Customer Churn Analysis</h1>
+    <p>Retention priorities from Seva CRM service, AMC, invoice and payment history.</p></div>
+    <a class="btn btn-light btn-sm fw-semibold" href="{% url 'churn_analysis_dashboard' %}"><i class="fa-solid fa-rotate me-1"></i>Refresh</a>
+  </div>
+
+  <div class="model-note">
+    <strong>Retention scoring ({{ model_name }}):</strong> {{ training_count }} renewal outcomes recorded · {{ churned_labels }} non-renewals · behaviour-based scores (not churn probabilities).
+  </div>
+  <div class="subnote">As of {{ today|date:"d M Y" }} · Missing activity dates are excluded · High ≥60 · Medium 35–59 · Low below 35.</div>
+
+  <div class="row g-2">
+    <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Total customers</div><div class="value">{{ total_customers }}</div><div class="hint">Customer master</div></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">High risk</div><div class="value text-danger">{{ high_count }}</div><div class="hint">Prioritise contact</div></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Medium risk</div><div class="value" style="color:#b45309">{{ medium_count }}</div><div class="hint">Schedule follow-up</div></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Low risk</div><div class="value text-success">{{ low_count }}</div><div class="hint">Maintain engagement</div></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Insufficient data</div><div class="value">{{ insufficient_count }}</div><div class="hint">Needs record review</div></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Inactive 180+ days</div><div class="value">{{ inactive_180 }}</div><div class="hint">Known activity dates only</div></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Active AMC</div><div class="value">{{ active_contracts }}</div><div class="hint">Current contracts</div></div></div>
+  </div>
+
+  <div class="d-flex gap-2 flex-wrap mt-3 mb-2" role="tablist" aria-label="Customer intelligence sections">
+    <button type="button" class="btn {% if active_section == 'retention-section' %}btn-primary{% else %}btn-outline-primary{% endif %} btn-sm section-tab" data-target="retention-section">Retention</button>
+    <button type="button" class="btn {% if active_section == 'clv-section' %}btn-primary{% else %}btn-outline-primary{% endif %} btn-sm section-tab" data-target="clv-section">Customer lifetime value</button>
+  </div>
+  <section id="retention-section" style="{% if active_section == 'clv-section' %}display:none{% endif %}">
+  <div class="panel">
+    <div class="panel-head">
+      <div><h2>Retention priorities</h2><p>Highest risk first</p></div>
+      <span class="small text-muted">{{ filtered_count }} customers</span>
+    </div>
+    <form method="get" class="searchbar">
+      <input type="search" name="q" value="{{ search_query }}" placeholder="Search customer, ID or phone" style="min-width:220px">
+      <select name="risk">
+        <option value="">All categories</option>
+        <option value="high" {% if risk_filter == "high" %}selected{% endif %}>High risk</option>
+        <option value="medium" {% if risk_filter == "medium" %}selected{% endif %}>Medium risk</option>
+        <option value="low" {% if risk_filter == "low" %}selected{% endif %}>Low risk</option>
+        <option value="insufficient" {% if risk_filter == "insufficient" %}selected{% endif %}>Insufficient data</option>
+      </select>
+      <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'churn_analysis_dashboard' %}">Clear</a>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead><tr><th>Customer</th><th>Last activity</th><th>Risk score</th><th>Category</th><th>Next action</th><th>Factors</th></tr></thead>
+        <tbody>
+        {% for row in customers %}
+          <tr>
+            <td><strong>{{ row.customer.fullname|default:"Unnamed customer" }}</strong><div class="text-muted small">{{ row.customer.customerid|default:"" }}</div></td>
+            <td>{% if row.last_activity %}{{ row.last_activity|date:"d M Y" }}{% else %}—{% endif %}</td>
+            <td style="min-width:115px">
+              {% if row.risk_pct != None %}
+                <strong title="{{ row.risk_drivers|join:', ' }}">{{ row.risk_pct }}%</strong><div class="bar mt-1"><span style="width:{{ row.risk_pct }}%"></span></div>
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            </td>
+            <td><span class="pill {% if row.risk_level == 'High' %}high{% elif row.risk_level == 'Medium' %}medium{% elif row.risk_level == 'Low' %}low{% else %}unknown{% endif %}">{{ row.risk_level }}</span></td>
+            <td class="reason">{{ row.action }}</td>
+            <td>
+              <details>
+                <summary class="details-link">View</summary>
+                {% if row.risk_drivers %}<div class="factor-list">{% for factor in row.risk_drivers %}<span class="factor">{{ factor }}</span>{% endfor %}</div>
+                {% else %}<div class="small text-muted mt-1">Not enough customer history to identify factors.</div>{% endif %}
+                <div class="detail-grid mt-2"><span><strong>Services:</strong> {{ row.service_count }}</span><span><strong>Invoices:</strong> {{ row.invoice_count }}</span><span><strong>Due:</strong> ₹{{ row.payment_due|floatformat:2 }}</span><span><strong>Complaints:</strong> {{ row.complaint_count }}</span></div>
+              </details>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty">No customers match these filters.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if is_truncated %}<div class="p-3 small text-muted">Showing the top 250 matching customers. Use search or category filters to narrow the list.</div>{% endif %}
+  </div>
+  </section>
+  <section id="clv-section" style="{% if active_section != 'clv-section' %}display:none{% endif %}">
+    <div class="row g-2 mt-1">
+      <div class="col-6 col-md-3"><div class="metric"><div class="label">Estimated portfolio CLV</div><div class="value">₹{{ clv.total|floatformat:0 }}</div><div class="hint">{{ clv.eligible }} customers with priced history</div></div></div>
+      <div class="col-6 col-md-3"><div class="metric"><div class="label">High value</div><div class="value text-primary">{{ clv.high }}</div><div class="hint">Top value band</div></div></div>
+      <div class="col-6 col-md-3"><div class="metric"><div class="label">Medium value</div><div class="value" style="color:#b45309">{{ clv.medium }}</div><div class="hint">Middle value band</div></div></div>
+      <div class="col-6 col-md-3"><div class="metric"><div class="label">Low value</div><div class="value text-success">{{ clv.low }}</div><div class="hint">Lower value band</div></div></div>
+    </div>
+    <div class="model-note mt-2 mb-2"><strong>Historical gross-profit estimate:</strong> Recorded revenue × {{ clv.margin_pct }}% assumed gross margin. This is not a forecast of future customer value.</div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Customer value bands</h2><p>Search and filter all customers by estimated lifetime value</p></div><span class="small text-muted">{{ clv.filtered_count }} matching · {{ clv.eligible }} eligible</span></div>
+      <form method="get" class="searchbar">
+        <input type="hidden" name="section" value="clv">
+        <input type="search" name="clv_q" value="{{ clv.search_query }}" placeholder="Search customer, ID or phone" style="min-width:220px">
+        <select name="clv_band">
+          <option value="">All value bands</option>
+          <option value="high" {% if clv.band_filter == "high" %}selected{% endif %}>High value</option>
+          <option value="medium" {% if clv.band_filter == "medium" %}selected{% endif %}>Medium value</option>
+          <option value="low" {% if clv.band_filter == "low" %}selected{% endif %}>Low value</option>
+          <option value="insufficient" {% if clv.band_filter == "insufficient" %}selected{% endif %}>Insufficient data</option>
+        </select>
+        <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'churn_analysis_dashboard' %}?section=clv">Clear</a>
+      </form>
+      <div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Customer</th><th>Transactions</th><th>Avg. value</th><th>Purchases / yr</th><th>Duration / yrs</th><th>Customer CLV</th><th>Band</th></tr></thead>
+        <tbody>
+        {% for row in clv.rows %}
+          <tr>
+            <td><strong>{{ row.customer.fullname|default:"Unnamed customer" }}</strong><div class="text-muted small">{{ row.customer.customerid|default:"" }}</div></td>
+            <td>{{ row.transaction_count }}</td>
+            <td>₹{{ row.average_display|floatformat:2 }}</td>
+            <td>{{ row.frequency_display|floatformat:2 }}</td>
+            <td>{{ row.duration_display|floatformat:1 }}</td>
+            <td><strong>₹{{ row.clv_display|floatformat:2 }}</strong></td>
+            <td><span class="pill {% if row.band_key == 'high' %}high{% elif row.band_key == 'medium' %}medium{% elif row.band_key == 'low' %}low{% else %}unknown{% endif %}">{{ row.band }}</span></td>
+          </tr>
+        {% empty %}<tr><td colspan="7" class="empty">No customers match this search or value band.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+      {% if clv.page_obj.paginator.num_pages > 1 %}
+      <div class="d-flex justify-content-between align-items-center p-3 small">
+        <span class="text-muted">Page {{ clv.page_obj.number }} of {{ clv.page_obj.paginator.num_pages }}</span>
+        <div class="d-flex gap-2">
+          {% if clv.page_obj.has_previous %}
+            <a class="btn btn-outline-primary btn-sm" href="?section=clv&clv_q={{ clv.search_query|urlencode }}&clv_band={{ clv.band_filter|urlencode }}&clv_page={{ clv.page_obj.previous_page_number }}">Previous</a>
+          {% endif %}
+          {% if clv.page_obj.has_next %}
+            <a class="btn btn-outline-primary btn-sm" href="?section=clv&clv_q={{ clv.search_query|urlencode }}&clv_band={{ clv.band_filter|urlencode }}&clv_page={{ clv.page_obj.next_page_number }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="small text-muted mt-2">Margin assumed at {{ clv.margin_pct }}%; value bands are relative to Seva CRM customers.</div>
+  </section>
+  <script>
+  document.querySelectorAll('.section-tab').forEach(function(button){
+    button.addEventListener('click', function(){
+      document.querySelectorAll('.section-tab').forEach(function(item){
+        item.classList.remove('btn-primary'); item.classList.add('btn-outline-primary');
+      });
+      button.classList.remove('btn-outline-primary'); button.classList.add('btn-primary');
+      document.getElementById('retention-section').style.display = button.dataset.target === 'retention-section' ? '' : 'none';
+      document.getElementById('clv-section').style.display = button.dataset.target === 'clv-section' ? '' : 'none';
+    });
+  });
+  </script>
+  <div class="small text-muted mt-3">Retention scores prioritise follow-up; CLV is a baseline estimate, not audited financial value.</div>
+</div>
+</body>
+</html>

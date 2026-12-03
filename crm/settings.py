@@ -96,7 +96,7 @@ DATABASES = {
         'NAME': 'crmdb',
         'HOST' : '127.0.0.1',
         'USER' : 'root',
-        'PASSWORD' : '',
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         'PORT' : 3306,
         'OPTIONS': {
         'charset': 'utf8mb4',
@@ -322,3 +322,8 @@ CORS_ALLOWED_ORIGINS = [
     "https://www.teimcrm.com",
     "https://teimcrm.com"
 ]
+
+# Authentication URL configuration
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/index'
+LOGOUT_REDIRECT_URL = '/login/'

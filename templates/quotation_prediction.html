@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation Conversion Prediction | TEIM CRM</title>
+    <link rel="stylesheet" href="{% static 'css/customer.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body{background:#f5fffa;color:#172033;font-family:Arial,sans-serif}
+        .prediction-wrap{padding:18px 20px 34px;margin-top:100px}
+        .hero{background:linear-gradient(120deg,#172554,#4338ca);color:#fff;border-radius:14px;padding:17px 20px;margin-bottom:14px;box-shadow:0 5px 18px #1e3a8a18}
+        .hero h1{font-size:22px;font-weight:750;margin:0 0 3px}.hero p{margin:0;color:#dbeafe;font-size:13px}
+        .metric{background:#fff;border:1px solid #e5e7eb;border-radius:11px;padding:12px 14px;height:100%;box-shadow:0 2px 8px #0f172a08}
+        .metric .label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.04em}.metric .value{font-size:23px;font-weight:750;margin-top:4px;color:#172554}
+        .panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 2px 8px #0f172a08;overflow:hidden}
+        .panel-head{padding:12px 16px;border-bottom:1px solid #e5e7eb}.panel-head h2{font-size:16px;font-weight:700;margin:0}.panel-head p{font-size:11px;color:#64748b;margin:3px 0 0}
+        .table{margin:0}.table thead th{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:#64748b;background:#f8fafc;white-space:nowrap;padding:9px 10px}.table td{vertical-align:middle;font-size:12px;padding:9px 10px}
+        .prob{font-weight:750;font-size:13px;white-space:nowrap}.priority,.age-pill{display:inline-block;border-radius:18px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap}.high,.age-overdue{background:#fee2e2;color:#991b1b}.medium,.age-due{background:#fef3c7;color:#92400e}.low,.age-track{background:#dcfce7;color:#166534}
+        .notice{border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;border-radius:9px;padding:8px 11px;font-size:11px;margin-bottom:10px!important}
+        .notice.warning{border-color:#fde68a;background:#fffbeb;color:#92400e}
+        .subtle{font-size:10px;color:#64748b}.row-action{white-space:nowrap;color:#1e3a8a;font-size:11px}.row-details{font-size:11px;min-width:90px}.row-details summary{cursor:pointer;color:#3156a5;font-weight:600;white-space:nowrap}.row-details p{margin:5px 0 0;max-width:260px;white-space:normal;color:#64748b;line-height:1.4}
+        .model-meta{font-size:11px;color:#64748b;margin:0 0 10px}.footnotes{font-size:10px;color:#64748b;margin-top:9px}.footnotes details{display:inline-block}.footnotes summary{cursor:pointer;color:#52647d}
+        @media(max-width:768px){.prediction-wrap{padding:12px 8px;margin-top:85px}.hero h1{font-size:19px}.metric .value{font-size:20px}}
+    </style>
+</head>
+<body>
+{% include 'sidebar.html' %}
+<div class="container-fluid prediction-wrap">
+    <div class="hero d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div><h1><i class="fa-solid fa-chart-line me-2"></i>Quotation Conversion Prediction</h1><p>Machine learning trained from this CRM's historical quotation and follow-up outcomes.</p></div>
+        <a href="{% url 'quotation_prediction_dashboard' %}" class="btn btn-light fw-semibold"><i class="fa-solid fa-rotate me-1"></i> Refresh data</a>
+    </div>
+
+    {% if model_ready %}
+    <div class="notice"><strong>Historical model:</strong> {{ training_count }} closed quotes · {{ training_wins }} wins · {{ training_losses }} losses · Logistic Regression{% if validation.calibrated %} · calibrated scores{% else %} · raw scores{% endif %}</div>
+    {% if validation and validation.accuracy != None %}
+    <p class="model-meta">Customer-separated validation: {{ validation.accuracy }}% accuracy · {{ validation.balanced_accuracy }}% balanced accuracy · estimates only</p>
+    {% else %}
+    <p class="model-meta">Customer-separated validation is unavailable for the current label distribution.</p>
+    {% endif %}
+    {% else %}
+    <div class="notice warning"><strong>Predictions unavailable:</strong> {{ model_error }}</div>
+    {% endif %}
+
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">All quotation records</div><div class="value">{{ total_quotations }}</div></div></div>
+        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Pending quotations</div><div class="value">{{ pending_quotations }}</div></div></div>
+        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Overdue follow-ups</div><div class="value text-danger">{{ overdue_count }}</div><div class="small text-muted">{{ followup_due_count }} due today</div></div></div>
+        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Closed training examples</div><div class="value">{{ training_count }}</div><div class="small text-muted">{{ training_wins }} wins · {{ training_losses }} losses</div></div></div>
+        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Average predicted likelihood</div><div class="value">{% if average_probability != None and model_ready %}{{ average_probability }}%{% else %}—{% endif %}</div></div></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head d-flex flex-wrap justify-content-between align-items-center gap-2"><div><h2>Quotation follow-up priorities</h2><p>Current quotations · scheduled overdue items first</p></div><span class="small text-muted">{{ mapped_count }} lead matches</span></div>
+        <form method="get" class="d-flex flex-wrap align-items-center gap-2 p-3 border-bottom bg-light">
+            <input type="search" name="q" value="{{ search_query }}" class="form-control form-control-sm" style="max-width:260px" placeholder="Search quote or customer">
+            <select name="status" class="form-select form-select-sm" style="max-width:190px">
+                <option value="">All follow-ups</option>
+                <option value="Overdue" {% if selected_status == 'Overdue' %}selected{% endif %}>Overdue</option>
+                <option value="Due today" {% if selected_status == 'Due today' %}selected{% endif %}>Due today</option>
+                <option value="Scheduled" {% if selected_status == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+                <option value="Needs scheduling" {% if selected_status == 'Needs scheduling' %}selected{% endif %}>Needs scheduling</option>
+                <option value="No follow-up" {% if selected_status == 'No follow-up' %}selected{% endif %}>No follow-up</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+            <a href="{% url 'quotation_prediction_dashboard' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
+            <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if selected_status %}status={{ selected_status|urlencode }}&{% endif %}export=csv" class="btn btn-sm btn-outline-success ms-md-auto"><i class="fa-solid fa-file-csv me-1"></i> Export CSV</a>
+            <span class="small text-muted">{{ filtered_count }} result(s)</span>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr>
+                    <th>Quote</th><th>Customer</th><th>Date / Age</th>
+                    <th>Follow-up</th><th class="text-end">Value</th>
+                    <th>Likelihood</th><th>Priority</th><th>Next action</th><th>Details</th>
+                </tr></thead>
+                <tbody>
+                {% for row in page_obj %}
+                    <tr>
+                        <td class="fw-semibold">{{ row.quotation_no }}</td>
+                        <td>{{ row.customer }}</td>
+                        <td>{{ row.quotation_date|date:"d M Y" }}<div class="subtle">{{ row.age_days }}d old</div></td>
+                        <td>
+                            {% if row.followup_status == 'Overdue' %}
+                                <span class="age-pill age-overdue">Overdue</span>
+                            {% elif row.followup_status == 'Due today' %}
+                                <span class="age-pill age-due">Due today</span>
+                            {% elif row.followup_status == 'Needs scheduling' %}
+                                <span class="age-pill age-due">Set date</span>
+                            {% elif row.followup_status == 'No follow-up' %}
+                                <span class="age-pill age-due">No follow-up</span>
+                            {% else %}
+                                <span class="age-pill age-track">Scheduled</span>
+                            {% endif %}
+                            <div class="subtle">{% if row.next_followup_date %}Next {{ row.next_followup_date|date:"d M Y" }}{% elif row.last_followup_date %}Last {{ row.last_followup_date|date:"d M Y" }}{% else %}No date set{% endif %}</div>
+                        </td>
+                        <td class="text-end">₹{{ row.amount|floatformat:2 }}</td>
+                        <td><span class="prob">{{ row.probability }}%</span></td>
+                        <td><span class="priority {% if row.priority == 'High' %}high{% elif row.priority == 'Medium' %}medium{% else %}low{% endif %}">{{ row.priority }}</span></td>
+                        <td class="row-action">{% if row.followup_status == 'Overdue' %}Call today{% elif row.followup_status == 'Due today' %}Call today{% elif row.followup_status == 'Needs scheduling' or row.followup_status == 'No follow-up' %}Set follow-up{% elif row.followup_status == 'Scheduled' %}Follow scheduled date{% elif row.priority == 'High' %}Confirm decision{% elif row.priority == 'Medium' %}Send reminder{% else %}Review quote{% endif %}</td>
+                        <td><details class="row-details"><summary>View</summary><p>{{ row.explanation }}</p><p><strong>Suggested:</strong> {{ row.recommendation }}</p></details></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="9" class="text-center py-5 text-muted">{% if model_ready %}No latest pending quotations found.{% else %}No predictions to display until enough historical outcomes are available.{% endif %}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="d-flex justify-content-between align-items-center p-3">
+            <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            <div class="btn-group btn-group-sm">
+                {% if page_obj.has_previous %}<a class="btn btn-outline-primary" href="?q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+                {% if page_obj.has_next %}<a class="btn btn-outline-primary" href="?q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="footnotes"><details><summary>How are these results calculated?</summary><p>Overdue means the CRM's recorded next follow-up date is before today. Due today means that date is today. Missing dates are shown separately as No follow-up or Set date; quotation age alone never makes a task overdue. Use the filters to narrow the list, or export the filtered rows to CSV for Excel.</p><p>When enough customer groups are available, scores are calibrated using customer-separated out-of-fold predictions. Otherwise, they are raw model estimates.</p><p>Training outcomes use quotation-linked tax invoices as wins, or the latest post-quotation follow-up marked Close Win / Close Loss. Not Closed and ambiguous matches are excluded. Details show observed CRM context, not causal explanations.</p></details></div>
+</div>
+</body>
+</html>
