@@ -10,6 +10,7 @@ from crmapp.views import landing_page_lead_create_api
 
 urlpatterns = [
     path('index', views.index, name="index"),
+    path('customer-intelligence/', views.customer_intelligence, name='customer_intelligence'),
     path('', views.landing_page),
     path("login/", views.login_view, name="login_view"),
     path('add-sales-person/', views.add_sales_person, name='add_sales_person'),
