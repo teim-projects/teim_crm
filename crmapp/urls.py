@@ -1,6 +1,9 @@
 from django.contrib import admin
 from django.urls import path,include
 from crmapp import views , forms
+from crmapp.quotation_prediction_views import quotation_prediction_dashboard
+from crmapp.churn_prediction_views import churn_analysis_dashboard
+from crmapp.lead_conversion_prediction_views import lead_conversion_prediction_dashboard
 from crm import settings
 from django.conf.urls.static import static
 from crmapp.views import landing_page_lead_create_api
@@ -10,6 +13,7 @@ from crmapp.views import landing_page_lead_create_api
 
 urlpatterns = [
     path('index', views.index, name="index"),
+    path('customer-intelligence/', views.customer_intelligence, name='customer_intelligence'),
     path('', views.landing_page),
     path("login/", views.login_view, name="login_view"),
     path('add-sales-person/', views.add_sales_person, name='add_sales_person'),
@@ -29,23 +33,7 @@ urlpatterns = [
     # path('approve/<int:id>/', views.approve_service),
     # path('reject/<int:id>/', views.reject_service),
 
-    # path('bharat/', views.bharat_page, name='bharat_page'),
 
-
-
-  
-    # path("bharat/", views.bharat_page, name="bharat_page"),
-    # path("approve/<int:id>/", views.approve_service, name="approve_service"),
-    # path("reject/<int:id>/", views.reject_service, name="reject_service"),
-    
-    
-
-
-
-  # urls.py
-
-
-    path('bharat/', views.bharat_page, name='bharat_page'),
     
     # Main service actions
     path('approve/<int:id>/', views.approve_service, name='approve_service'),
@@ -256,9 +244,6 @@ urlpatterns = [
     path("technician-work-list/export/", views.export_technician_work_list, name="export_technician_work_list"),
     # app/urls.py
     path("api/enquiry/", landing_page_lead_create_api),
-    path('product-items', views.add_product_items, name='product_items'),
-    path('delete-product-item/<int:item_id>/', views.delete_product_item, name='delete_product_item'),
-    path('get_product_items/', views.get_product_items, name='get_product_items'),
     
     path(
         'work-order/<int:service_id>/',
@@ -270,6 +255,22 @@ urlpatterns = [
     views.work_order_download_pdf,
     name='work_order_download_pdf'
      ),
+         # AI Analytics Dashboards
+    path(
+        'quotation-prediction/',
+        quotation_prediction_dashboard,
+        name='quotation_prediction_dashboard'
+    ),
+    path(
+        'churn-analysis/',
+        churn_analysis_dashboard,
+        name='churn_analysis_dashboard'
+    ),
+    path(
+    'lead-conversion-prediction/',
+    lead_conversion_prediction_dashboard,
+    name='lead_conversion_prediction_dashboard'
+),
 
     path("feedback/seva/", views.seva_feedback_form, name="seva_feedback_form"),
 
