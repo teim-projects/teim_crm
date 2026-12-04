@@ -1,6 +1,6 @@
 from django import forms
-from .models import Product, customer_details, Inventory_add
-
+from .models import Product, customer_details, Inventory_add, ServiceFeedback, Branch, service_management
+from amc.models import AMCContract
 
 
 
@@ -141,6 +141,177 @@ class LeadImportForm(forms.Form):
 
 class CustomerImportForm(forms.Form):
     file = forms.FileField()
+
+PEST_CHOICES = [
+    ("none", "None"),
+    ("cockroaches", "Cockroaches"),
+    ("rodents_rats", "Rodents / Rats"),
+    ("termites", "Termites"),
+    ("bedbugs", "BedBugs"),
+    ("mosquitoes_flies", "Mosquitoes / Flies"),
+    ("stored_grain_pests", "Stored Grain Pests"),
+]
+
+AREA_CHOICES = [
+    ("none", "None"),
+    ("kitchen_pantry", "Kitchen / Pantry"),
+    ("warehouse_godown", "Warehouse / Godown"),
+    ("society_common_area", "Society Common Area"),
+    ("doors_entry_seals", "Doors / Entry Seals"),
+]
+
+RATING_1_5_CHOICES = [(i, str(i)) for i in range(1, 6)]
+RATING_0_10_CHOICES = [(i, str(i)) for i in range(0, 11)]
+USAGE_CHANGED_CHOICES = [
+    ("", "-- Select --"),
+    ("0", "No (0)"),
+    ("1", "Yes (1)"),
+]
+
+
+class CustomerLabelChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        parts = [obj.fullname]
+        if obj.customerid:
+            parts.append(f"ID: {obj.customerid}")
+        if obj.primarycontact:
+            parts.append(f"Ph: {obj.primarycontact}")
+        return " | ".join(parts)
+
+
+class ContractLabelChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        parts = [obj.contract_number or f"Contract #{obj.pk}"]
+        if obj.customer_id and getattr(obj, "customer", None):
+            parts.append(obj.customer.fullname)
+        if obj.amc_type:
+            parts.append(obj.amc_type)
+        return " | ".join(parts)
+
+
+class ServiceLabelChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        parts = [f"Service #{obj.pk}"]
+        if obj.service_subject:
+            parts.append(obj.service_subject[:60])
+        if obj.contract_type and obj.contract_type != "NOT SELECTED":
+            parts.append(obj.contract_type)
+        if obj.customer_id and getattr(obj, "customer", None):
+            parts.append(obj.customer.fullname)
+        return " | ".join(parts)
+
+
+class ServiceFeedbackForm(forms.ModelForm):
+    customer = CustomerLabelChoiceField(
+        queryset=customer_details.objects.select_related("branch").order_by("fullname"),
+        required=True,
+        empty_label="-- Select Customer --",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    branch = forms.ModelChoiceField(
+        queryset=Branch.objects.order_by("branch_name"),
+        required=False,
+        empty_label="-- Select Branch (Optional) --",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    amc_contract = ContractLabelChoiceField(
+        queryset=AMCContract.objects.select_related("customer", "service").order_by("-id"),
+        required=False,
+        empty_label="-- Select AMC Contract (Optional) --",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    service = ServiceLabelChoiceField(
+        queryset=service_management.objects.select_related("customer").order_by("-id"),
+        required=False,
+        empty_label="-- Select Service (Optional) --",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    q1_service_effectiveness = forms.ChoiceField(
+        choices=[("", "-- Select --")] + list(ServiceFeedback.EFFECTIVENESS_CHOICES),
+        required=False,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    q2_arrival_schedule = forms.ChoiceField(
+        choices=[("", "-- Select --")] + list(ServiceFeedback.SCHEDULE_CHOICES),
+        required=False,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    q3_technician_conduct = forms.TypedChoiceField(
+        choices=RATING_1_5_CHOICES,
+        coerce=int,
+        required=False,
+        widget=forms.RadioSelect(attrs={"class": "rating-radio"}),
+    )
+    q4_site_usage_changed = forms.ChoiceField(
+        choices=USAGE_CHANGED_CHOICES,
+        required=False,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    q5_plan_frequency_fit = forms.ChoiceField(
+        choices=[("", "-- Select --")] + list(ServiceFeedback.PLAN_FIT_CHOICES),
+        required=False,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    q6_overall_satisfaction = forms.TypedChoiceField(
+        choices=RATING_1_5_CHOICES,
+        coerce=int,
+        required=False,
+        widget=forms.RadioSelect(attrs={"class": "rating-radio"}),
+    )
+    q7_renewal_recommendation = forms.TypedChoiceField(
+        choices=RATING_0_10_CHOICES,
+        coerce=int,
+        required=False,
+        widget=forms.RadioSelect(attrs={"class": "nps-radio"}),
+    )
+    q8_other_pests = forms.MultipleChoiceField(
+        choices=PEST_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "chip-checkbox"}),
+    )
+    q9_uncovered_areas = forms.MultipleChoiceField(
+        choices=AREA_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "chip-checkbox"}),
+    )
+
+    class Meta:
+        model = ServiceFeedback
+        fields = [
+            "customer",
+            "branch",
+            "amc_contract",
+            "service",
+            "q1_service_effectiveness",
+            "q2_arrival_schedule",
+            "q3_technician_conduct",
+            "q4_site_usage_changed",
+            "q5_plan_frequency_fit",
+            "q6_overall_satisfaction",
+            "q7_renewal_recommendation",
+            "q8_other_pests",
+            "q9_uncovered_areas",
+        ]
+
+    def clean_q4_site_usage_changed(self):
+        val = self.cleaned_data.get("q4_site_usage_changed")
+        if val == "" or val is None:
+            return None
+        return val == "1"
+
+    def _clean_exclusive_list(self, field_name):
+        vals = list(self.cleaned_data.get(field_name) or [])
+        if "none" in vals and len(vals) > 1:
+            raise forms.ValidationError(
+                "Select 'None' by itself or choose specific options."
+            )
+        return vals
+
+    def clean_q8_other_pests(self):
+        return self._clean_exclusive_list("q8_other_pests")
+
+    def clean_q9_uncovered_areas(self):
+        return self._clean_exclusive_list("q9_uncovered_areas")
     
 # from django import forms
 # from .models import followup

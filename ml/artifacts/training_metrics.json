@@ -1,0 +1,134 @@
+{
+  "kmeans": {
+    "best_k": 5,
+    "best_silhouette": 0.2897,
+    "silhouette_by_k": {
+      "3": 0.2558,
+      "4": 0.2613,
+      "5": 0.2897,
+      "6": 0.2817,
+      "7": 0.2863
+    }
+  },
+  "fpgrowth": {
+    "total_baskets": 1462,
+    "multi_item_baskets": 829,
+    "frequent_itemsets": 87,
+    "association_rules": 72
+  },
+  "xgb_upsell": {
+    "rows_total": 409,
+    "pos_count": 116,
+    "neg_count": 293,
+    "feedback_ml_features_active": false,
+    "cv_roc_auc_mean": 0.8897,
+    "cv_roc_auc_std": 0.031,
+    "holdout_roc_auc": 0.8699,
+    "holdout_pr_auc": 0.7184,
+    "holdout_precision": 0.6071,
+    "holdout_recall": 0.7391,
+    "holdout_f1": 0.6667,
+    "top_features": [
+      {
+        "feature": "cat__cluster_id_0",
+        "importance": 0.0706
+      },
+      {
+        "feature": "num__amount",
+        "importance": 0.0692
+      },
+      {
+        "feature": "cat__customer_type_Organization",
+        "importance": 0.0494
+      },
+      {
+        "feature": "num__has_fumigation",
+        "importance": 0.0467
+      },
+      {
+        "feature": "cat__property_type_Unknown",
+        "importance": 0.0431
+      },
+      {
+        "feature": "cat__segment_Residential",
+        "importance": 0.0423
+      },
+      {
+        "feature": "cat__property_type_Bunglow",
+        "importance": 0.0423
+      },
+      {
+        "feature": "cat__property_type_3 BHK",
+        "importance": 0.0406
+      },
+      {
+        "feature": "cat__city_Pune",
+        "importance": 0.0394
+      },
+      {
+        "feature": "cat__designation_group_Operations / Facility / Purchase",
+        "importance": 0.035
+      }
+    ]
+  },
+  "xgb_lead_conversion": {
+    "rows_total": 1668,
+    "pos_count": 524,
+    "neg_count": 1144,
+    "feedback_ml_features_active": false,
+    "cv_roc_auc_mean": 0.814,
+    "cv_roc_auc_std": 0.0147,
+    "holdout_roc_auc": 0.8112,
+    "holdout_pr_auc": 0.687,
+    "holdout_precision": 0.5188,
+    "holdout_recall": 0.7905,
+    "holdout_f1": 0.6264,
+    "top_features": [
+      {
+        "feature": "cat__city_Pune",
+        "importance": 0.2242
+      },
+      {
+        "feature": "cat__branch_str_1",
+        "importance": 0.1427
+      },
+      {
+        "feature": "cat__sourceoflead_Google",
+        "importance": 0.0717
+      },
+      {
+        "feature": "cat__city_Indore",
+        "importance": 0.0368
+      },
+      {
+        "feature": "cat__city_Nagpur",
+        "importance": 0.0338
+      },
+      {
+        "feature": "cat__branch_str_8",
+        "importance": 0.029
+      },
+      {
+        "feature": "cat__branch_str_5",
+        "importance": 0.0271
+      },
+      {
+        "feature": "cat__branch_str_4",
+        "importance": 0.0266
+      },
+      {
+        "feature": "cat__branch_str_7",
+        "importance": 0.0216
+      },
+      {
+        "feature": "cat__city_Thane",
+        "importance": 0.0199
+      }
+    ]
+  },
+  "xgb_amc_renewal": {
+    "status": "deferred_insufficient_labeled_renewals",
+    "labeled_rows": 1,
+    "note": "Model 3C trains automatically once >=30 AMC contracts have APPROVED/REJECTED/NOT_RENEWED/Cancelled outcomes; friction & feedback guardrails handle churn signals today."
+  }
+}

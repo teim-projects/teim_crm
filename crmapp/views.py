@@ -9,6 +9,7 @@ from time import time
 import traceback
 import matplotlib.pyplot as plt
 import openpyxl
+import sys
 
 from django import contrib
 from django.conf import settings
@@ -41,7 +42,8 @@ from .forms import (
     InventoryAddForm,
     AddProductForm,
     UpdateProductForm,
-    LeadImportForm
+    LeadImportForm,
+    ServiceFeedbackForm
 )
 
 from .models import (
@@ -64,6 +66,9 @@ from .models import (
     finalfollowup,
     BranchManager,
     OperationPerson,
+    ProductRequiredItem,
+    ServiceProductItem,
+    ServiceFeedback,
 )
 
 from .decorators import role_required, admin_or_superadmin_required, is_admin_or_superadmin
@@ -71,6 +76,7 @@ from schedule_meetings.models import Meeting
 
 from django.shortcuts import render, redirect
 
+from pathlib import Path
 
 
 state_map = {
@@ -380,6 +386,55 @@ def signup(request):
             u.save()
             context = {'msg3': 'User Registered Successfully'}
             return render(request, "signup.html", context)
+
+
+def seva_feedback_form(request):
+    submitted = False
+    initial = {}
+
+    param_map = {
+        "customer": ("customer_id", "customer"),
+        "branch": ("branch_id", "branch"),
+        "amc_contract": ("contract_id", "amc_contract"),
+        "service": ("service_id", "service"),
+    }
+
+    for field_name, keys in param_map.items():
+        for k in keys:
+            raw_id = request.GET.get(k)
+            if raw_id and str(raw_id).isdigit():
+                initial[field_name] = int(raw_id)
+                break
+
+    if request.method == "POST":
+        form = ServiceFeedbackForm(request.POST)
+        if form.is_valid():
+            obj = form.save(commit=False)
+            obj.crm_source = "seva"
+
+            if not obj.branch:
+                if obj.amc_contract and obj.amc_contract.branch_id:
+                    obj.branch = obj.amc_contract.branch
+                elif obj.customer and obj.customer.branch_id:
+                    obj.branch = obj.customer.branch
+
+            if not obj.service and obj.amc_contract and obj.amc_contract.service_id:
+                obj.service = obj.amc_contract.service
+
+            obj.save()
+            submitted = True
+            form = ServiceFeedbackForm(initial=initial)
+    else:
+        form = ServiceFeedbackForm(initial=initial)
+
+    return render(
+        request,
+        "seva_feedback.html",
+        {
+            "form": form,
+            "submitted": submitted,
+        },
+    )
 
 
 # def user_login(request):
@@ -11320,3 +11375,108 @@ def customer_intelligence(request):
     }
 
     return render(request, "customer_intelligence.html", context)
+# Ensure C:\Projects\teim_crm\ml is importable
+ML_DIR = Path(__file__).resolve().parent.parent / "ml"
+if str(ML_DIR) not in sys.path:
+    sys.path.insert(0, str(ML_DIR))
+
+_RECOMMENDER = None
+
+
+def _get_recommender():
+    global _RECOMMENDER
+    if _RECOMMENDER is None:
+        if str(ML_DIR) not in sys.path:
+            sys.path.insert(0, str(ML_DIR))
+        from recommend import SevaRecommender
+        _RECOMMENDER = SevaRecommender()
+    return _RECOMMENDER
+
+
+def _get_ml_mysql_connection():
+    if str(ML_DIR) not in sys.path:
+        sys.path.insert(0, str(ML_DIR))
+    from db_config import get_mysql_connection
+    return get_mysql_connection()
+
+
+def _get_customer_list_and_location(selected_customer_id: int | None):
+    customers = []
+    selected_location = "Location not set"
+    conn = _get_ml_mysql_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT id, fullname, customer_type, shifttopartycity, shifttopartystate
+            FROM crmapp_customer_details
+            WHERE fullname IS NOT NULL AND TRIM(fullname) != ''
+            ORDER BY id DESC
+            LIMIT 500
+            """
+        )
+        rows = cur.fetchall()
+        for cid, name, ctype, city, state in rows:
+            city_clean = (city or "").strip()
+            state_clean = (state or "").strip()
+            loc = ", ".join([p for p in [city_clean, state_clean] if p]) or "Location not set"
+            customers.append(
+                {
+                    "id": cid,
+                    "name": name.strip(),
+                    "customer_type": (ctype or "Customer").strip(),
+                    "location": loc,
+                }
+            )
+            if selected_customer_id and int(cid) == int(selected_customer_id):
+                selected_location = loc
+    finally:
+        conn.close()
+    return customers, selected_location
+
+
+@login_required
+def customer_recommendations_view(request):
+    customers, _ = _get_customer_list_and_location(None)
+    raw_cid = request.GET.get("customer_id")
+
+    selected_id = None
+    if raw_cid and str(raw_cid).isdigit():
+        selected_id = int(raw_cid)
+    elif customers:
+        selected_id = customers[0]["id"]
+
+    _, selected_location = _get_customer_list_and_location(selected_id)
+
+    rec_data = None
+    error_msg = None
+    cross_sell_count = 0
+    upsell_count = 0
+    total_suggestions = 0
+
+    if selected_id is not None:
+        try:
+            recommender = _get_recommender()
+            rec_data = recommender.recommend_for_customer(selected_id)
+            cross_sell_list = rec_data.get("cross_sell_recommendations") or []
+            cross_sell_count = len(cross_sell_list)
+
+            upsell = rec_data.get("upsell_assessment") or {}
+            upsell_count = 1 if upsell else 0
+            total_suggestions = cross_sell_count + upsell_count
+        except Exception as exc:
+            error_msg = str(exc)
+
+    user_role = getattr(getattr(request.user, "userprofile", None), "role", "admin")
+    context = {
+        "role": user_role,
+        "customers": customers,
+        "selected_id": selected_id,
+        "selected_location": selected_location,
+        "rec_data": rec_data,
+        "error_msg": error_msg,
+        "cross_sell_count": cross_sell_count,
+        "upsell_count": upsell_count,
+        "total_suggestions": total_suggestions,
+    }
+    return render(request, "customer_recommendations.html", context)

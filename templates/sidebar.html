@@ -912,6 +912,8 @@
                     <a href="/create_quotation"><li data-link="/quotation_create">Quotation</li></a>
                     <a href="/tax-invoice/create"><li data-link="/tax-invoice/create">Invoice</li></a>
                     <a href="/payment-records/create"><li data-link="/tax-invoice/create">Payment Records</li></a>
+                    <a href="{% url 'seva_feedback_form' %}"><li data-link="/feedback/seva/">Customer Feedback</li></a>   
+                    <a href="{% url 'customer_recommendations' %}"><li data-link="/customer-recommendations/">Customer Recommendations</li></a>  
                 </ul>
             </div>
         </li>
@@ -1468,6 +1470,8 @@
                 { path: "/create_technician_profile", main: "Team", sub: "Create Technician", subtitle: "Register new technician profile" },
                 { path: "/branch_list", main: "Team", sub: "Branch Directory", subtitle: "Company branches & offices" },
                 { path: "/chat_bot", main: "AI Assistant", sub: "CRM Chatbot", subtitle: "Smart AI CRM Assistant" },
+                { path: "/feedback/seva", main: "CRM", sub: "Customer Feedback", subtitle: "Collect and review customer service feedback" },  
+                { path: "/customer-recommendations", main: "CRM", sub: "Customer Recommendations", subtitle: "View customer profile, purchase history, and AI upsell/cross-sell suggestions" },   
             ];
 
             for (const r of routes) {

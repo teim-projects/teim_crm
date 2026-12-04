@@ -271,6 +271,20 @@ urlpatterns = [
     lead_conversion_prediction_dashboard,
     name='lead_conversion_prediction_dashboard'
 ),
+
+    path("feedback/seva/", views.seva_feedback_form, name="seva_feedback_form"),
+
+    path(
+    "customer-recommendations/",
+    views.customer_recommendations_view,
+    name="customer_recommendations",
+),
+    path(
+    "customer-recommendations/",
+    views.customer_recommendations_view,
+    name="customer_recommendations",
+),
+
 ]
 
 
