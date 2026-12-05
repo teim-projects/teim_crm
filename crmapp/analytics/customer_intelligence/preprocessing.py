@@ -31,6 +31,17 @@ def prepare_customer_features(
     feature_names = feature_names or DEFAULT_CLUSTER_FEATURES
     log_transform_features = log_transform_features or ["revenue"]
 
+    if not customer_features:
+        empty_matrix = np.empty((0, len(feature_names)), dtype=float)
+        return {
+            "customer_ids": [],
+            "feature_names": feature_names,
+            "X": empty_matrix,
+            "X_scaled": empty_matrix.copy(),
+            "imputer": None,
+            "scaler": None,
+        }
+
     customer_ids = [
         customer["customer_id"]
         for customer in customer_features

@@ -4,25 +4,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Customer Recommendations</title>
+  <title>Customer Recommendations | TEIM CRM</title>
   <link rel="icon" href="{% static 'images/crono.png' %}" type="image/png" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <style>
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
+      --surface-muted: #f8fafc;
       --surface-soft: #eef2ff;
       --surface-warm: #fffbeb;
-      --border: #dce3ee;
-      --text: #111827;
-      --muted: #4b5563;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
       --green-bg: #dcfce7;
-      --green-text: #166534;
+      --green-text: #15803d;
       --purple-bg: #f3e8ff;
       --purple-text: #6b21a8;
-      --radius: 14px;
+      --amber-bg: #fef3c7;
+      --amber-text: #b45309;
+      --radius: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -32,13 +40,41 @@
     html, body {
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background-color: var(--bg);
-      color: #0f172a;
+      font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg) !important;
+      color: var(--text) !important;
       overflow-x: hidden;
     }
 
-    /* Exact topbar styling from seva_feedback.html so sidebar.html header renders identically */
+    /* Neutralize global tag styles injected by sidebar.html inside our workspace */
+    .rec-workspace {
+      min-height: 100vh;
+      padding: 28px 24px 56px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body.has-crm-nav .rec-workspace {
+      padding-top: 96px;
+    }
+
+    .rec-workspace h1,
+    .rec-workspace h2,
+    .rec-workspace h3,
+    .rec-workspace h4 {
+      background: none !important;
+      -webkit-background-clip: border-box !important;
+      -webkit-text-fill-color: currentColor !important;
+      border-bottom: none !important;
+      font-family: inherit;
+    }
+
+    .rec-workspace label {
+      margin-top: 0 !important;
+      color: var(--text-secondary) !important;
+    }
+
+    /* Keep topbar styling consistent with CRM */
     body .header {
       left: 0;
       right: 0;
@@ -58,110 +94,130 @@
       max-width: 42vw;
     }
 
-    .rec-workspace {
-      min-height: 100vh;
-      padding: 28px 20px 56px;
-      background-color: var(--bg);
-      color: var(--text);
-    }
-
-    body.has-crm-nav .rec-workspace {
-      padding-top: 112px;
-    }
-
     .rec-page {
-      max-width: 1240px;
+      max-width: 1380px;
       margin: 0 auto;
     }
 
+    /* Top Selector Header Bar */
     .selector-bar {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 22px;
+      padding: 20px 24px;
       margin-bottom: 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      gap: 18px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .selector-heading {
+      min-width: 260px;
+      flex: 1 1 360px;
+    }
+
+    .ai-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
     }
 
     .selector-title {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
-      color: #111827;
+      color: var(--text);
       margin: 0 0 4px 0;
+      line-height: 1.25;
     }
 
     .selector-sub {
       font-size: 13.5px;
-      color: #4b5563;
+      color: var(--text-secondary);
       margin: 0;
+      line-height: 1.45;
     }
 
     .selector-form {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 10px;
       flex-wrap: wrap;
+      flex: 1 1 440px;
     }
 
-    .selector-form label {
-      font-size: 14px;
-      font-weight: 700;
-      color: #111827;
+    .selector-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
       margin: 0;
     }
 
     .customer-select {
-      min-width: 340px;
-      max-width: 100%;
-      padding: 10px 14px;
+      min-width: 300px;
+      max-width: 440px;
+      flex: 1 1 300px;
+      height: 42px;
+      padding: 0 14px;
       border-radius: 10px;
-      border: 1px solid #94a3b8;
+      border: 1px solid var(--border-strong);
       background-color: #ffffff;
-      color: #111827;
+      color: var(--text);
       font-size: 14px;
       font-weight: 500;
       cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .customer-select:focus {
-      outline: 3px solid rgba(37, 99, 235, 0.25);
+      outline: none;
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
     }
 
     .btn-generate {
-      padding: 10px 16px;
+      height: 42px;
+      padding: 0 18px;
       border-radius: 10px;
       border: none;
-      background-color: var(--primary);
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: #ffffff;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
     .btn-generate:hover {
-      background-color: var(--primary-hover);
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      transform: translateY(-1px);
     }
 
+    /* Main 2-Column Dashboard Grid */
     .dashboard-grid {
       display: grid;
-      grid-template-columns: 325px minmax(0, 1fr);
+      grid-template-columns: 336px minmax(0, 1fr);
       gap: 22px;
       align-items: start;
-    }
-
-    @media (max-width: 960px) {
-      .dashboard-grid {
-        grid-template-columns: 1fr;
-      }
-      .customer-select {
-        min-width: 240px;
-      }
     }
 
     .left-stack,
@@ -169,6 +225,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+      min-width: 0;
     }
 
     .rec-card-box {
@@ -176,34 +233,109 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      box-shadow: var(--shadow-sm);
     }
 
     .rec-card-header {
-      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
     .rec-card-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
-      color: #111827;
+      color: var(--text);
       margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.3;
+    }
+
+    .rec-card-title i {
+      color: var(--primary);
+      font-size: 15px;
     }
 
     .rec-card-subtitle {
       font-size: 13px;
-      color: #4b5563;
+      color: var(--text-secondary);
       margin: 4px 0 0 0;
+      line-height: 1.4;
+    }
+
+    .header-count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Customer Profile Card */
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .profile-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .profile-hero-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .profile-hero-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .profile-hero-id {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
     }
 
     .profile-row {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
-      padding: 9px 0;
+      padding: 10px 0;
       border-bottom: 1px solid #f1f5f9;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .profile-row:last-of-type {
@@ -211,180 +343,280 @@
     }
 
     .profile-label {
-      color: #4b5563;
+      color: var(--muted);
       font-weight: 500;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .profile-value {
-      color: #111827;
+      color: var(--text);
       font-weight: 600;
       text-align: right;
       word-break: break-word;
     }
 
-    .cluster-pill {
-      display: inline-block;
+    .profile-value.loc-value {
+      text-transform: capitalize;
+    }
+
+    .cluster-box {
       margin-top: 12px;
-      padding: 7px 12px;
-      border-radius: 9px;
-      background-color: var(--purple-bg);
-      color: var(--purple-text);
+      padding: 11px 13px;
+      border-radius: 11px;
+      background-color: #f5f3ff;
+      border: 1px solid #ddd6fe;
+    }
+
+    .cluster-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6d28d9;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cluster-box-text {
       font-size: 12.5px;
       font-weight: 600;
+      color: #4c1d95;
+      line-height: 1.4;
+      word-break: break-word;
     }
 
-    .purchase-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .purchase-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background-color: #f8fafc;
-    }
-
-    .purchase-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: #111827;
-      margin: 0 0 6px 0;
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background-color: var(--green-bg);
-      color: var(--green-text);
-    }
-
+    /* Summary Card */
     .summary-card {
-      background-color: var(--surface-soft);
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f7ff 100%);
       border-color: #c7d2fe;
     }
 
     .summary-stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      text-align: center;
-      margin-top: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 4px;
     }
 
     .stat-box {
-      padding: 6px 4px;
-      border-right: 1px solid #cbd5e1;
-    }
-
-    .stat-box:last-child {
-      border-right: none;
+      background-color: rgba(255, 255, 255, 0.85);
+      border: 1px solid #dbe4ff;
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
     }
 
     .stat-num {
       font-size: 22px;
       font-weight: 800;
       color: var(--primary);
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .stat-label {
-      font-size: 12px;
-      color: #374151;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
       margin-top: 4px;
+      line-height: 1.25;
     }
 
+    /* Purchase History */
+    .purchase-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .purchase-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background-color: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .purchase-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background-color: var(--green-bg);
+      color: var(--green-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Cross-selling Recommendations Grid */
     .rec-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
-    }
-
-    @media (max-width: 1180px) {
-      .rec-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 640px) {
-      .rec-grid {
-        grid-template-columns: 1fr;
-      }
+      align-items: stretch;
     }
 
     .rec-item-card {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px;
+      border-radius: 14px;
+      padding: 16px;
       background-color: #ffffff;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
+      height: 100%;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
-    .rec-banner {
-      height: 76px;
-      border-radius: 10px;
-      background-color: #e8f5ec;
+    .rec-item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #bfdbfe;
+    }
+
+    .rec-item-card.is-top-pick {
+      border-color: #93c5fd;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 38%);
+    }
+
+    .rec-card-top {
       display: flex;
       align-items: center;
-      justify-content: center;
-      position: relative;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 12px;
-      font-size: 24px;
     }
 
-    .rec-item-card:nth-child(3n+2) .rec-banner {
+    .rec-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rec-icon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      background-color: #eff6ff;
+      color: #2563eb;
+    }
+
+    .rec-item-card:nth-child(3n+2) .rec-icon-badge {
       background-color: #eef2ff;
+      color: #4f46e5;
     }
 
-    .rec-item-card:nth-child(3n) .rec-banner {
+    .rec-item-card:nth-child(3n) .rec-icon-badge {
       background-color: #ecfdf5;
+      color: #059669;
+    }
+
+    .rec-category-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .rec-tag {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background-color: var(--green-bg);
-      color: var(--green-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 11px;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .rec-tag.top-pick {
+      background-color: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .rec-tag.rank-pill {
+      background-color: #f1f5f9;
+      color: #475569;
     }
 
     .rec-name {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 700;
-      color: #111827;
-      margin: 0 0 4px 0;
+      color: var(--text) !important;
+      margin: 0 0 6px 0;
+      line-height: 1.35;
+      min-height: 42px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    .rec-meta {
-      font-size: 13px;
-      color: #4b5563;
-      margin: 0 0 8px 0;
+    .rec-source-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .rec-source-row i {
+      font-size: 11px;
+      color: #6366f1;
     }
 
     .rec-reason {
+      flex: 1 1 auto;
       font-size: 12.5px;
-      color: #1f2937;
-      background-color: #f8fafc;
+      color: #334155;
+      line-height: 1.45;
+      background-color: var(--surface-muted);
       border: 1px solid #e2e8f0;
+      border-left: 3px solid #3b82f6;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 9px 11px;
+      margin-bottom: 14px;
+      word-break: break-word;
     }
 
     .rec-actions {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: 1fr 1.15fr;
       gap: 8px;
     }
 
@@ -392,23 +624,28 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 9px 12px;
+      gap: 6px;
+      height: 36px;
+      padding: 0 11px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
 
     .btn-outline-soft {
       background-color: #ffffff;
-      border: 1px solid #cbd5e1;
-      color: #111827;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
     }
 
     .btn-outline-soft:hover {
-      background-color: #f8fafc;
-      color: #111827;
+      background-color: var(--surface-muted);
+      border-color: #94a3b8;
+      color: var(--text);
     }
 
     .btn-solid-primary {
@@ -419,78 +656,209 @@
 
     .btn-solid-primary:hover {
       background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
       color: #ffffff;
     }
 
+    /* Upselling Assessment Card */
     .upsell-card {
-      background-color: var(--surface-warm);
+      background: linear-gradient(135deg, #fffdf5 0%, #fffbeb 100%);
       border-color: #fde68a;
     }
 
     .upsell-box {
       background-color: #ffffff;
-      border: 1px solid #e5d59b;
+      border: 1px solid #f3e2a7;
       border-radius: 12px;
-      padding: 16px;
-      margin-top: 10px;
+      padding: 18px;
+    }
+
+    .upsell-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .upsell-main-col {
+      flex: 1 1 300px;
+      min-width: 0;
     }
 
     .badge-next {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background-color: var(--purple-bg);
       color: var(--purple-text);
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
       margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .plan-title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
-      color: #111827;
-      margin: 0 0 6px 0;
+      color: var(--text) !important;
+      margin: 0;
+      line-height: 1.35;
     }
 
-    .prob-pill {
-      display: inline-block;
-      margin-top: 8px;
+    .upsell-score-panel {
+      flex: 0 0 230px;
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .score-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .score-pct {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--green-text);
+    }
+
+    .score-bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background-color: #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
+    }
+
+    .score-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .signal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 14px 0 0;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .signal-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.4;
+    }
+
+    .signal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .signal-tag.boost {
       background-color: var(--green-bg);
       color: var(--green-text);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
     }
 
-    .note-list {
-      margin: 12px 0 0;
-      padding-left: 18px;
-      font-size: 13px;
-      color: #1f2937;
+    .signal-tag.guardrail {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
     }
 
-    .note-list li {
-      margin-bottom: 4px;
+    .upsell-footer {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
     }
 
     .error-box {
       background-color: #fef2f2;
       border: 1px solid #fecaca;
       color: #991b1b;
-      padding: 14px 16px;
+      padding: 16px 18px;
       border-radius: 12px;
       font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .empty-msg {
-      color: #4b5563;
-      font-size: 14px;
+      color: var(--muted);
+      font-size: 13.5px;
       margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background-color: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      text-align: center;
     }
 
-    /* Responsive navbar tweaks matching seva_feedback.html */
+    /* Responsive Breakpoints */
+    @media (max-width: 1200px) {
+      .rec-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 960px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .selector-form {
+        justify-content: flex-start;
+      }
+      .customer-select {
+        min-width: 240px;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .rec-grid {
+        grid-template-columns: 1fr;
+      }
+      .upsell-score-panel {
+        flex: 1 1 100%;
+      }
+      .selector-bar {
+        padding: 16px;
+      }
+    }
+
+    /* Responsive navbar tweaks matching CRM pages */
     @media (max-width: 991px) {
       body .header h4 {
         font-size: 0.95rem;
@@ -502,48 +870,38 @@
         padding: 8px 12px !important;
         gap: 6px;
       }
-
       body .header .hamburger {
         margin-right: 8px !important;
       }
-
       body .header .navbar-brand {
         margin-right: 6px !important;
         padding: 0;
       }
-
       body .header .navbar-brand img {
         height: 44px !important;
         margin-bottom: 0 !important;
       }
-
       body .header .border-start {
         margin-left: 4px !important;
         padding-left: 8px !important;
       }
-
       body .header #page-nav-title {
         font-size: 0.92rem !important;
         max-width: 44vw;
       }
-
       body .header #page-nav-subtitle {
         font-size: 0.68rem !important;
         max-width: 44vw;
       }
-
       body .header h4 {
         display: none;
       }
-
       body .header .dropdown-menu {
         width: min(320px, calc(100vw - 24px)) !important;
       }
-
       body .sidebar {
         max-width: 85vw;
       }
-
       body.has-crm-nav .rec-workspace {
         padding: 84px 12px 32px;
       }
@@ -553,11 +911,9 @@
       body .header .navbar-brand img {
         height: 36px !important;
       }
-
       body .header #page-nav-subtitle {
         display: none !important;
       }
-
       body .header #page-nav-title {
         font-size: 0.85rem !important;
         max-width: 42vw;
@@ -573,70 +929,103 @@
 
       <!-- Customer Dropdown & ML Recommendation Fetcher -->
       <div class="selector-bar">
-        <div>
+        <div class="selector-heading">
+          <span class="ai-eyebrow"><i class="fa-solid fa-sparkles"></i> AI Recommendation Engine</span>
           <h1 class="selector-title">Customer Recommendations</h1>
-          <p class="selector-sub">Select a customer to fetch upsell and cross-sell recommendations from the trained ML pipeline.</p>
+          <p class="selector-sub">Select a customer to view tailored cross-sell and upsell suggestions from the ML pipeline.</p>
         </div>
 
         <form method="get" action="" class="selector-form" id="customerRecForm">
-          <label for="customerSelect">Select Customer:</label>
+          <label for="customerSelect" class="selector-label">Customer</label>
           <select name="customer_id" id="customerSelect" class="customer-select">
             {% for cust in customers %}
               <option value="{{ cust.id }}" {% if cust.id == selected_id %}selected{% endif %}>
-                {{ cust.name }} (ID: {{ cust.id }}) — {{ cust.location }}
+                {{ cust.name }} (ID: {{ cust.id }}) — {{ cust.location|title }}
               </option>
             {% empty %}
               <option value="">No customers found</option>
             {% endfor %}
           </select>
-          <button type="submit" class="btn-generate">Get Recommendations</button>
+          <button type="submit" class="btn-generate">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Get Recommendations
+          </button>
         </form>
       </div>
 
       {% if error_msg %}
         <div class="error-box">
-          <strong>Could not load recommendations:</strong> {{ error_msg }}
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div><strong>Could not load recommendations:</strong> {{ error_msg }}</div>
         </div>
       {% elif rec_data %}
         <div class="dashboard-grid">
 
-          <!-- Left Column: Profile + Purchase History + Summary -->
+          <!-- Left Column: Profile + Summary + Purchase History -->
           <div class="left-stack">
 
             <!-- Customer Profile -->
             <div class="rec-card-box">
               <div class="rec-card-header">
-                <h2 class="rec-card-title">Customer Profile</h2>
+                <h2 class="rec-card-title"><i class="fa-regular fa-id-card"></i> Customer Profile</h2>
+              </div>
+
+              <div class="profile-hero">
+                <div class="profile-avatar">
+                  {{ rec_data.customer.name|default:"C"|slice:":1" }}
+                </div>
+                <div class="profile-hero-info">
+                  <p class="profile-hero-name">{{ rec_data.customer.name|default:"—" }}</p>
+                  <div class="profile-hero-id">Customer ID #{{ rec_data.customer.id }}</div>
+                </div>
               </div>
 
               <div class="profile-row">
-                <span class="profile-label">Name</span>
-                <span class="profile-value">{{ rec_data.customer.name|default:"—" }}</span>
-              </div>
-              <div class="profile-row">
-                <span class="profile-label">Customer ID</span>
-                <span class="profile-value">{{ rec_data.customer.id }}</span>
-              </div>
-              <div class="profile-row">
-                <span class="profile-label">Customer Type</span>
+                <span class="profile-label"><i class="fa-regular fa-building"></i> Type</span>
                 <span class="profile-value">{{ rec_data.customer.customer_type|default:"—" }}</span>
               </div>
               <div class="profile-row">
-                <span class="profile-label">Location</span>
-                <span class="profile-value">{{ selected_location }}</span>
+                <span class="profile-label"><i class="fa-solid fa-location-dot"></i> Location</span>
+                <span class="profile-value loc-value">{{ selected_location }}</span>
               </div>
 
               {% if rec_data.cluster %}
-                <div class="cluster-pill">
-                  Group: {{ rec_data.cluster.label }}
+                <div class="cluster-box">
+                  <div class="cluster-box-label">
+                    <i class="fa-solid fa-layer-group"></i> Cluster #{{ rec_data.cluster.cluster_id }}
+                  </div>
+                  <div class="cluster-box-text">{{ rec_data.cluster.label }}</div>
                 </div>
               {% endif %}
+            </div>
+
+            <!-- Recommendation Summary -->
+            <div class="rec-card-box summary-card">
+              <div class="rec-card-header" style="margin-bottom:10px;">
+                <h2 class="rec-card-title"><i class="fa-solid fa-chart-pie"></i> Summary</h2>
+              </div>
+              <div class="summary-stats">
+                <div class="stat-box">
+                  <div class="stat-num">{{ cross_sell_count }}</div>
+                  <div class="stat-label">Cross-sell</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num">{{ upsell_count }}</div>
+                  <div class="stat-label">Upsell</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-num">{{ total_suggestions }}</div>
+                  <div class="stat-label">Total</div>
+                </div>
+              </div>
             </div>
 
             <!-- Purchase History -->
             <div class="rec-card-box">
               <div class="rec-card-header">
-                <h2 class="rec-card-title">Purchase History</h2>
+                <h2 class="rec-card-title"><i class="fa-solid fa-clock-rotate-left"></i> Purchase History</h2>
+                {% if rec_data.owned_catalog_items %}
+                  <span class="header-count-pill">{{ rec_data.owned_catalog_items|length }}</span>
+                {% endif %}
               </div>
 
               {% if rec_data.owned_catalog_items %}
@@ -644,32 +1033,13 @@
                   {% for item in rec_data.owned_catalog_items %}
                     <div class="purchase-item">
                       <p class="purchase-name">{{ item }}</p>
-                      <span class="status-badge">Active / Purchased</span>
+                      <span class="status-badge"><i class="fa-solid fa-check"></i> Active</span>
                     </div>
                   {% endfor %}
                 </div>
               {% else %}
                 <p class="empty-msg">No prior service or product purchases recorded yet.</p>
               {% endif %}
-            </div>
-
-            <!-- Recommendation Summary -->
-            <div class="rec-card-box summary-card">
-              <h2 class="rec-card-title">Recommendation Summary</h2>
-              <div class="summary-stats">
-                <div class="stat-box">
-                  <div class="stat-num">{{ cross_sell_count }}</div>
-                  <div class="stat-label">Cross-sell Items</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-num">{{ upsell_count }}</div>
-                  <div class="stat-label">Upsell Assessment</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-num">{{ total_suggestions }}</div>
-                  <div class="stat-label">Total Suggestions</div>
-                </div>
-              </div>
             </div>
 
           </div>
@@ -680,30 +1050,62 @@
             <!-- Cross-selling Recommendations -->
             <div class="rec-card-box">
               <div class="rec-card-header">
-                <h2 class="rec-card-title">{% if rec_data.has_purchase_history %}Cross-selling Recommendations{% else %}Recommended Starter Services{% endif %}</h2>
-                <p class="rec-card-subtitle">{% if rec_data.has_purchase_history %}Fetched from the ML pipeline based on owned items, feedback, and cluster profile{% else %}Popular first-time services for similar customers in this cluster{% endif %}</p>
+                <div>
+                  <h2 class="rec-card-title">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    {% if rec_data.has_purchase_history %}Cross-selling Recommendations{% else %}Recommended Starter Services{% endif %}
+                  </h2>
+                  <p class="rec-card-subtitle">
+                    {% if rec_data.has_purchase_history %}
+                      Tailored add-ons from owned services, customer feedback, and cluster behavior
+                    {% else %}
+                      Popular first-time services for similar customers in this cluster
+                    {% endif %}
+                  </p>
+                </div>
+                <span class="header-count-pill">{{ cross_sell_count }} Suggestions</span>
               </div>
 
               {% if rec_data.cross_sell_recommendations %}
                 <div class="rec-grid">
                   {% for item in rec_data.cross_sell_recommendations %}
-                    <div class="rec-item-card">
-                      <div>
-                        <div class="rec-banner">
-                          {% if forloop.first %}
-                            <span class="rec-tag">Recommended</span>
-                          {% endif %}
-                          <span>📦</span>
+                    <div class="rec-item-card {% if forloop.first %}is-top-pick{% endif %}">
+                      <div class="rec-card-top">
+                        <div class="rec-icon-wrap">
+                          <span class="rec-icon-badge">
+                            {% if item.category == "Fumigation" %}
+                              <i class="fa-solid fa-spray-can-sparkles"></i>
+                            {% elif item.category == "Product Sale" %}
+                              <i class="fa-solid fa-box-open"></i>
+                            {% else %}
+                              <i class="fa-solid fa-shield-halved"></i>
+                            {% endif %}
+                          </span>
+                          <span class="rec-category-pill">{{ item.category }}</span>
                         </div>
-                        <h3 class="rec-name">{{ item.product_name }}</h3>
-                        <p class="rec-meta">{{ item.category }} · {{ item.source }}</p>
-                        <div class="rec-reason">{{ item.reason }}</div>
+
+                        {% if forloop.first %}
+                          <span class="rec-tag top-pick"><i class="fa-solid fa-star"></i> Top Pick</span>
+                        {% else %}
+                          <span class="rec-tag rank-pill">#{{ forloop.counter }}</span>
+                        {% endif %}
                       </div>
 
+                      <h3 class="rec-name" title="{{ item.product_name }}">{{ item.product_name }}</h3>
+
+                      <div class="rec-source-row">
+                        <i class="fa-solid fa-circle-nodes"></i>
+                        <span>{{ item.source }}</span>
+                      </div>
+
+                      <div class="rec-reason">{{ item.reason }}</div>
+
                       <div class="rec-actions">
-                        <a href="{% url 'product_list' %}" class="btn-link-rec btn-outline-soft">View Details</a>
+                        <a href="{% url 'product_list' %}" class="btn-link-rec btn-outline-soft">
+                          <i class="fa-regular fa-eye"></i> Details
+                        </a>
                         <a href="{% url 'create_quotation' %}?customer={{ rec_data.customer.id }}&product={{ item.product_id }}" class="btn-link-rec btn-solid-primary">
-                          Add to Quote
+                          <i class="fa-solid fa-plus"></i> Add to Quote
                         </a>
                       </div>
                     </div>
@@ -718,38 +1120,55 @@
             {% if rec_data.upsell_assessment %}
               <div class="rec-card-box upsell-card">
                 <div class="rec-card-header">
-                  <h2 class="rec-card-title">Upselling Assessment</h2>
-                  <p class="rec-card-subtitle">Fetched from the trained XGBoost upsell model and friction/feedback guardrails</p>
+                  <div>
+                    <h2 class="rec-card-title"><i class="fa-solid fa-arrow-trend-up"></i> Upselling Assessment</h2>
+                    <p class="rec-card-subtitle">Scored by the trained XGBoost upsell model with friction and feedback guardrails</p>
+                  </div>
                 </div>
 
                 <div class="upsell-box">
-                  <span class="badge-next">ML Upsell Recommendation</span>
-                  <h3 class="plan-title">{{ rec_data.upsell_assessment.recommended_upsell_action }}</h3>
-                  <div>
-                    <span class="prob-pill">
-                      Adjusted Fit: {% widthratio rec_data.upsell_assessment.adjusted_upsell_probability 1 100 %}%
-                    </span>
-                    <span class="rec-meta" style="display:inline-block;margin-left:10px;">
-                      Base Model Score: {% widthratio rec_data.upsell_assessment.base_upsell_probability 1 100 %}%
-                    </span>
+                  <div class="upsell-top-row">
+                    <div class="upsell-main-col">
+                      <span class="badge-next"><i class="fa-solid fa-bolt"></i> ML Upsell Recommendation</span>
+                      <h3 class="plan-title">{{ rec_data.upsell_assessment.recommended_upsell_action }}</h3>
+                    </div>
+
+                    <div class="upsell-score-panel">
+                      <div class="score-header">
+                        <span class="score-label">Adjusted Fit</span>
+                        <span class="score-pct">{% widthratio rec_data.upsell_assessment.adjusted_upsell_probability 1 100 %}%</span>
+                      </div>
+                      <div class="score-bar-track">
+                        <div class="score-bar-fill" style="width: {% widthratio rec_data.upsell_assessment.adjusted_upsell_probability 1 100 %}%;"></div>
+                      </div>
+                      <div class="score-sub">
+                        Base Model Score: {% widthratio rec_data.upsell_assessment.base_upsell_probability 1 100 %}%
+                      </div>
+                    </div>
                   </div>
 
                   {% if rec_data.upsell_assessment.upsell_boost_reasons or rec_data.upsell_assessment.friction_churn_flags %}
-                    <ul class="note-list">
+                    <div class="signal-list">
                       {% for reason in rec_data.upsell_assessment.upsell_boost_reasons %}
-                        <li><strong>Boost:</strong> {{ reason }}</li>
+                        <div class="signal-row">
+                          <span class="signal-tag boost"><i class="fa-solid fa-arrow-up"></i> Boost</span>
+                          <span>{{ reason }}</span>
+                        </div>
                       {% endfor %}
                       {% for flag in rec_data.upsell_assessment.friction_churn_flags %}
-                        <li><strong>Guardrail:</strong> {{ flag }}</li>
+                        <div class="signal-row">
+                          <span class="signal-tag guardrail"><i class="fa-solid fa-shield-halved"></i> Guardrail</span>
+                          <span>{{ flag }}</span>
+                        </div>
                       {% endfor %}
-                    </ul>
+                    </div>
                   {% endif %}
-                </div>
 
-                <div style="margin-top:16px;">
-                  <a href="{% url 'create_quotation' %}?customer={{ rec_data.customer.id }}" class="btn-link-rec btn-solid-primary">
-                    Prepare Quote →
-                  </a>
+                  <div class="upsell-footer">
+                    <a href="{% url 'create_quotation' %}?customer={{ rec_data.customer.id }}" class="btn-link-rec btn-solid-primary" style="padding: 0 18px; height: 38px;">
+                      <i class="fa-solid fa-file-invoice"></i> Prepare Quote
+                    </a>
+                  </div>
                 </div>
               </div>
             {% endif %}

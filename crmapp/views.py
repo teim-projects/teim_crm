@@ -66,8 +66,6 @@ from .models import (
     finalfollowup,
     BranchManager,
     OperationPerson,
-    ProductRequiredItem,
-    ServiceProductItem,
     ServiceFeedback,
 )
 
@@ -10903,6 +10901,7 @@ from .analytics.customer_intelligence.preprocessing import (
 from .analytics.customer_intelligence.segmentation import (
     evaluate_kmeans,
     select_best_k,
+    select_fallback_k,
     fit_kmeans,
 )
 from .analytics.customer_intelligence.profiling import profile_clusters
@@ -10991,28 +10990,40 @@ def customer_intelligence(request):
 
     # 4. Prepare data for K-Means
     prepared = prepare_customer_features(segmented_customers)
+    X_scaled = prepared["X_scaled"]
 
-    evaluation_results = evaluate_kmeans(prepared["X_scaled"])
-    best_k = select_best_k(evaluation_results)
+    if len(X_scaled) == 0:
+        best_k = None
+        cluster_labels = []
+        cluster_profiles = []
+        comparison_results = []
+    else:
+        evaluation_results = evaluate_kmeans(X_scaled)
 
-    kmeans_result = fit_kmeans(
-        prepared["X_scaled"],
-        n_clusters=best_k,
-    )
+        if evaluation_results:
+            best_k = select_best_k(evaluation_results)
+        else:
+            best_k = select_fallback_k(X_scaled)
 
-    cluster_labels = kmeans_result["labels"]
+        kmeans_result = fit_kmeans(
+            X_scaled,
+            n_clusters=best_k,
+        )
 
-    # 5. Cluster profiling and comparison
-    cluster_profiles = profile_clusters(
-        segmented_customers,
-        cluster_labels,
-        prepared["feature_names"],
-    )
+        best_k = kmeans_result["n_clusters"]
+        cluster_labels = kmeans_result["labels"]
 
-    comparison_results = compare_rule_and_ml_segments(
-        segmented_customers,
-        cluster_labels,
-    )
+        # 5. Cluster profiling and comparison
+        cluster_profiles = profile_clusters(
+            segmented_customers,
+            cluster_labels,
+            prepared["feature_names"],
+        )
+
+        comparison_results = compare_rule_and_ml_segments(
+            segmented_customers,
+            cluster_labels,
+        )
 
     # 6. Customer recommendations
     recommendations = build_seva_customer_recommendations()

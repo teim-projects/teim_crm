@@ -96,7 +96,7 @@ DATABASES = {
         'NAME': 'crmdb',
         'HOST' : '127.0.0.1',
         'USER' : 'root',
-        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'PASSWORD' : '',
         'PORT' : 3306,
         'OPTIONS': {
         'charset': 'utf8mb4',
@@ -104,6 +104,7 @@ DATABASES = {
             }
         }
 } 
+
 
 
 # Password validation
