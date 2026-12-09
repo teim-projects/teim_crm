@@ -457,6 +457,11 @@ def amc_service_visits(request, amc_id):
 # -------------------------------------------------------------------
 # AMC DASHBOARD (ACTUAL UI - NOT DJANGO ADMIN)
 # -------------------------------------------------------------------
+import json
+from decimal import Decimal
+from django.db.models import Sum, Count
+from django.urls import reverse
+from crmapp.models import Branch
 
 
 @login_required
@@ -464,26 +469,69 @@ def amc_dashboard(request):
     today = timezone.now().date()
     next_15_days = today + timedelta(days=15)
 
-    total_amcs = AMCContract.objects.count()
-    active_amcs = AMCContract.objects.filter(is_active=True).count()
-    renewal_requests = AMCContract.objects.filter(
+    all_amcs_qs = AMCContract.objects.select_related("customer", "branch", "service")
+    total_amcs = all_amcs_qs.count()
+    active_amcs = all_amcs_qs.filter(is_active=True).count()
+    inactive_amcs = max(0, total_amcs - active_amcs)
+    active_rate = round((active_amcs / total_amcs * 100), 1) if total_amcs > 0 else 0
+
+    renewal_requests = all_amcs_qs.filter(
         renewal_status="REQUESTED"
     ).count()
 
-    expiring_soon = AMCContract.objects.filter(
+    expiring_soon = all_amcs_qs.filter(
         is_active=True,
-        end_date__lte=next_15_days
+        end_date__range=(today, next_15_days)
     ).count()
 
-    expiring_amcs = AMCContract.objects.filter(
+    expiring_amcs_raw = all_amcs_qs.filter(
         is_active=True,
         end_date__range=(today, next_15_days)
     ).order_by("end_date")
 
-    upcoming_services = AMCServiceVisit.objects.filter(
-        service_date__range=(today, next_15_days)
-    ).select_related("amc", "amc__customer", "amc__branch")
+    expiring_amcs = []
+    for a in expiring_amcs_raw:
+        a.days_left = (a.end_date - today).days if a.end_date else 0
+        expiring_amcs.append(a)
 
+    upcoming_services = list(
+        AMCServiceVisit.objects.filter(
+            service_date__range=(today, next_15_days)
+        ).select_related("amc", "amc__customer", "amc__branch", "product").prefetch_related("technicians").order_by("service_date")
+    )
+
+    # Explorer contracts list (active + recent contracts)
+    all_amc_contracts = []
+    for a in all_amcs_qs.order_by("-id")[:100]:
+        a.days_left = (a.end_date - today).days if a.end_date else None
+        all_amc_contracts.append(a)
+
+    # Renewal requested AMCs
+    renewal_amcs = list(all_amcs_qs.filter(renewal_status="REQUESTED").order_by("-id"))
+
+    # Portfolio Financial Metrics
+    portfolio_sum = all_amcs_qs.filter(is_active=True).aggregate(Sum("total_amount"))["total_amount__sum"]
+    total_portfolio_value = portfolio_sum if portfolio_sum is not None else Decimal("0.00")
+
+    # AMC Type composition for chart
+    type_dist = list(all_amcs_qs.values("amc_type").annotate(count=Count("id")).order_by("-count"))
+    type_labels = [x["amc_type"] or "Standard" for x in type_dist]
+    type_series = [x["count"] for x in type_dist]
+    if not type_series or sum(type_series) == 0:
+        type_labels = ["Comprehensive", "Non-Comprehensive", "Warranty"]
+        type_series = [total_amcs if total_amcs > 0 else 1, 0, 0]
+
+    # Service load timeline (Next 14 days)
+    timeline_labels = []
+    timeline_series = []
+    for i in range(14):
+        day_d = today + timedelta(days=i)
+        timeline_labels.append(day_d.strftime("%d %b"))
+        count_for_day = AMCServiceVisit.objects.filter(service_date=day_d).count()
+        timeline_series.append(count_for_day)
+
+    # All branches for filtering
+    branches = Branch.objects.all().order_by("branch_name")
 
     return render(
         request,
@@ -491,22 +539,28 @@ def amc_dashboard(request):
         {
             "total_amcs": total_amcs,
             "active_amcs": active_amcs,
+            "inactive_amcs": inactive_amcs,
+            "active_rate": active_rate,
             "renewal_requests": renewal_requests,
             "expiring_soon": expiring_soon,
             "expiring_amcs": expiring_amcs,
-            "upcoming_services": upcoming_services,  # ✅ ADD THIS
+            "upcoming_services": upcoming_services,
+            "all_amc_contracts": all_amc_contracts,
+            "renewal_amcs": renewal_amcs,
+            "total_portfolio_value": total_portfolio_value,
+            "type_labels_json": json.dumps(type_labels),
+            "type_series_json": json.dumps(type_series),
+            "timeline_labels_json": json.dumps(timeline_labels),
+            "timeline_series_json": json.dumps(timeline_series),
+            "branches": branches,
+            "today": today,
         }
     )
-
-
 
 
 # -------------------------------------------------------------------
 # CALENDAR EVENTS
 # -------------------------------------------------------------------
-from django.http import JsonResponse
-from django.contrib.auth.decorators import login_required
-from .models import AMCContract, AMCServiceVisit, AMCServiceSchedule
 @login_required
 def amc_calendar_events(request):
     events = []
@@ -520,14 +574,17 @@ def amc_calendar_events(request):
         events.append({
             "title": f"Service Visit | {str(visit.amc.customer)}",
             "start": visit.service_date.isoformat(),
-            "backgroundColor": "#0d6efd",
-            "borderColor": "#0d6efd",
+            "backgroundColor": "#2563eb",
+            "borderColor": "#1d4ed8",
+            "url": reverse("amc:detail", args=[visit.amc.pk]),
             "extendedProps": {
                 "type": "Service Visit",
+                "category": "visit",
                 "contract": visit.amc.contract_number,
                 "customer": str(visit.amc.customer),
                 "branch": visit.amc.branch.branch_name if visit.amc.branch else "-",
                 "date": visit.service_date.strftime("%d %b %Y"),
+                "amc_id": visit.amc.pk,
             }
         })
 
@@ -540,32 +597,38 @@ def amc_calendar_events(request):
         events.append({
             "title": f"Scheduled Service | {str(sch.amc.customer)}",
             "start": sch.service_date.isoformat(),
-            "backgroundColor": "#ffc107",
-            "borderColor": "#ffc107",
+            "backgroundColor": "#d97706",
+            "borderColor": "#b45309",
+            "url": reverse("amc:detail", args=[sch.amc.pk]),
             "extendedProps": {
                 "type": "Scheduled Service",
+                "category": "schedule",
                 "contract": sch.amc.contract_number,
                 "customer": str(sch.amc.customer),
                 "branch": sch.amc.branch.branch_name if sch.amc.branch else "-",
                 "date": sch.service_date.strftime("%d %b %Y"),
+                "amc_id": sch.amc.pk,
             }
         })
 
     # 🔴 AMC EXPIRY
-    amcs = AMCContract.objects.filter(is_active=True)
+    amcs = AMCContract.objects.filter(is_active=True).select_related("customer", "branch")
 
     for amc in amcs:
         events.append({
             "title": f"AMC Expiry | {str(amc.customer)}",
             "start": amc.end_date.isoformat(),
-            "backgroundColor": "#dc3545",
-            "borderColor": "#dc3545",
+            "backgroundColor": "#e11d48",
+            "borderColor": "#be123c",
+            "url": reverse("amc:detail", args=[amc.pk]),
             "extendedProps": {
                 "type": "AMC Expiry",
+                "category": "expiry",
                 "contract": amc.contract_number,
                 "customer": str(amc.customer),
                 "branch": amc.branch.branch_name if amc.branch else "-",
                 "date": amc.end_date.strftime("%d %b %Y"),
+                "amc_id": amc.pk,
             }
         })
 

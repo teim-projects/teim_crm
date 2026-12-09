@@ -510,6 +510,15 @@
                     Edit
                   </a>
                   {% endif %}
+
+                  {% if request.user.is_superuser or request.user.userprofile.role == 'admin' %}
+                  <a href="{% url 'mtn_delete' mtn.id %}"
+                     class="btn btn-sm btn-danger"
+                     title="Delete MTN"
+                     onclick="return confirm('Are you sure you want to delete MTN {{ mtn.mtn_no }}?');">
+                    <i class="bi bi-trash"></i> Delete
+                  </a>
+                  {% endif %}
                 </td>
               </tr>
               {% empty %}

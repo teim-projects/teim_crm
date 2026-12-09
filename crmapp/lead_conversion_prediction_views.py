@@ -5,11 +5,13 @@ Training labels are derived only from explicit Close Win / Close Loss outcomes
 in main_followup and Deal Done in finalfollowup.
 """
 
+import csv
 from collections import Counter
 from datetime import date
 import pandas as pd
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -166,7 +168,6 @@ def _build_model(feature_rows, labels):
 
 
 @login_required
-
 def lead_conversion_prediction_dashboard(request):
     leads = list(lead_management.objects.all().order_by("-enquirydate", "-pk"))
     related = _related_data(leads)
@@ -174,42 +175,119 @@ def lead_conversion_prediction_dashboard(request):
     labels = _outcome_labels(leads, related)
     model, model_status, training_count, class_counts = _build_model(feature_rows, labels)
 
-    predictions = []
-    if model is not None:
+    probabilities_by_pk = {}
+    if model is not None and leads:
         rows = pd.DataFrame([feature_rows[lead.pk] for lead in leads])
         probabilities = model.predict_proba(rows)
         classes = list(model.named_steps["classifier"].classes_)
         positive_index = classes.index(POSITIVE)
         for lead, probability in zip(leads, probabilities):
-            score = float(probability[positive_index])
-            predictions.append({
-                "lead": lead,
-                "probability": round(score * 100, 1),
-                "classification": "Likely to Convert" if score >= 0.5 else "Unlikely to Convert",
-                "label": labels.get(lead.pk),
-            })
-    else:
-        # No invented probabilities: show a neutral unavailable state until
-        # sufficient real outcome labels exist.
-        for lead in leads:
-            predictions.append({
-                "lead": lead, "probability": None,
-                "classification": "Insufficient training data",
-                "label": labels.get(lead.pk),
-            })
+            probabilities_by_pk[lead.pk] = float(probability[positive_index])
+
+    predictions = []
+    for lead in leads:
+        feat = feature_rows[lead.pk]
+        lbl = labels.get(lead.pk)
+        outcome_status = (
+            "Converted" if lbl == POSITIVE
+            else ("Not Converted" if lbl == NEGATIVE else "Open")
+        )
+        cname = lead.customername or "Unnamed lead"
+        initials = "".join(p[0] for p in str(cname).split()[:2]).upper() or "L"
+
+        if lead.pk in probabilities_by_pk:
+            score = probabilities_by_pk[lead.pk]
+            prob_pct = round(score * 100, 1)
+            classification = "Likely to Convert" if score >= 0.5 else "Unlikely to Convert"
+        else:
+            prob_pct = None
+            classification = "Pending ML"
+
+        predictions.append({
+            "lead": lead,
+            "initials": initials,
+            "probability": prob_pct,
+            "classification": classification,
+            "label": lbl,
+            "outcome_status": outcome_status,
+            "followup_count": feat["main_followup_count"],
+            "age_days": feat["lead_age_days"],
+            "quotation_given": feat["quotation_given"],
+            "customer_meeting": feat["customer_meeting"],
+        })
+
+    # Compute chart aggregates across all leads
+    source_counter = Counter((item["lead"].sourceoflead or "Unknown").strip() or "Unknown" for item in predictions)
+    segment_counter = Counter((item["lead"].customersegment or "Unknown").strip() or "Unknown" for item in predictions)
+    outcome_counter = Counter(item["outcome_status"] for item in predictions)
+    stage_counter = Counter(f"Stage {item['lead'].stage if item['lead'].stage is not None else 0}" for item in predictions)
 
     query = (request.GET.get("q") or "").strip().lower()
-    classification_filter = request.GET.get("classification", "")
+    classification_filter = request.GET.get("classification", "").strip()
+    source_filter = request.GET.get("source", "").strip()
+    segment_filter = request.GET.get("segment", "").strip()
+    sort_by = request.GET.get("sort", "recent").strip()
+
     filtered = predictions
     if query:
-        filtered = [item for item in filtered if query in (item["lead"].customername or "").lower()
-                    or query in (item["lead"].sourceoflead or "").lower()]
+        filtered = [
+            item for item in filtered
+            if query in (item["lead"].customername or "").lower()
+            or query in (item["lead"].sourceoflead or "").lower()
+            or query in (item["lead"].customersegment or "").lower()
+            or query in str(item["lead"].pk)
+        ]
     if classification_filter:
         filtered = [item for item in filtered if item["classification"] == classification_filter]
+    if source_filter:
+        filtered = [item for item in filtered if ((item["lead"].sourceoflead or "Unknown").strip() or "Unknown") == source_filter]
+    if segment_filter:
+        filtered = [item for item in filtered if ((item["lead"].customersegment or "Unknown").strip() or "Unknown") == segment_filter]
+
+    if sort_by == "stage_desc":
+        filtered.sort(key=lambda i: (-(i["lead"].stage or 0), -i["followup_count"]))
+    elif sort_by == "prob_desc" and model is not None:
+        filtered.sort(key=lambda i: (-(i["probability"] or 0), -i["lead"].pk))
+    else:
+        sort_by = "recent"
+
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="seva_lead_conversion.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow([
+            "Lead ID", "Lead Name", "Source", "Segment", "Lead Type",
+            "Stage", "Enquiry Date", "Follow-ups", "Outcome Status",
+            "Conversion Probability (%)", "Classification",
+        ])
+        for item in filtered:
+            lead = item["lead"]
+            writer.writerow([
+                lead.pk,
+                lead.customername or "Unnamed lead",
+                lead.sourceoflead or "",
+                lead.customersegment or "",
+                lead.typeoflead or "",
+                lead.stage if lead.stage is not None else "",
+                lead.enquirydate.isoformat() if lead.enquirydate else "",
+                item["followup_count"],
+                item["outcome_status"],
+                item["probability"] if item["probability"] is not None else "Pending ML",
+                item["classification"],
+            ])
+        return response
 
     likely_count = sum(1 for item in predictions if item["classification"] == "Likely to Convert")
     unlikely_count = sum(1 for item in predictions if item["classification"] == "Unlikely to Convert")
-    paginator = Paginator(filtered, 20)
+    hot_count = sum(1 for item in predictions if (item["lead"].typeoflead or "").strip().lower() == "hot")
+    try:
+        per_page = int(request.GET.get("per_page", 10))
+    except (TypeError, ValueError):
+        per_page = 10
+    if per_page not in (10, 25, 50, 100):
+        per_page = 10
+    paginator = Paginator(filtered, per_page)
     page_obj = paginator.get_page(request.GET.get("page"))
 
     role = ""
@@ -218,19 +296,46 @@ def lead_conversion_prediction_dashboard(request):
     except (UserProfile.DoesNotExist, AttributeError):
         pass
 
+    ordered_sources = sorted(source_counter.keys(), key=lambda k: (-source_counter[k], k))
+    ordered_segments = sorted(segment_counter.keys(), key=lambda k: (-segment_counter[k], k))
+    ordered_stages = sorted(stage_counter.keys())
+    outcome_keys = ["Converted", "Not Converted", "Open"]
+
+    chart_payload = {
+        "modelReady": model is not None,
+        "sourceLabels": ordered_sources,
+        "sourceCounts": [source_counter[k] for k in ordered_sources],
+        "segmentLabels": ordered_segments,
+        "segmentCounts": [segment_counter[k] for k in ordered_segments],
+        "outcomeLabels": outcome_keys,
+        "outcomeCounts": [outcome_counter.get(k, 0) for k in outcome_keys],
+        "stageLabels": ordered_stages,
+        "stageCounts": [stage_counter[k] for k in ordered_stages],
+    }
+
     context = {
         "page_obj": page_obj,
+        "per_page": per_page,
         "total_leads": len(leads),
+        "filtered_count": len(filtered),
         "labelled_leads": training_count,
         "converted_labels": class_counts.get(POSITIVE, 0),
         "not_converted_labels": class_counts.get(NEGATIVE, 0),
+        "open_leads": outcome_counter.get("Open", 0),
+        "hot_count": hot_count,
         "likely_count": likely_count,
         "unlikely_count": unlikely_count,
         "model_status": model_status,
         "model_ready": model is not None,
         "query": request.GET.get("q", ""),
         "classification_filter": classification_filter,
+        "source_filter": source_filter,
+        "segment_filter": segment_filter,
+        "sort_by": sort_by,
+        "available_sources": ordered_sources,
+        "available_segments": ordered_segments,
         "role": role,
         "today": date.today(),
+        "chart_payload": chart_payload,
     }
     return render(request, "lead_conversion_prediction.html", context)

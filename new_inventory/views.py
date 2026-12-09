@@ -1622,10 +1622,20 @@ def mtn_detail_view(request, pk):
 @role_required(['admin',"HO_operation","HO_manager","branch_manager"])
 def mtn_edit_view(request, pk):
     mtn = get_object_or_404(MaterialTransferNote, pk=pk)
+    today_date = timezone.now().date().strftime('%Y-%m-%d')
 
     # 🔒 Do not allow editing after approval
     if mtn.status != "DRAFT":
         return redirect("mtn_detail_view", pk=mtn.pk)
+
+    def _render_mtn_form():
+        return render(request, "inventory/mtn_form.html", {
+            "products": Product.objects.all(),
+            "mtn": mtn,
+            "items": mtn.items.all(),
+            "is_edit": True,
+            "today_date": today_date,
+        })
 
     if request.method == "POST":
         source_type = request.POST.get("source_type")
@@ -1644,30 +1654,15 @@ def mtn_edit_view(request, pk):
         # 1. Location Validation
         if not source_type or not source_id:
             messages.error(request, "Please select Source Type and Source location.")
-            return render(request, "inventory/mtn_form.html", {
-                "products": Product.objects.all(),
-                "mtn": mtn,
-                "is_edit": True,
-                "items": mtn.items.all()
-            })
+            return _render_mtn_form()
 
         if not destination_type or not destination_id:
             messages.error(request, "Please select Destination Type and Destination location.")
-            return render(request, "inventory/mtn_form.html", {
-                "products": Product.objects.all(),
-                "mtn": mtn,
-                "is_edit": True,
-                "items": mtn.items.all()
-            })
+            return _render_mtn_form()
 
         if source_type == destination_type and str(source_id) == str(destination_id):
             messages.error(request, "Source and Destination cannot be the same location.")
-            return render(request, "inventory/mtn_form.html", {
-                "products": Product.objects.all(),
-                "mtn": mtn,
-                "is_edit": True,
-                "items": mtn.items.all()
-            })
+            return _render_mtn_form()
 
         # 2. Parse Items & Batches
         items_data = []
@@ -1706,12 +1701,7 @@ def mtn_edit_view(request, pk):
 
         if not items_data:
             messages.error(request, "Please add at least one valid MTN item with a quantity greater than 0.")
-            return render(request, "inventory/mtn_form.html", {
-                "products": Product.objects.all(),
-                "mtn": mtn,
-                "is_edit": True,
-                "items": mtn.items.all()
-            })
+            return _render_mtn_form()
 
         try:
             with transaction.atomic():
@@ -1750,15 +1740,88 @@ def mtn_edit_view(request, pk):
             messages.error(request, f"Error updating MTN: {str(e)}")
 
     # GET request → load form with existing data
-    products = Product.objects.all()
+    return _render_mtn_form()
 
-    context = {
-        "products": products,
-        "mtn": mtn,
-        "items": mtn.items.all(),
-        "is_edit": True,
-    }
-    return render(request, "inventory/mtn_form.html", context)
+
+@login_required
+@admin_or_superadmin_required
+def mtn_delete(request, pk):
+    mtn = get_object_or_404(MaterialTransferNote, pk=pk)
+
+    if hasattr(mtn, "delivery_challan"):
+        messages.error(
+            request,
+            f"Cannot delete MTN {mtn.mtn_no} because Delivery Challan {mtn.delivery_challan.dc_no} exists. Please delete the Delivery Challan first."
+        )
+        return redirect("mtn_list_view")
+
+    try:
+        with transaction.atomic():
+            if mtn.status == "APPROVED":
+                item_refs = [f"MTN_ITEM_{item.id}" for item in mtn.items.all()]
+                for item in mtn.items.all():
+                    qty = Decimal(item.transfer_qty or 0)
+
+                    # Reverse source OUT
+                    cs_source = get_or_sync_current_stock(
+                        item.product_id,
+                        item.batch_id,
+                        mtn.source_type,
+                        mtn.source_id,
+                        for_update=True
+                    )
+                    if cs_source:
+                        cs_source.out_qty = max(Decimal('0.000'), (cs_source.out_qty or Decimal('0.000')) - qty)
+                        cs_source.recompute_closing()
+
+                    ps_source = ProductStock.objects.select_for_update().filter(
+                        product=item.product,
+                        location_type=mtn.source_type,
+                        location_id=mtn.source_id
+                    ).first()
+                    if ps_source:
+                        ps_source.total_out_qty = max(Decimal('0.000'), (ps_source.total_out_qty or Decimal('0.000')) - qty)
+                        ps_source.save()
+
+                    # Reverse destination IN
+                    cs_dest = get_or_sync_current_stock(
+                        item.product_id,
+                        item.batch_id,
+                        mtn.destination_type,
+                        mtn.destination_id,
+                        for_update=True
+                    )
+                    if cs_dest:
+                        cs_dest.in_qty = max(Decimal('0.000'), (cs_dest.in_qty or Decimal('0.000')) - qty)
+                        cs_dest.recompute_closing()
+
+                    ps_dest = ProductStock.objects.select_for_update().filter(
+                        product=item.product,
+                        location_type=mtn.destination_type,
+                        location_id=mtn.destination_id
+                    ).first()
+                    if ps_dest:
+                        ps_dest.total_in_qty = max(Decimal('0.000'), (ps_dest.total_in_qty or Decimal('0.000')) - qty)
+                        ps_dest.save()
+
+                StockLedger.objects.filter(
+                    document_id=mtn.id,
+                    transaction_type__in=["MTN_OUT", "MTN_IN"]
+                ).delete()
+                if item_refs:
+                    StockLedger.objects.filter(
+                        transaction_ref__in=item_refs,
+                        transaction_type__in=["MTN_OUT", "MTN_IN"]
+                    ).delete()
+
+            mtn_no = mtn.mtn_no
+            mtn.delete()
+            messages.success(request, f"Material Transfer Note {mtn_no} deleted successfully.")
+    except Exception as e:
+        logger.exception("MTN DELETE ERROR")
+        messages.error(request, f"Error deleting MTN: {str(e)}")
+
+    return redirect("mtn_list_view")
 
 
 
@@ -2056,7 +2119,7 @@ def create_dc_from_mtn(request, mtn_id):
 
         )
 
-        # 2️⃣ Create DC ITEMS (copy from MTN)
+        # 2️⃣ Create DC ITEMS (copy from MTN — record only; stock movement happens on MTN approval)
         for item in mtn_items:
             DeliveryChallanItem.objects.create(
                 delivery_challan=dc,
@@ -2064,35 +2127,6 @@ def create_dc_from_mtn(request, mtn_id):
                 batch=item.batch,
                 quantity=item.transfer_qty,
                 remarks=item.remarks
-            )
-
-            # 3️⃣ FINAL STOCK OUT
-            stock = get_or_sync_current_stock(
-                item.product_id,
-                item.batch_id,
-                mtn.source_type,
-                mtn.source_id,
-                for_update=True
-            )
-
-            stock.out_qty += item.transfer_qty
-            stock.reserved_qty = max(Decimal('0'), (stock.reserved_qty or Decimal('0')) - item.transfer_qty)
-            stock.recompute_closing()
-
-            StockLedger.objects.create(
-                product=item.product,
-                batch=item.batch,
-                location_type=mtn.source_type,
-                location_id=mtn.source_id,
-                transaction_type="MTN_OUT",
-                transaction_ref=dc.dc_no,
-                document_id=dc.id,
-                out_qty=item.transfer_qty,
-                balance_qty=stock.closing_qty,
-                created_by=request.user,
-                remarks="Delivery Challan Dispatch",
-                
-
             )
 
         messages.success(request, f"Delivery Challan {dc.dc_no} created successfully.")
@@ -2225,6 +2259,16 @@ def dc_edit_view(request, pk):
             "dc": dc
         }
     )
+
+
+@login_required
+@admin_or_superadmin_required
+def dc_delete(request, pk):
+    dc = get_object_or_404(DeliveryChallan, pk=pk)
+    dc_no = dc.dc_no
+    dc.delete()
+    messages.success(request, f"Delivery Challan {dc_no} deleted successfully.")
+    return redirect("dc_list_view")
 
 
 from django.http import HttpResponse

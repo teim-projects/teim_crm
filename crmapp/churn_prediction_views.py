@@ -1,8 +1,10 @@
+import csv
 from collections import defaultdict
 from datetime import date, datetime
 from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.core.paginator import Paginator
 from django.utils import timezone
@@ -436,6 +438,14 @@ def churn_analysis_dashboard(request):
         r["recency_days"] if r["recency_days"] is not None else -1
     ), reverse=True)
 
+    for row in rows:
+        cname = row["customer"].fullname or "Unnamed customer"
+        row["initials"] = "".join(p[0] for p in str(cname).split()[:2]).upper() or "C"
+
+    for row in clv["rows"]:
+        cname = row["customer"].fullname or "Unnamed customer"
+        row["initials"] = "".join(p[0] for p in str(cname).split()[:2]).upper() or "C"
+
     high = sum(r["risk_level"] == "High" for r in rows)
     medium = sum(r["risk_level"] == "Medium" for r in rows)
     low = sum(r["risk_level"] == "Low" for r in rows)
@@ -443,6 +453,9 @@ def churn_analysis_dashboard(request):
     inactive_180 = sum(r["recency_days"] is not None and r["recency_days"] > 180 for r in rows)
     active_contracts = sum(r["active_contract"] for r in rows)
     churned_labels = sum(r["label"] == 1 for r in rows)
+    scored_pcts = [r["risk_pct"] for r in rows if r["risk_pct"] is not None]
+    avg_risk_pct = round(sum(scored_pcts) / len(scored_pcts), 1) if scored_pcts else None
+    total_due = sum((r["payment_due"] for r in rows), Decimal("0"))
 
     query = (request.GET.get("q") or "").strip().lower()
     risk_filter = request.GET.get("risk", "").strip().lower()
@@ -459,7 +472,8 @@ def churn_analysis_dashboard(request):
     # CLV has its own independent search/filter/pagination controls.
     clv_query = (request.GET.get("clv_q") or "").strip().lower()
     clv_band_filter = (request.GET.get("clv_band") or "").strip().lower()
-    clv_rows = clv["rows"]
+    clv_all_rows = clv["rows"]
+    clv_rows = clv_all_rows
     if clv_query:
         clv_rows = [r for r in clv_rows if
             clv_query in (r["customer"].fullname or "").lower()
@@ -467,17 +481,87 @@ def churn_analysis_dashboard(request):
             or clv_query in str(r["customer"].primarycontact or "")]
     if clv_band_filter in ("high", "medium", "low", "insufficient"):
         clv_rows = [r for r in clv_rows if r["band_key"] == clv_band_filter]
-    clv_paginator = Paginator(clv_rows, 15)
+
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        if request.GET.get("section") == "clv":
+            response["Content-Disposition"] = 'attachment; filename="seva_customer_clv.csv"'
+            writer.writerow(["Customer", "Customer ID", "Transactions", "Avg Value", "Purchases/Yr", "Duration (Yrs)", "Estimated CLV", "Value Band"])
+            for r in clv_rows:
+                writer.writerow([
+                    r["customer"].fullname or "Unnamed customer",
+                    r["customer"].customerid or "",
+                    r["transaction_count"],
+                    r["average_display"],
+                    r["frequency_display"],
+                    r["duration_display"],
+                    r["clv_display"],
+                    r["band"],
+                ])
+        else:
+            response["Content-Disposition"] = 'attachment; filename="seva_customer_retention.csv"'
+            writer.writerow(["Customer", "Customer ID", "Last Activity", "Risk Score (%)", "Category", "Services", "Invoices", "Payment Due", "Complaints", "Next Action"])
+            for r in filtered:
+                writer.writerow([
+                    r["customer"].fullname or "Unnamed customer",
+                    r["customer"].customerid or "",
+                    r["last_activity"].isoformat() if r["last_activity"] else "",
+                    r["risk_pct"] if r["risk_pct"] is not None else "",
+                    r["risk_level"],
+                    r["service_count"],
+                    r["invoice_count"],
+                    r["payment_due"],
+                    r["complaint_count"],
+                    r["action"],
+                ])
+        return response
+
+    try:
+        ret_per_page = int(request.GET.get("ret_per_page", 10))
+    except (TypeError, ValueError):
+        ret_per_page = 10
+    if ret_per_page not in (10, 25, 50, 100):
+        ret_per_page = 10
+    ret_paginator = Paginator(filtered, ret_per_page)
+    ret_page_obj = ret_paginator.get_page(request.GET.get("ret_page"))
+
+    try:
+        clv_per_page = int(request.GET.get("clv_per_page", 10))
+    except (TypeError, ValueError):
+        clv_per_page = 10
+    if clv_per_page not in (10, 25, 50, 100):
+        clv_per_page = 10
+    clv_paginator = Paginator(clv_rows, clv_per_page)
     clv_page_obj = clv_paginator.get_page(request.GET.get("clv_page"))
     clv["rows"] = clv_page_obj.object_list
     clv["filtered_count"] = len(clv_rows)
     clv["page_obj"] = clv_page_obj
+    clv["per_page"] = clv_per_page
     clv["search_query"] = clv_query
     clv["band_filter"] = clv_band_filter
     active_section = "clv-section" if (
         request.GET.get("section") == "clv" or clv_query or clv_band_filter
-        or request.GET.get("clv_page")
+        or request.GET.get("clv_page") or request.GET.get("clv_per_page")
     ) else "retention-section"
+
+    scored_for_chart = [r for r in rows if r["risk_pct"] is not None][:10]
+    clv_for_chart = [r for r in clv_all_rows if r["has_data"]][:10]
+
+    chart_payload = {
+        "riskLabels": ["High Risk", "Medium Risk", "Low Risk", "Insufficient Data"],
+        "riskCounts": [high, medium, low, insufficient],
+        "customerRiskLabels": [r["customer"].fullname or "Unnamed" for r in scored_for_chart],
+        "customerRiskScores": [r["risk_pct"] for r in scored_for_chart],
+        "customerRiskLevels": [r["risk_level"] for r in scored_for_chart],
+        "customerServices": [r["service_count"] for r in scored_for_chart],
+        "customerInvoices": [r["invoice_count"] for r in scored_for_chart],
+        "clvBandLabels": ["High Value", "Medium Value", "Low Value", "Insufficient Data"],
+        "clvBandCounts": [clv["high"], clv["medium"], clv["low"], clv["insufficient"]],
+        "clvCustomerLabels": [r["customer"].fullname or "Unnamed" for r in clv_for_chart],
+        "clvCustomerValues": [float(r["clv_display"]) for r in clv_for_chart],
+    }
 
     context = {
         "active_section": active_section,
@@ -487,9 +571,12 @@ def churn_analysis_dashboard(request):
         "high_count": high, "medium_count": medium, "low_count": low,
         "insufficient_count": insufficient, "inactive_180": inactive_180,
         "active_contracts": active_contracts, "churned_labels": churned_labels,
-        "customers": filtered[:250], "filtered_count": len(filtered),
+        "avg_risk_pct": avg_risk_pct, "total_due": total_due,
+        "customers": ret_page_obj.object_list, "ret_page_obj": ret_page_obj,
+        "ret_per_page": ret_per_page, "filtered_count": len(filtered),
         "search_query": query, "risk_filter": risk_filter,
-        "is_truncated": len(filtered) > 250,
+        "is_truncated": False,
         "clv": clv,
+        "chart_payload": chart_payload,
     }
     return render(request, "churn_analysis.html", context)

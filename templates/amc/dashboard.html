@@ -3,791 +3,991 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>TEIM CRM • AMC Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AMC Intelligence &amp; Operations Command • TEIM CRM</title>
 
-  <!-- Vendors -->
+  <!-- Vendors & Fonts -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet">
-
-  {{ status_counts|json_script:"status-counts" }}
-  {{ services_series|json_script:"services-series" }}
+  <link href="https://cdn.jsdelivr.net/npm/apexcharts@3.49.0/dist/apexcharts.css" rel="stylesheet">
 
   <style>
-    /* ═══════════════════════════════════════════════
-       DESIGN TOKENS — LIGHT (default)
-    ═══════════════════════════════════════════════ */
+    /* ══════════════════════════════════════════════════════════
+       ADVANCED LIGHT PASTEL & GLASSMORPHIC DESIGN TOKENS
+       ══════════════════════════════════════════════════════════ */
     :root {
-      --font: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      --font-main: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 
-      /* Background layers */
-      --page-bg:    #f0f4ff;
-      --page-bg2:   #e8f0fe;
-      --card-bg:    rgba(255,255,255,.96);
-      --card-bg2:   rgba(255,255,255,.80);
-      --glass-bg:   rgba(255,255,255,.75);
+      /* Pastel Canvas Background with Multi-color Mesh */
+      --bg-page: #f8fafc;
+      --bg-surface: rgba(255, 255, 255, 0.90);
+      --bg-surface-elevated: #ffffff;
+      --bg-surface-subtle: #f1f5f9;
 
-      /* Borders & shadows */
-      --border:     rgba(99,102,241,.15);
-      --border2:    rgba(99,102,241,.22);
-      --shadow-sm:  0 4px 16px rgba(67,56,202,.08);
-      --shadow-md:  0 12px 40px rgba(67,56,202,.12);
-      --shadow-lg:  0 24px 70px rgba(67,56,202,.16);
-      --shadow-card:0 8px 32px rgba(67,56,202,.10);
-      --radius-lg:  28px;
-      --radius-md:  18px;
-      --radius-sm:  12px;
+      /* Pastel Palette Tokens */
+      --pastel-periwinkle: #e0e7ff;
+      --pastel-periwinkle-accent: #6366f1;
+      --pastel-mint: #d1fae5;
+      --pastel-mint-accent: #10b981;
+      --pastel-coral: #ffe4e6;
+      --pastel-coral-accent: #f43f5e;
+      --pastel-amber: #fef3c7;
+      --pastel-amber-accent: #f59e0b;
+      --pastel-sky: #e0f2fe;
+      --pastel-sky-accent: #0284c7;
+      --pastel-lilac: #f3e8ff;
+      --pastel-lilac-accent: #9333ea;
 
-      /* Brand colours — fresh indigo/violet/rose/cyan */
-      --indigo:     #4f46e5;
-      --indigo-l:   #818cf8;
-      --violet:     #7c3aed;
-      --violet-l:   #a78bfa;
-      --rose:       #e11d48;
-      --rose-l:     #fb7185;
-      --amber:      #d97706;
-      --amber-l:    #fbbf24;
-      --emerald:    #059669;
-      --emerald-l:  #34d399;
-      --cyan:       #0891b2;
-      --cyan-l:     #22d3ee;
-      --sky:        #0284c7;
-      --sky-l:      #38bdf8;
+      /* High-Contrast Readable Text */
+      --text-main: #0f172a;
+      --text-heading: #1e1b4b;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
 
-      /* Text */
-      --text:       #1e1b4b;
-      --text-2:     #4338ca;
-      --muted:      #6b7280;
-      --muted-2:    #9ca3af;
+      /* Borders & Glass Dividers */
+      --border-subtle: rgba(226, 232, 240, 0.9);
+      --border-pastel: rgba(199, 210, 254, 0.6);
+      --border-strong: rgba(203, 213, 225, 0.95);
+
+      /* Gradients */
+      --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+      --gradient-aurora: linear-gradient(135deg, rgba(238, 242, 255, 0.9) 0%, rgba(240, 249, 255, 0.9) 40%, rgba(254, 242, 242, 0.85) 75%, rgba(245, 243, 255, 0.9) 100%);
+      --gradient-rainbow-line: linear-gradient(90deg, #818cf8 0%, #38bdf8 25%, #34d399 50%, #fbbf24 75%, #f472b6 100%);
+
+      /* Shadows with Ambient Glow */
+      --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 16px rgba(99, 102, 241, 0.06);
+      --shadow-md: 0 12px 32px rgba(99, 102, 241, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 50px rgba(99, 102, 241, 0.14);
+      --shadow-glow-indigo: 0 10px 25px rgba(99, 102, 241, 0.28);
+
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
     }
 
-    /* ═══════════════════════════════════════════════
-       DARK THEME
-    ═══════════════════════════════════════════════ */
     html[data-theme="dark"] {
-      --page-bg:    #0d0f1c;
-      --page-bg2:   #111827;
-      --card-bg:    rgba(17,24,39,.88);
-      --card-bg2:   rgba(17,24,39,.65);
-      --glass-bg:   rgba(17,24,39,.60);
-      --border:     rgba(99,102,241,.22);
-      --border2:    rgba(99,102,241,.30);
-      --shadow-sm:  0 4px 16px rgba(0,0,0,.30);
-      --shadow-md:  0 12px 40px rgba(0,0,0,.40);
-      --shadow-lg:  0 24px 70px rgba(0,0,0,.55);
-      --shadow-card:0 8px 32px rgba(0,0,0,.38);
-      --text:       #e0e7ff;
-      --text-2:     #a5b4fc;
-      --muted:      #9ca3af;
-      --muted-2:    #6b7280;
+      --bg-page: #0b0f19;
+      --bg-surface: rgba(17, 24, 39, 0.88);
+      --bg-surface-elevated: #1e293b;
+      --bg-surface-subtle: #172033;
+
+      --text-main: #f8fafc;
+      --text-heading: #e0e7ff;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+
+      --border-subtle: rgba(51, 65, 85, 0.7);
+      --border-pastel: rgba(99, 102, 241, 0.3);
+      --border-strong: rgba(71, 85, 105, 0.9);
+
+      --gradient-aurora: linear-gradient(135deg, rgba(30, 27, 75, 0.6) 0%, rgba(15, 23, 42, 0.85) 50%, rgba(17, 24, 39, 0.9) 100%);
+      --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.55);
     }
 
-    /* ═══════════════════════════════════════════════
-       BASE
-    ═══════════════════════════════════════════════ */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ══════════════════════════════════════════════════════════
+       BASE OVERRIDES (Defeating sidebar.html !important issues)
+       ══════════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
-      font-family: var(--font);
-      background: linear-gradient(145deg, var(--page-bg) 0%, var(--page-bg2) 100%);
+      font-family: var(--font-main) !important;
+      background-color: var(--bg-page) !important;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(199, 210, 254, 0.4) 0px, transparent 55%),
+        radial-gradient(at 100% 0%, rgba(186, 230, 253, 0.35) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(254, 215, 226, 0.25) 0px, transparent 60%),
+        radial-gradient(at 80% 100%, rgba(209, 250, 229, 0.3) 0px, transparent 55%) !important;
+      background-attachment: fixed !important;
+      color: var(--text-main) !important;
       min-height: 100vh;
-      color: var(--text);
-      transition: background .35s, color .35s;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* Subtle animated mesh on body */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 60% 40% at 10% 20%,  rgba(79,70,229,.07)  0%, transparent 70%),
-        radial-gradient(ellipse 50% 35% at 90% 10%,  rgba(124,58,237,.06) 0%, transparent 65%),
-        radial-gradient(ellipse 55% 45% at 50% 95%,  rgba(8,145,178,.05)  0%, transparent 70%),
-        radial-gradient(ellipse 40% 30% at 80% 70%,  rgba(225,29,72,.04)  0%, transparent 60%);
+    .amc-dashboard-container {
+      max-width: 1650px;
+      margin: 0 auto;
+      padding: 1.8rem 1.6rem 4rem;
+      color: var(--text-main);
     }
 
-    .main {
-      position: relative;
-      z-index: 1;
-      padding: 2.4rem 1.4rem 4rem;
+    .amc-dashboard-container h1,
+    .amc-dashboard-container h2,
+    .amc-dashboard-container h3,
+    .amc-dashboard-container h4,
+    .amc-dashboard-container h5 {
+      color: var(--text-heading) !important;
     }
 
-    /* ═══════════════════════════════════════════════
-       GLASS CARD (main wrapper)
-    ═══════════════════════════════════════════════ */
-    .glass {
-      background: var(--glass-bg);
-      border: 1px solid var(--border2);
+    .amc-dashboard-container p,
+    .amc-dashboard-container div,
+    .amc-dashboard-container td,
+    .amc-dashboard-container th,
+    .amc-dashboard-container span {
+      color: var(--text-main);
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       HERO COMMAND BAR (Aurora Glassmorphic Banner)
+       ══════════════════════════════════════════════════════════ */
+    .hero-banner {
+      background: var(--gradient-aurora);
+      border: 1px solid var(--border-pastel);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
+      padding: 2rem 2.4rem;
+      margin-bottom: 2.2rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
-      overflow: hidden;
-      position: relative;
     }
 
-    .glass::after {
+    .hero-banner::before {
       content: "";
       position: absolute;
       top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--indigo), var(--violet-l), var(--cyan-l), var(--rose-l));
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      height: 4px;
+      background: var(--gradient-rainbow-line);
     }
 
-    .content-wrap {
-      position: relative;
-      z-index: 1;
-      padding: 2.8rem 2.4rem 2.4rem;
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(255, 255, 255, 0.85);
+      color: #4338ca !important;
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      margin-bottom: 0.85rem;
+      border: 1px solid rgba(199, 210, 254, 0.8);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.08);
     }
 
-    /* ═══════════════════════════════════════════════
-       TOPBAR
-    ═══════════════════════════════════════════════ */
-    .topbar {
-      display: flex;
-      gap: 1.2rem;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      margin-bottom: 2.2rem;
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+      animation: pulse-ring 2s infinite ease-in-out;
     }
 
-    .page-title {
-      font-size: clamp(2rem, 2.8vw, 3.2rem);
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.05); }
+    }
+
+    .hero-title {
+      font-size: clamp(1.9rem, 2.7vw, 2.7rem);
       font-weight: 900;
-      letter-spacing: -1.5px;
-      line-height: 1.1;
-      background: linear-gradient(125deg, var(--indigo) 0%, var(--violet-l) 45%, var(--cyan) 100%);
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      margin-bottom: 0.45rem;
+      background: linear-gradient(130deg, #1e1b4b 0%, #312e81 45%, #4f46e5 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .page-subtitle {
-      color: var(--muted);
-      font-weight: 500;
-      margin-top: .45rem;
-      font-size: .95rem;
+    html[data-theme="dark"] .hero-title {
+      background: linear-gradient(130deg, #ffffff 0%, #c7d2fe 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted) !important;
+      font-size: 0.96rem;
+      margin-bottom: 0;
+      font-weight: 600;
+      max-width: 740px;
+    }
+
+    /* Action Toolbar */
+    .hero-actions {
       display: flex;
       align-items: center;
-      gap: .5rem;
+      gap: 0.85rem;
+      flex-wrap: wrap;
     }
 
-    .page-subtitle::before {
-      content: "";
-      display: inline-block;
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(5,150,105,.25);
-      animation: pulse-dot 2s infinite;
-    }
-
-    @keyframes pulse-dot {
-      0%, 100% { box-shadow: 0 0 0 3px rgba(5,150,105,.25); }
-      50%       { box-shadow: 0 0 0 6px rgba(5,150,105,.10); }
-    }
-
-    /* Pill badge */
-    .pill-badge {
+    .chip-clock {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-pastel);
+      color: var(--text-main) !important;
+      padding: 0.6rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: .5rem;
-      background: var(--card-bg);
-      border: 1px solid var(--border2);
-      padding: .55rem 1rem;
-      border-radius: 999px;
-      font-size: .85rem;
-      font-weight: 700;
-      color: var(--text);
+      gap: 0.55rem;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-theme-toggle {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-pastel);
+      color: var(--text-main) !important;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-theme-toggle:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
       box-shadow: var(--shadow-sm);
     }
 
-    .pill-badge .dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-    }
-
-    /* Action buttons */
-    .btn-action {
+    .btn-cta-primary {
+      background: var(--gradient-primary);
+      color: #ffffff !important;
+      border: none;
+      padding: 0.65rem 1.4rem;
       border-radius: var(--radius-sm);
       font-weight: 800;
-      font-size: .88rem;
-      padding: .65rem 1.2rem;
+      font-size: 0.9rem;
       display: inline-flex;
       align-items: center;
-      gap: .45rem;
-      transition: all .22s cubic-bezier(.4,0,.2,1);
-      border: none;
-      cursor: pointer;
+      gap: 0.55rem;
+      box-shadow: var(--shadow-glow-indigo);
       text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .btn-action:hover  { transform: translateY(-4px); filter: brightness(1.06); box-shadow: var(--shadow-md); }
-    .btn-action:active { transform: translateY(-1px); }
+    .btn-cta-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 14px 30px rgba(99, 102, 241, 0.38);
+      filter: brightness(1.05);
+    }
 
-    .btn-primary-action {
-      background: linear-gradient(135deg, var(--indigo), var(--violet));
-      color: #fff;
-      box-shadow: 0 10px 28px rgba(79,70,229,.30);
+    .btn-cta-secondary {
+      background: rgba(255, 255, 255, 0.85);
+      color: #4338ca !important;
+      border: 1.5px solid var(--border-pastel);
+      padding: 0.62rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.2s ease;
     }
-    .btn-warning-action {
-      background: linear-gradient(135deg, var(--amber-l), var(--amber));
-      color: #fff;
-      box-shadow: 0 10px 28px rgba(217,119,6,.28);
-    }
-    .btn-ghost-action {
-      background: var(--card-bg);
-      color: var(--text);
-      border: 1px solid var(--border2);
+    .btn-cta-secondary:hover {
+      border-color: #6366f1;
+      background: #ffffff;
+      transform: translateY(-2px);
       box-shadow: var(--shadow-sm);
     }
 
-    /* ═══════════════════════════════════════════════
-       STAT CARDS
-    ═══════════════════════════════════════════════ */
-    .stat-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
+    .btn-cta-warning {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #78350f !important;
+      border: none;
+      padding: 0.65rem 1.3rem;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+      transition: all 0.2s ease;
+    }
+    .btn-cta-warning:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.35);
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       6-KPI BENTO GRID (Pastel Floating Glass Cards)
+       ══════════════════════════════════════════════════════════ */
+    .bento-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.8);
       border-radius: var(--radius-md);
-      box-shadow: var(--shadow-card);
-      padding: 1.6rem 1.4rem 1.4rem;
+      padding: 1.6rem 1.5rem;
       height: 100%;
       position: relative;
       overflow: hidden;
-      transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .stat-card::before {
+    .bento-card::before {
       content: "";
       position: absolute;
-      top: -40px; right: -40px;
-      width: 120px; height: 120px;
-      border-radius: 50%;
-      opacity: .07;
-      transition: transform .3s;
+      top: 0; left: 0; right: 0;
+      height: 3.5px;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
     }
 
-    .stat-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-lg); }
-    .stat-card:hover::before { transform: scale(1.3); }
+    .bento-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: var(--shadow-md);
+    }
 
-    .stat-card.s-indigo  { border-top: 4px solid var(--indigo); }
-    .stat-card.s-emerald { border-top: 4px solid var(--emerald); }
-    .stat-card.s-rose    { border-top: 4px solid var(--rose); }
-    .stat-card.s-amber   { border-top: 4px solid var(--amber); }
-    .stat-card.s-cyan    { border-top: 4px solid var(--cyan); }
+    /* Color Variant Top Borders & Soft Ambient Highlights */
+    .b-periwinkle::before { background: linear-gradient(90deg, #818cf8, #6366f1); }
+    .b-periwinkle:hover   { border-color: #818cf8; }
 
-    .stat-card.s-indigo::before  { background: var(--indigo); }
-    .stat-card.s-emerald::before { background: var(--emerald); }
-    .stat-card.s-rose::before    { background: var(--rose); }
-    .stat-card.s-amber::before   { background: var(--amber); }
-    .stat-card.s-cyan::before    { background: var(--cyan); }
+    .b-mint::before       { background: linear-gradient(90deg, #34d399, #10b981); }
+    .b-mint:hover         { border-color: #34d399; }
 
-    .stat-icon {
-      width: 52px; height: 52px;
-      border-radius: 14px;
+    .b-coral::before      { background: linear-gradient(90deg, #fb7185, #f43f5e); }
+    .b-coral:hover        { border-color: #fb7185; }
+
+    .b-amber::before      { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+    .b-amber:hover        { border-color: #fbbf24; }
+
+    .b-sky::before        { background: linear-gradient(90deg, #38bdf8, #0284c7); }
+    .b-sky:hover          { border-color: #38bdf8; }
+
+    .b-lilac::before      { background: linear-gradient(90deg, #c084fc, #9333ea); }
+    .b-lilac:hover        { border-color: #c084fc; }
+
+    .bento-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.9rem;
+    }
+
+    .bento-icon-box {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
-      color: #fff;
-      margin-bottom: 1.1rem;
-      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      font-size: 1.45rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     }
 
-    .icon-indigo  { background: linear-gradient(135deg, #818cf8, var(--indigo)); }
-    .icon-emerald { background: linear-gradient(135deg, #34d399, var(--emerald)); }
-    .icon-rose    { background: linear-gradient(135deg, #fb7185, var(--rose)); }
-    .icon-amber   { background: linear-gradient(135deg, #fbbf24, var(--amber)); }
-    .icon-cyan    { background: linear-gradient(135deg, #22d3ee, var(--cyan)); }
+    .bento-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.32rem 0.75rem;
+      border-radius: 9999px;
+      letter-spacing: 0.2px;
+    }
 
-    .stat-label {
-      font-size: .8rem;
+    .bento-title {
+      font-size: 0.8rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: .7px;
-      color: var(--muted);
-      margin-bottom: .3rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted) !important;
+      margin-bottom: 0.35rem;
     }
 
-    .stat-value {
-      font-size: 2.8rem;
+    .bento-number {
+      font-size: 2.45rem;
       font-weight: 900;
-      letter-spacing: -2px;
+      letter-spacing: -0.04em;
       line-height: 1;
-      color: var(--text);
+      color: var(--text-main) !important;
+      margin-bottom: 0.85rem;
     }
 
-    .stat-value.v-indigo  { color: var(--indigo); }
-    .stat-value.v-emerald { color: var(--emerald); }
-    .stat-value.v-rose    { color: var(--rose); }
-    .stat-value.v-amber   { color: var(--amber); }
-    .stat-value.v-cyan    { color: var(--cyan); }
+    .bento-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted) !important;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+    }
 
-    .stat-trend {
+    .bento-link {
+      color: #4f46e5 !important;
+      text-decoration: none;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: .3rem;
-      font-size: .78rem;
-      font-weight: 700;
-      margin-top: .5rem;
-      padding: .25rem .6rem;
-      border-radius: 999px;
+      gap: 0.3rem;
+      transition: gap 0.2s ease;
     }
-    .trend-up   { background: rgba(5,150,105,.12);  color: var(--emerald); }
-    .trend-warn { background: rgba(217,119,6,.12);  color: var(--amber); }
-    .trend-down { background: rgba(225,29,72,.12);  color: var(--rose); }
+    .bento-link:hover { gap: 0.55rem; text-decoration: underline; }
 
-    /* ═══════════════════════════════════════════════
-       SECTION HEADINGS
-    ═══════════════════════════════════════════════ */
-    .section-wrap {
-      margin-top: 2.4rem;
+    /* Alert pulse for expiring */
+    .urgent-pulse {
+      animation: alert-pulse 1.8s infinite;
+    }
+    @keyframes alert-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
     }
 
-    .section-bar {
+    /* ══════════════════════════════════════════════════════════
+       CHARTS & TOOLTIPS (100% CRISP CONTRAST & VISIBILITY)
+       ══════════════════════════════════════════════════════════ */
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-md);
+      padding: 1.7rem 1.8rem;
+      height: 100%;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: box-shadow 0.25s ease;
+    }
+
+    .chart-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .chart-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 1.3rem;
+    }
+
+    .chart-title-box h3 {
+      font-size: 1.1rem;
+      font-weight: 900;
+      margin-bottom: 0.2rem;
+      color: var(--text-heading) !important;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .chart-title-box p {
+      font-size: 0.83rem;
+      color: var(--text-muted) !important;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    /* FORCED CRISP APEXCHARTS TOOLTIP STYLING */
+    .apexcharts-tooltip {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      border: 1.5px solid #818cf8 !important;
+      border-radius: 12px !important;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35) !important;
+    }
+    .apexcharts-tooltip * {
+      color: #ffffff !important;
+    }
+    .apexcharts-tooltip-title {
+      background: #1e293b !important;
+      color: #c7d2fe !important;
+      font-weight: 800 !important;
+      font-size: 13px !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+      padding: 8px 14px !important;
+    }
+    .apexcharts-tooltip-series-group {
+      padding: 8px 14px !important;
+    }
+    .apexcharts-tooltip-text-y-value {
+      color: #ffffff !important;
+      font-weight: 900 !important;
+      font-size: 13px !important;
+    }
+    .apexcharts-text tspan {
+      fill: #334155 !important;
+      font-weight: 700 !important;
+    }
+    .apexcharts-legend-text {
+      color: var(--text-main) !important;
+      font-weight: 700 !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       HUB TABS & CONTRACT EXPLORER
+       ══════════════════════════════════════════════════════════ */
+    .explorer-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      margin-top: 2.2rem;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .explorer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 1rem;
       flex-wrap: wrap;
-      margin-bottom: 1.1rem;
+      margin-bottom: 1.6rem;
+      border-bottom: 1.5px solid var(--border-subtle);
+      padding-bottom: 1.3rem;
     }
 
-    .section-heading {
+    .custom-tabs {
       display: flex;
       align-items: center;
-      gap: .7rem;
-      font-size: 1.2rem;
-      font-weight: 900;
-      color: var(--text);
+      gap: 0.6rem;
+      flex-wrap: wrap;
     }
 
-    .section-heading .h-icon {
-      width: 36px; height: 36px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      color: #fff;
-    }
-
-    .section-heading .underline {
-      display: block;
-      width: 100%;
-      height: 4px;
-      margin-top: 5px;
-      border-radius: 999px;
-    }
-
-    /* ═══════════════════════════════════════════════
-       SEARCH BOX
-    ═══════════════════════════════════════════════ */
-    .search-wrap {
-      display: flex;
-      align-items: center;
-      gap: .6rem;
-      background: var(--card-bg);
-      border: 1.5px solid var(--border2);
-      border-radius: var(--radius-sm);
-      padding: .6rem 1rem;
-      box-shadow: var(--shadow-sm);
-      min-width: min(380px, 100%);
-      transition: border-color .2s, box-shadow .2s;
-    }
-
-    .search-wrap:focus-within {
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 4px rgba(79,70,229,.12);
-    }
-
-    .search-wrap .bi { color: var(--muted); font-size: 1rem; }
-
-    .search-wrap input {
-      border: none;
-      outline: none;
-      background: transparent;
-      width: 100%;
-      font-weight: 600;
-      font-size: .92rem;
-      color: var(--text);
-      font-family: var(--font);
-    }
-
-    .search-wrap input::placeholder { color: var(--muted-2); }
-
-    .btn-clear {
-      border: none;
-      background: rgba(79,70,229,.10);
-      color: var(--indigo);
+    .tab-btn {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      color: #475569 !important;
       font-weight: 800;
-      font-size: .78rem;
-      border-radius: 8px;
-      padding: .3rem .65rem;
+      font-size: 0.88rem;
+      padding: 0.68rem 1.25rem;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
       cursor: pointer;
-      transition: background .2s;
+      transition: all 0.22s ease;
+    }
+
+    .tab-btn:hover {
+      background: #e2e8f0;
+      color: #1e293b !important;
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--gradient-primary) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: var(--shadow-glow-indigo);
+    }
+
+    .tab-btn.active span,
+    .tab-btn.active i {
+      color: #ffffff !important;
+    }
+
+    .tab-btn .badge-count {
+      font-size: 0.74rem;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff !important;
+    }
+
+    .tab-btn:not(.active) .badge-count {
+      background: rgba(148, 163, 184, 0.2);
+      color: #475569 !important;
+    }
+
+    /* Filter Toolbar */
+    .explorer-filters {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .search-container {
+      position: relative;
+      min-width: 300px;
+    }
+
+    .search-container i.search-icon {
+      position: absolute;
+      left: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface-subtle);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 2.4rem 0.65rem 2.8rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main) !important;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3.5px rgba(99, 102, 241, 0.15);
+    }
+
+    .btn-search-clear {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-subtle);
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+    }
+    .btn-search-clear:hover { color: #f43f5e; }
+
+    .filter-select {
+      background: var(--bg-surface-subtle);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1.1rem;
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--text-main) !important;
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-select:focus {
+      border-color: #6366f1;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       DATA TABLES (Pastel Accents & High Contrast Rows)
+       ══════════════════════════════════════════════════════════ */
+    .table-container {
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .modern-table {
+      width: 100%;
+      margin: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .modern-table thead th {
+      background: #f8fafc;
+      color: #334155 !important;
+      font-weight: 800;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      padding: 1.05rem 1.2rem;
+      border-bottom: 1.5px solid var(--border-subtle);
       white-space: nowrap;
     }
-    .btn-clear:hover { background: rgba(79,70,229,.18); }
 
-    /* ═══════════════════════════════════════════════
-       CALENDAR
-    ═══════════════════════════════════════════════ */
-    .calendar-container {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-card);
-      overflow: hidden;
-      margin-bottom: 1rem;
+    .modern-table tbody td {
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+      color: var(--text-main) !important;
+      vertical-align: middle;
+      font-weight: 600;
+      transition: background-color 0.15s ease;
     }
 
-    .calendar-inner { padding: 1.6rem; }
+    .modern-table tbody tr:last-child td {
+      border-bottom: none;
+    }
 
-    /* FullCalendar overrides */
-    #amc-calendar {
-      --fc-border-color:       rgba(99,102,241,.18);
-      --fc-today-bg-color:     rgba(79,70,229,.07);
-      --fc-page-bg-color:      transparent;
-      --fc-neutral-bg-color:   transparent;
-      --fc-event-border-color: transparent;
+    .modern-table tbody tr:hover td {
+      background-color: #f8fafc !important;
+    }
+
+    .contract-pill {
+      font-family: monospace;
+      font-size: 0.83rem;
+      font-weight: 800;
+      background: #eef2ff;
+      color: #4f46e5 !important;
+      padding: 0.3rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #c7d2fe;
+      display: inline-block;
+    }
+
+    .avatar-mini {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #ffffff !important;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.32rem 0.8rem;
+      border-radius: 999px;
+      text-transform: capitalize;
+    }
+
+    .status-active   { background: #d1fae5; color: #047857 !important; }
+    .status-inactive { background: #f1f5f9; color: #64748b !important; }
+    .status-pending  { background: #fef3c7; color: #b45309 !important; }
+    .status-urgent   { background: #ffe4e6; color: #be123c !important; font-weight: 900; }
+
+    .btn-action-sm {
+      border: none;
+      padding: 0.45rem 0.95rem;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-action-sm:hover { transform: translateY(-1.5px); }
+
+    .btn-view-amc {
+      background: #e0e7ff;
+      color: #4338ca !important;
+    }
+    .btn-view-amc:hover {
+      background: #6366f1;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    }
+
+    .btn-renew-amc {
+      background: #fef3c7;
+      color: #b45309 !important;
+    }
+    .btn-renew-amc:hover {
+      background: #f59e0b;
+      color: #ffffff !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       CALENDAR OVERHAUL (Apple-like Pastel Elegance)
+       ══════════════════════════════════════════════════════════ */
+    .calendar-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      margin-top: 2.2rem;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+    }
+
+    .cal-filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .cal-chip {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      color: #475569 !important;
+      padding: 0.42rem 0.95rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .cal-chip:hover {
+      background: #e2e8f0;
+      color: #0f172a !important;
+    }
+    .cal-chip.active {
+      background: var(--gradient-primary) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
+    }
+    .cal-chip.active * {
+      color: #ffffff !important;
+    }
+
+    /* FullCalendar styling */
+    #amcFullCalendar {
+      min-height: 660px;
+    }
+
+    .fc {
+      --fc-border-color: rgba(226, 232, 240, 0.85);
+      --fc-today-bg-color: rgba(224, 231, 255, 0.35);
+      --fc-page-bg-color: transparent;
+      font-family: var(--font-main) !important;
+    }
+
+    .fc-toolbar {
+      margin-bottom: 1.3rem !important;
     }
 
     .fc .fc-toolbar-title {
-      font-family: var(--font);
-      font-weight: 900;
-      letter-spacing: -1px;
-      font-size: 1.55rem;
-      background: linear-gradient(90deg, var(--indigo), var(--violet-l), var(--cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-weight: 900 !important;
+      font-size: 1.5rem !important;
+      color: var(--text-heading) !important;
     }
 
-    .fc .fc-button {
-      background: linear-gradient(135deg, var(--indigo), var(--violet)) !important;
-      border: none !important;
-      border-radius: var(--radius-sm) !important;
-      font-family: var(--font) !important;
+    .fc .fc-button-primary {
+      background: var(--bg-surface-subtle) !important;
+      border: 1px solid var(--border-subtle) !important;
+      color: #334155 !important;
       font-weight: 800 !important;
-      font-size: .82rem !important;
-      padding: .5rem .9rem !important;
-      box-shadow: 0 8px 22px rgba(79,70,229,.28) !important;
-      transition: all .2s !important;
+      font-size: 0.84rem !important;
+      padding: 0.52rem 1.05rem !important;
+      border-radius: var(--radius-sm) !important;
+      box-shadow: none !important;
+      text-transform: capitalize !important;
+      transition: all 0.18s ease !important;
     }
 
-    .fc .fc-button:hover {
-      transform: translateY(-3px) !important;
-      box-shadow: 0 14px 32px rgba(79,70,229,.38) !important;
-      filter: brightness(1.07) !important;
+    .fc .fc-button-primary:hover {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
     }
 
-    .fc .fc-button:not(:disabled):active,
-    .fc .fc-button-active {
-      background: linear-gradient(135deg, var(--violet), var(--indigo)) !important;
-      box-shadow: 0 6px 16px rgba(79,70,229,.30) !important;
+    .fc .fc-button-primary:not(:disabled).fc-button-active,
+    .fc .fc-button-primary:not(:disabled):active {
+      background: var(--gradient-primary) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25) !important;
     }
 
-    .fc .fc-event {
+    .fc th.fc-col-header-cell {
+      background: #f8fafc !important;
+      padding: 0.85rem 0 !important;
+      border-color: rgba(226, 232, 240, 0.9) !important;
+    }
+
+    .fc-col-header-cell-cushion {
+      color: #475569 !important;
+      font-weight: 900 !important;
+      font-size: 0.82rem !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.06em;
+      text-decoration: none !important;
+    }
+
+    .fc-daygrid-day {
+      background: #ffffff !important;
+      border-color: rgba(226, 232, 240, 0.85) !important;
+    }
+
+    .fc-daygrid-day-number {
+      font-weight: 800 !important;
+      font-size: 0.88rem !important;
+      color: var(--text-main) !important;
+      padding: 7px 11px !important;
+      text-decoration: none !important;
+    }
+
+    .fc-day-today {
+      background: #f5f7ff !important;
+    }
+
+    .fc-day-today .fc-daygrid-day-number {
+      background: #6366f1;
+      color: #ffffff !important;
+      border-radius: 8px;
+      margin: 4px;
+      display: inline-block;
+      box-shadow: 0 3px 8px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Event pills with 100% white text on vibrant backgrounds */
+    .fc-event {
       border: none !important;
-      border-radius: 10px !important;
-      font-family: var(--font) !important;
-      font-weight: 700 !important;
-      font-size: .78rem !important;
+      border-radius: 8px !important;
+      font-weight: 800 !important;
+      font-size: 0.79rem !important;
       padding: 4px 9px !important;
       cursor: pointer !important;
-      box-shadow: 0 6px 16px rgba(0,0,0,.15) !important;
-      transition: transform .18s, box-shadow .18s !important;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12) !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+      color: #ffffff !important;
+    }
+    .fc-event * {
+      color: #ffffff !important;
+      font-weight: 800 !important;
+    }
+    .fc-event:hover {
+      transform: scale(1.03) !important;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18) !important;
     }
 
-    .fc .fc-event:hover {
-      transform: scale(1.04) !important;
-      box-shadow: 0 10px 24px rgba(0,0,0,.20) !important;
-    }
-
-    .fc .fc-col-header-cell-cushion,
-    .fc .fc-daygrid-day-number {
-      font-family: var(--font);
-      font-weight: 700;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .fc .fc-day-today .fc-daygrid-day-number {
-      background: var(--indigo);
-      color: #fff !important;
-      border-radius: 8px;
-      padding: 2px 7px;
-    }
-
-    .fc .fc-daygrid-day:hover { background: rgba(79,70,229,.04); }
-
-    .fc th { border-color: var(--border) !important; }
-    .fc td { border-color: var(--border) !important; }
-
-    /* Calendar legend */
-    .cal-legend {
-      display: flex;
-      gap: 1.2rem;
-      flex-wrap: wrap;
-      padding: .8rem 1.6rem 1rem;
-      border-top: 1px solid var(--border);
-      background: rgba(79,70,229,.03);
-    }
-
-    .leg-item {
-      display: flex;
-      align-items: center;
-      gap: .45rem;
-      font-size: .78rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .leg-dot {
-      width: 10px; height: 10px;
-      border-radius: 3px;
-    }
-
-    /* ═══════════════════════════════════════════════
-       TABLES
-    ═══════════════════════════════════════════════ */
-    .table-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-card);
-      overflow: hidden;
-    }
-
-    .table-card table { margin: 0; }
-
-    .table-card thead th {
-      background: linear-gradient(180deg,
-        rgba(238,242,255,.95) 0%,
-        rgba(224,231,255,.85) 100%);
-      border-bottom: 2px solid rgba(99,102,241,.18);
-      color: #3730a3;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: .55px;
-      font-size: .78rem;
-      padding: 1rem 1rem;
-      white-space: nowrap;
-    }
-
-    html[data-theme="dark"] .table-card thead th {
-      background: linear-gradient(180deg,
-        rgba(30,27,75,.85) 0%,
-        rgba(17,24,39,.75) 100%);
-      color: var(--text-2);
-      border-bottom: 2px solid rgba(99,102,241,.25);
-    }
-
-    .table-card tbody td {
-      padding: .9rem 1rem;
-      border-top: 1px solid rgba(99,102,241,.09);
-      vertical-align: middle;
-      font-size: .88rem;
-    }
-
-    .table-card tbody tr {
-      transition: background .18s, transform .18s;
-    }
-
-    .table-card tbody tr:hover {
-      background: rgba(79,70,229,.04);
-      transform: scale(1.002);
-    }
-
-    /* Table empty state */
-    .tbl-empty {
-      text-align: center;
-      padding: 3rem 1rem;
-    }
-
-    .tbl-empty .empty-icon {
-      font-size: 2.8rem;
-      margin-bottom: .8rem;
-      opacity: .4;
-    }
-
-    .tbl-empty p { color: var(--muted); font-weight: 700; margin: 0; }
-
-    /* ═══════════════════════════════════════════════
-       BADGES & CHIPS
-    ═══════════════════════════════════════════════ */
-    .badge-days {
-      display: inline-flex;
-      align-items: center;
-      gap: .3rem;
-      font-weight: 800;
-      font-size: .8rem;
-      padding: .3rem .7rem;
-      border-radius: 999px;
-    }
-    .badge-days.urgent  { background: rgba(225,29,72,.12);  color: var(--rose); }
-    .badge-days.warning { background: rgba(217,119,6,.12);  color: var(--amber); }
-    .badge-days.ok      { background: rgba(5,150,105,.12);  color: var(--emerald); }
-
-    .badge-contract {
-      background: rgba(79,70,229,.10);
-      color: var(--indigo);
-      font-weight: 800;
-      font-size: .78rem;
-      padding: .25rem .65rem;
-      border-radius: 8px;
-    }
-
-    /* Small action buttons inside table */
-    .btn-tbl {
-      border: none;
-      border-radius: 9px;
-      font-weight: 800;
-      font-size: .78rem;
-      padding: .4rem .8rem;
-      display: inline-flex;
-      align-items: center;
-      gap: .3rem;
-      cursor: pointer;
-      transition: all .2s;
-      text-decoration: none;
-    }
-    .btn-tbl:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-
-    .btn-tbl-danger {
-      background: linear-gradient(135deg, #fb7185, var(--rose));
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(225,29,72,.24);
-    }
-    .btn-tbl-info {
-      background: linear-gradient(135deg, var(--sky-l), var(--sky));
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(2,132,199,.24);
-    }
-
-    /* ═══════════════════════════════════════════════
-       MODAL
-    ═══════════════════════════════════════════════ */
+    /* Modal */
     .modal-content {
-      background: var(--card-bg) !important;
-      border: 1px solid var(--border2) !important;
+      background: #ffffff !important;
+      border: 1.5px solid var(--border-subtle) !important;
       border-radius: var(--radius-md) !important;
       box-shadow: var(--shadow-lg) !important;
-      backdrop-filter: blur(20px);
+      color: var(--text-main) !important;
     }
-
     .modal-header {
-      border-bottom: 1px solid var(--border);
-      padding: 1.3rem 1.5rem;
+      border-bottom: 1.5px solid var(--border-subtle);
+      padding: 1.3rem 1.6rem;
+    }
+    .modal-body {
+      padding: 1.6rem;
     }
 
-    .modal-title {
-      font-weight: 900;
-      font-size: 1.15rem;
-      color: var(--text);
-    }
-
-    .modal-body { padding: 1.4rem 1.5rem 1.6rem; }
-
-    .event-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: .45rem;
-      background: rgba(79,70,229,.08);
-      color: var(--indigo);
-      font-weight: 700;
-      font-size: .85rem;
-      padding: .4rem .85rem;
-      border-radius: 999px;
-      margin-bottom: 1rem;
-    }
-
-    .event-desc {
-      color: var(--muted);
-      font-size: .9rem;
-      line-height: 1.6;
-      margin-bottom: 1.2rem;
-    }
-
-    /* ═══════════════════════════════════════════════
-       FOOTER
-    ═══════════════════════════════════════════════ */
-    .site-footer {
-      background: var(--card-bg);
-      border-top: 1px solid var(--border);
-      padding: 1.5rem 2rem;
-      text-align: center;
-    }
-
-    .site-footer p {
-      margin: 0 0 .4rem;
-      font-weight: 600;
-      font-size: .85rem;
-      color: var(--muted);
-    }
-
-    .site-footer a {
-      background: linear-gradient(90deg, #4f46e5, #7c3aed);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-weight: 800;
-      text-decoration: none;
-    }
-
-    /* ═══════════════════════════════════════════════
-       DIVIDER WITH LABEL
-    ═══════════════════════════════════════════════ */
-    .divider-label {
-      display: flex;
-      align-items: center;
-      gap: .8rem;
-      margin: 2rem 0 1rem;
-    }
-
-    .divider-label::before,
-    .divider-label::after {
-      content: "";
-      flex: 1;
-      height: 1.5px;
-      border-radius: 999px;
-    }
-
-    .divider-label::before { background: linear-gradient(90deg, transparent, var(--border2)); }
-    .divider-label::after  { background: linear-gradient(90deg, var(--border2), transparent); }
-
-    .div-text {
-      font-size: .75rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    /* ═══════════════════════════════════════════════
-       SCROLL
-    ═══════════════════════════════════════════════ */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(79,70,229,.28);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(79,70,229,.45); }
-
-    /* ═══════════════════════════════════════════════
-       RESPONSIVE
-    ═══════════════════════════════════════════════ */
-    @media (max-width: 768px) {
-      .content-wrap { padding: 1.6rem 1.2rem; }
-      .stat-value { font-size: 2.2rem; }
-      .topbar { gap: .8rem; }
+    /* Responsive */
+    @media (max-width: 992px) {
+      .amc-dashboard-container { padding: 1rem 0.8rem 3rem; }
+      .hero-banner { padding: 1.5rem; }
+      .hero-title { font-size: 1.85rem; }
+      .bento-number { font-size: 2rem; }
     }
   </style>
 </head>
@@ -795,568 +995,1078 @@
 <body>
   {% include "sidebar.html" %}
 
-  <div class="main">
-    <div class="container" style="max-width: 1520px;">
-      <div class="glass">
-        <div class="content-wrap">
+  <div class="amc-dashboard-container">
 
-          <!-- ╔══════════════════════════════╗
-               ║         TOPBAR               ║
-               ╚══════════════════════════════╝ -->
-          <div class="topbar">
-            <div>
-              <h1 class="page-title">AMC Dashboard</h1>
-              <p class="page-subtitle">Live overview · contracts, renewals &amp; service schedule</p>
-            </div>
+    <!-- ╔══════════════════════════════════════════════════════════╗
+         ║                  HERO COMMAND BAR                        ║
+         ╚══════════════════════════════════════════════════════════╝ -->
+    <div class="hero-banner">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-4">
+        <div>
+          <div class="hero-badge">
+            <span class="live-dot"></span>
+            <span>AMC Operations &amp; Intelligence Hub</span>
+          </div>
+          <h1 class="hero-title">AMC Operations Command Center</h1>
+          <p class="hero-subtitle">
+            Real-time contracts lifecycle, automated service schedules, upcoming renewal pipeline &amp; active portfolio health.
+          </p>
+        </div>
 
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <!-- Live clock pill -->
-              <div class="pill-badge">
-                <span class="dot"></span>
-                <i class="bi bi-clock" style="color:var(--indigo);"></i>
-                <span style="font-size:.8rem;" id="updatedAt">Loading…</span>
-              </div>
-
-              <!-- Theme toggle -->
-              <button class="btn-action btn-ghost-action" id="themeToggle" type="button">
-                <i class="bi bi-moon-stars"></i>
-                <span>Theme</span>
-              </button>
-
-              <!-- View All Contracts -->
-              <a href="{% url 'amc:list' %}" class="btn-action btn-primary-action">
-                <i class="bi bi-list-ul"></i>
-                <span>All Contracts</span>
-              </a>
-
-              <!-- Renewal Requests -->
-              <a href="{% url 'amc:renewal_requests' %}" class="btn-action btn-warning-action">
-                <i class="bi bi-arrow-clockwise"></i>
-                <span>Renewal Requests</span>
-              </a>
-            </div>
+        <!-- Action Toolbar -->
+        <div class="hero-actions">
+          <!-- Realtime Clock -->
+          <div class="chip-clock">
+            <i class="bi bi-clock-history text-primary"></i>
+            <span id="liveClockDisplay">Syncing…</span>
           </div>
 
-          <!-- ╔══════════════════════════════╗
-               ║      SUMMARY STAT CARDS      ║
-               ╚══════════════════════════════╝ -->
-          <div class="row g-3 mb-2">
+          <!-- Theme Toggle -->
+          <button class="btn-theme-toggle" id="themeToggleBtn" type="button" title="Toggle Light/Dark Theme">
+            <i class="bi bi-moon-stars text-primary" id="themeToggleIcon"></i>
+            <span id="themeToggleText">Theme</span>
+          </button>
 
-            <!-- Total AMCs -->
-            <div class="col-xl col-md-6">
-              <div class="stat-card s-indigo">
-                <div class="stat-icon icon-indigo"><i class="bi bi-journal-text"></i></div>
-                <div class="stat-label">Total AMCs</div>
-                <div class="stat-value v-indigo">{{ total_amcs|default:0 }}</div>
-                <div class="stat-trend trend-up"><i class="bi bi-arrow-up-right"></i> All contracts</div>
-              </div>
-            </div>
+          <!-- New Contract CTA -->
+          <a href="{% url 'amc:create' %}" class="btn-cta-primary">
+            <i class="bi bi-plus-circle-fill"></i>
+            <span>New AMC</span>
+          </a>
 
-            <!-- Active AMCs -->
-            <div class="col-xl col-md-6">
-              <div class="stat-card s-emerald">
-                <div class="stat-icon icon-emerald"><i class="bi bi-check2-circle"></i></div>
-                <div class="stat-label">Active AMCs</div>
-                <div class="stat-value v-emerald">{{ active_amcs|default:0 }}</div>
-                <div class="stat-trend trend-up"><i class="bi bi-activity"></i> Currently active</div>
-              </div>
-            </div>
+          <!-- Directory Button -->
+          <a href="{% url 'amc:list' %}" class="btn-cta-secondary">
+            <i class="bi bi-folder2-open"></i>
+            <span>All Contracts</span>
+          </a>
 
-            <!-- Expiring Soon -->
-            <div class="col-xl col-md-6">
-              <div class="stat-card s-rose">
-                <div class="stat-icon icon-rose"><i class="bi bi-hourglass-split"></i></div>
-                <div class="stat-label">Expiring (15 Days)</div>
-                <div class="stat-value v-rose">{{ expiring_soon|default:0 }}</div>
-                <div class="stat-trend trend-down"><i class="bi bi-exclamation-triangle"></i> Needs attention</div>
-              </div>
-            </div>
-
-            <!-- Renewal Requests -->
-            <div class="col-xl col-md-6">
-              <div class="stat-card s-amber">
-                <div class="stat-icon icon-amber"><i class="bi bi-arrow-repeat"></i></div>
-                <div class="stat-label">Renewal Requests</div>
-                <div class="stat-value v-amber">{{ renewal_requests|default:0 }}</div>
-                <div class="stat-trend trend-warn"><i class="bi bi-clock-history"></i> Pending review</div>
-              </div>
-            </div>
-
-            <!-- Upcoming Services -->
-            <div class="col-xl col-md-6">
-              <div class="stat-card s-cyan">
-                <div class="stat-icon icon-cyan"><i class="bi bi-tools"></i></div>
-                <div class="stat-label">Upcoming Services</div>
-                <div class="stat-value" style="color:var(--cyan);">{{ upcoming_services|length|default:0 }}</div>
-                <div class="stat-trend trend-up" style="background:rgba(8,145,178,.10);color:var(--cyan);">
-                  <i class="bi bi-calendar-check"></i> Next 15 days
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- ╔══════════════════════════════╗
-               ║   SEARCH + QUICK VIEW BAR    ║
-               ╚══════════════════════════════╝ -->
-          <div class="divider-label">
-            <span class="div-text">Quick View &amp; Search</span>
-          </div>
-
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-            <div class="section-heading">
-              <div class="h-icon" style="background:linear-gradient(135deg,var(--indigo-l),var(--indigo));">
-                <i class="bi bi-grid-3x3-gap"></i>
-              </div>
-              <div>
-                <div>Contract Explorer</div>
-                <span class="underline" style="background:linear-gradient(90deg,var(--indigo),var(--violet-l));"></span>
-              </div>
-            </div>
-
-            <div class="search-wrap">
-              <i class="bi bi-search"></i>
-              <input id="tableSearch" type="text"
-                placeholder="Search customer / contract / branch…" autocomplete="off" />
-              <button class="btn-clear" id="clearSearch" type="button">✕ Clear</button>
-            </div>
-          </div>
-
-          <!-- ╔══════════════════════════════╗
-               ║         AMC CALENDAR         ║
-               ╚══════════════════════════════╝ -->
-          <div class="section-wrap">
-            <div class="section-bar">
-              <div class="section-heading">
-                <div class="h-icon" style="background:linear-gradient(135deg,var(--violet-l),var(--violet));">
-                  <i class="bi bi-calendar3"></i>
-                </div>
-                <div>
-                  <div>AMC Service Calendar</div>
-                  <span class="underline" style="background:linear-gradient(90deg,var(--violet),var(--violet-l));"></span>
-                </div>
-              </div>
-
-              <div class="d-flex gap-2 flex-wrap">
-                <button class="btn-action btn-ghost-action" id="toggleCalendar" type="button">
-                  <i class="bi bi-calendar-event"></i>
-                  <span>Show Calendar</span>
-                </button>
-                <button class="btn-action btn-ghost-action d-none" id="refreshCalendar" type="button">
-                  <i class="bi bi-arrow-repeat"></i>
-                  <span>Refresh</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Calendar wrapper (hidden by default) -->
-            <div class="calendar-container d-none" id="calendarWrapper">
-              <div class="calendar-inner">
-                <div id="amc-calendar"></div>
-              </div>
-              <!-- Legend -->
-              <div class="cal-legend">
-                <div class="leg-item">
-                  <span class="leg-dot" style="background:#4f46e5;"></span> Scheduled Service
-                </div>
-                <div class="leg-item">
-                  <span class="leg-dot" style="background:#059669;"></span> Service Visit
-                </div>
-                <div class="leg-item">
-                  <span class="leg-dot" style="background:#e11d48;"></span> Contract Expiry
-                </div>
-                <div class="leg-item">
-                  <span class="leg-dot" style="background:#d97706;"></span> Renewal Due
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ╔══════════════════════════════════════════╗
-               ║     EXPIRING CONTRACTS (15 DAYS)         ║
-               ╚══════════════════════════════════════════╝ -->
-          <div class="section-wrap">
-            <div class="section-bar">
-              <div class="section-heading">
-                <div class="h-icon" style="background:linear-gradient(135deg,#fb7185,var(--rose));">
-                  <i class="bi bi-hourglass-split"></i>
-                </div>
-                <div>
-                  <div style="color:var(--rose);">Expiring Contracts <small style="font-size:.75rem;font-weight:700;color:var(--muted);">· Next 15 Days</small></div>
-                  <span class="underline" style="background:linear-gradient(90deg,var(--rose),#fb7185);"></span>
-                </div>
-              </div>
-
-              <!-- Count badge -->
-              <span style="background:rgba(225,29,72,.10);color:var(--rose);padding:.35rem .85rem;border-radius:999px;font-weight:900;font-size:.83rem;">
-                <i class="bi bi-exclamation-circle me-1"></i>
-                {{ expiring_amcs|length }} contract{{ expiring_amcs|length|pluralize }} expiring
-              </span>
-            </div>
-
-            <div class="table-card">
-              <div class="table-responsive">
-                <table class="table table-hover align-middle" id="expiringTable">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Contract No.</th>
-                      <th>Customer</th>
-                      <th>Branch</th>
-                      <th>End Date</th>
-                      <th>Days Left</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% for amc in expiring_amcs %}
-                    <tr>
-                      <td style="color:var(--muted-2);font-weight:700;font-size:.8rem;">{{ forloop.counter }}</td>
-                      <td>
-                        <span class="badge-contract">{{ amc.contract_number }}</span>
-                      </td>
-                      <td>
-                        <div class="d-flex align-items-center gap-2">
-                          <div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--indigo-l),var(--indigo));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.75rem;flex-shrink:0;">
-                            {{ amc.customer.customer_name|first|upper }}
-                          </div>
-                          <span style="font-weight:700;">{{ amc.customer.customer_name }}</span>
-                        </div>
-                      </td>
-                      <td style="color:var(--muted);font-weight:600;">{{ amc.branch.branch_name }}</td>
-                      <td style="font-weight:800;color:var(--rose);">
-                        <i class="bi bi-calendar-x me-1"></i>{{ amc.end_date|date:"d M Y" }}
-                      </td>
-                      <td>
-                        {% if amc.days_left is not None %}
-                          {% if amc.days_left <= 3 %}
-                            <span class="badge-days urgent"><i class="bi bi-fire"></i> {{ amc.days_left }}d</span>
-                          {% elif amc.days_left <= 7 %}
-                            <span class="badge-days warning"><i class="bi bi-exclamation"></i> {{ amc.days_left }}d</span>
-                          {% else %}
-                            <span class="badge-days ok"><i class="bi bi-clock"></i> {{ amc.days_left }}d</span>
-                          {% endif %}
-                        {% else %}
-                          <span class="badge-days warning">{{ amc.end_date|timeuntil }}</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        <a href="{% url 'amc:detail' amc.pk %}" class="btn-tbl btn-tbl-danger">
-                          <i class="bi bi-eye"></i> View
-                        </a>
-                      </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                      <td colspan="7">
-                        <div class="tbl-empty">
-                          <div class="empty-icon">🎉</div>
-                          <p>No expiring contracts in the next 15 days — you're all clear!</p>
-                        </div>
-                      </td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- ╔══════════════════════════════════════════╗
-               ║      UPCOMING SERVICES (15 DAYS)         ║
-               ╚══════════════════════════════════════════╝ -->
-          <div class="section-wrap">
-            <div class="section-bar">
-              <div class="section-heading">
-                <div class="h-icon" style="background:linear-gradient(135deg,var(--sky-l),var(--sky));">
-                  <i class="bi bi-tools"></i>
-                </div>
-                <div>
-                  <div>Upcoming Services <small style="font-size:.75rem;font-weight:700;color:var(--muted);">· Next 15 Days</small></div>
-                  <span class="underline" style="background:linear-gradient(90deg,var(--sky),var(--sky-l));"></span>
-                </div>
-              </div>
-
-              <span style="background:rgba(2,132,199,.10);color:var(--sky);padding:.35rem .85rem;border-radius:999px;font-weight:900;font-size:.83rem;">
-                <i class="bi bi-tools me-1"></i>
-                {{ upcoming_services|length }} service{{ upcoming_services|length|pluralize }} scheduled
-              </span>
-            </div>
-
-            <div class="table-card">
-              <div class="table-responsive">
-                <table class="table table-hover align-middle" id="servicesTable">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Service Date</th>
-                      <th>Customer</th>
-                      <th>Branch</th>
-                      <th>Contract No.</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% for visit in upcoming_services %}
-                    <tr>
-                      <td style="color:var(--muted-2);font-weight:700;font-size:.8rem;">{{ forloop.counter }}</td>
-                      <td>
-                        <div style="font-weight:800;color:var(--sky);">
-                          <i class="bi bi-calendar-check me-1"></i>{{ visit.service_date|date:"d M Y" }}
-                        </div>
-                      </td>
-                      <td>
-                        <div class="d-flex align-items-center gap-2">
-                          <div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--sky-l),var(--sky));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.75rem;flex-shrink:0;">
-                            {{ visit.amc.customer.customer_name|first|upper }}
-                          </div>
-                          <span style="font-weight:700;">{{ visit.amc.customer.customer_name }}</span>
-                        </div>
-                      </td>
-                      <td style="color:var(--muted);font-weight:600;">{{ visit.amc.branch.branch_name }}</td>
-                      <td>
-                        <span class="badge-contract">{{ visit.amc.contract_number }}</span>
-                      </td>
-                      <td>
-                        <a href="{% url 'amc:detail' visit.amc.id %}" class="btn-tbl btn-tbl-info">
-                          <i class="bi bi-eye"></i> View AMC
-                        </a>
-                      </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                      <td colspan="6">
-                        <div class="tbl-empty">
-                          <div class="empty-icon">📅</div>
-                          <p>No upcoming services scheduled in the next 15 days.</p>
-                        </div>
-                      </td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-          <!-- END content-wrap -->
+          <!-- Renewal Requests -->
+          <a href="{% url 'amc:renewal_requests' %}" class="btn-cta-warning">
+            <i class="bi bi-arrow-repeat"></i>
+            <span>Renewals</span>
+            {% if renewal_requests > 0 %}
+              <span class="badge bg-danger rounded-pill ms-1">{{ renewal_requests }}</span>
+            {% endif %}
+          </a>
         </div>
       </div>
     </div>
+
+    <!-- ╔══════════════════════════════════════════════════════════╗
+         ║                 6-KPI BENTO GRID                         ║
+         ╚══════════════════════════════════════════════════════════╝ -->
+    <div class="row g-3 mb-4">
+
+      <!-- 1. Total AMCs (Pastel Periwinkle) -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="bento-card b-periwinkle">
+          <div class="bento-header">
+            <div class="bento-icon-box" style="background: #e0e7ff; color: #4338ca;">
+              <i class="bi bi-journal-check"></i>
+            </div>
+            <span class="bento-badge" style="background: #e0e7ff; color: #3730a3;">
+              {{ active_rate }}% Active
+            </span>
+          </div>
+          <div>
+            <div class="bento-title">Total AMCs</div>
+            <div class="bento-number">{{ total_amcs }}</div>
+          </div>
+          <div class="bento-footer">
+            <span>{{ inactive_amcs }} inactive</span>
+            <a href="{% url 'amc:list' %}" class="bento-link">Directory <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Active AMCs (Pastel Mint) -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="bento-card b-mint">
+          <div class="bento-header">
+            <div class="bento-icon-box" style="background: #d1fae5; color: #047857;">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <span class="bento-badge" style="background: #d1fae5; color: #065f46;">
+              ● Operational
+            </span>
+          </div>
+          <div>
+            <div class="bento-title">Active AMCs</div>
+            <div class="bento-number" style="color: #047857 !important;">{{ active_amcs }}</div>
+          </div>
+          <div class="bento-footer">
+            <span>Live contracts</span>
+            <span class="fw-bold" style="color: #047857;"><i class="bi bi-check-circle-fill"></i> Healthy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Expiring Soon (Pastel Coral) -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="bento-card b-coral {% if expiring_soon > 0 %}urgent-pulse{% endif %}">
+          <div class="bento-header">
+            <div class="bento-icon-box" style="background: #ffe4e6; color: #be123c;">
+              <i class="bi bi-hourglass-split"></i>
+            </div>
+            <span class="bento-badge" style="background: #ffe4e6; color: #9f1239;">
+              {% if expiring_soon > 0 %}Action Needed{% else %}All Clear{% endif %}
+            </span>
+          </div>
+          <div>
+            <div class="bento-title">Expiring (15 Days)</div>
+            <div class="bento-number" style="color: #be123c !important;">{{ expiring_soon }}</div>
+          </div>
+          <div class="bento-footer">
+            <span>Requires renewal</span>
+            <a href="#explorerSection" onclick="switchTab('expiringTab')" class="bento-link" style="color: #be123c !important;">Review <i class="bi bi-arrow-down-short"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Renewal Requests (Pastel Amber) -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="bento-card b-amber">
+          <div class="bento-header">
+            <div class="bento-icon-box" style="background: #fef3c7; color: #b45309;">
+              <i class="bi bi-arrow-repeat"></i>
+            </div>
+            <span class="bento-badge" style="background: #fef3c7; color: #92400e;">
+              Pipeline
+            </span>
+          </div>
+          <div>
+            <div class="bento-title">Renewal Requests</div>
+            <div class="bento-number" style="color: #b45309 !important;">{{ renewal_requests }}</div>
+          </div>
+          <div class="bento-footer">
+            <span>Pending approvals</span>
+            <a href="{% url 'amc:renewal_requests' %}" class="bento-link" style="color: #b45309 !important;">Manage <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Upcoming Services (Pastel Sky) -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="bento-card b-sky">
+          <div class="bento-header">
+            <div class="bento-icon-box" style="background: #e0f2fe; color: #0369a1;">
+              <i class="bi bi-tools"></i>
+            </div>
+            <span class="bento-badge" style="background: #e0f2fe; color: #075985;">
+              15 Days
+            </span>
+          </div>
+          <div>
+            <div class="bento-title">Upcoming Services</div>
+            <div class="bento-number" style="color: #0369a1 !important;">{{ upcoming_services|length }}</div>
+          </div>
+          <div class="bento-footer">
+            <span>Scheduled visits</span>
+            <a href="#calendarSection" class="bento-link" style="color: #0369a1 !important;">View Calendar <i class="bi bi-arrow-down-short"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Total Portfolio Value (Pastel Lilac) -->
+      <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="bento-card b-lilac">
+          <div class="bento-header">
+            <div class="bento-icon-box" style="background: #f3e8ff; color: #7e22ce;">
+              <i class="bi bi-currency-rupee"></i>
+            </div>
+            <span class="bento-badge" style="background: #f3e8ff; color: #6b21a8;">
+              Portfolio
+            </span>
+          </div>
+          <div>
+            <div class="bento-title">Total Active Value</div>
+            <div class="bento-number" style="font-size: 1.85rem; color: #7e22ce !important;">₹{{ total_portfolio_value|floatformat:0 }}</div>
+          </div>
+          <div class="bento-footer">
+            <span>Annual contract value</span>
+            <span class="fw-bold" style="color: #7e22ce;"><i class="bi bi-graph-up"></i> Active</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ╔══════════════════════════════════════════════════════════╗
+         ║             INTERACTIVE ANALYTICS CHARTS                 ║
+         ╚══════════════════════════════════════════════════════════╝ -->
+    <div class="row g-3 mb-4">
+      
+      <!-- Type Breakdown Donut Chart -->
+      <div class="col-lg-5">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title-box">
+              <h3><i class="bi bi-pie-chart-fill text-primary"></i> AMC Contract Types</h3>
+              <p>Breakdown by Comprehensive, Non-Comprehensive &amp; Warranty</p>
+            </div>
+            <span class="badge" style="background:#e0e7ff;color:#4338ca;font-weight:800;border:1px solid #c7d2fe;">Distribution</span>
+          </div>
+          <div id="chartTypeBreakdown" style="min-height: 270px;"></div>
+        </div>
+      </div>
+
+      <!-- Service Load 14-Day Timeline Chart -->
+      <div class="col-lg-7">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title-box">
+              <h3><i class="bi bi-bar-chart-line-fill text-info"></i> 14-Day Service Schedule Load</h3>
+              <p>Daily scheduled maintenance visits count for the next 2 weeks</p>
+            </div>
+            <span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:800;border:1px solid #bae6fd;">
+              <i class="bi bi-calendar-event me-1"></i>Next 14 Days
+            </span>
+          </div>
+          <div id="chartServiceTimeline" style="min-height: 270px;"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ╔══════════════════════════════════════════════════════════╗
+         ║           INTERACTIVE AMC SERVICE CALENDAR               ║
+         ╚══════════════════════════════════════════════════════════╝ -->
+    <div class="calendar-card" id="calendarSection">
+      <div class="calendar-header">
+        <div>
+          <h3 class="fw-bold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-calendar3 text-primary"></i> AMC Service Calendar
+          </h3>
+          <p class="text-muted small mb-0 fw-semibold">Scheduled service visits, actual visits &amp; contract expiry dates</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <!-- Calendar Legend Filters -->
+          <div class="cal-filter-chips">
+            <span class="cal-chip active" data-type="all" onclick="filterCalendar('all', this)">
+              <i class="bi bi-layers"></i> All Events
+            </span>
+            <span class="cal-chip" data-type="visit" onclick="filterCalendar('visit', this)">
+              <span style="width:10px;height:10px;border-radius:50%;background:#3b82f6;display:inline-block;"></span> Service Visits
+            </span>
+            <span class="cal-chip" data-type="schedule" onclick="filterCalendar('schedule', this)">
+              <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;"></span> Planned Schedules
+            </span>
+            <span class="cal-chip" data-type="expiry" onclick="filterCalendar('expiry', this)">
+              <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;"></span> Contract Expiry
+            </span>
+          </div>
+
+          <button class="btn-cta-secondary" id="btnToggleCalendar" type="button">
+            <i class="bi bi-eye-slash" id="calToggleIcon"></i>
+            <span id="calToggleText">Hide Calendar</span>
+          </button>
+          <button class="btn-cta-secondary" id="btnRefreshCalendar" type="button" title="Reload events">
+            <i class="bi bi-arrow-repeat"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Calendar Container -->
+      <div id="calendarWrapper">
+        <div id="amcFullCalendar"></div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════════════════════════════════════╗
+         ║           UNIFIED TABBED CONTRACT EXPLORER               ║
+         ╚══════════════════════════════════════════════════════════╝ -->
+    <div class="explorer-card" id="explorerSection">
+      
+      <!-- Explorer Navigation & Controls -->
+      <div class="explorer-nav">
+        <!-- Tabs -->
+        <div class="custom-tabs" role="tablist">
+          <button class="tab-btn active" id="btnTabAll" onclick="switchTab('allTab')">
+            <i class="bi bi-grid-fill"></i>
+            <span>All Contracts</span>
+            <span class="badge-count">{{ all_amc_contracts|length }}</span>
+          </button>
+
+          <button class="tab-btn" id="btnTabExpiring" onclick="switchTab('expiringTab')">
+            <i class="bi bi-hourglass-split"></i>
+            <span>Expiring Soon</span>
+            <span class="badge-count">{{ expiring_amcs|length }}</span>
+          </button>
+
+          <button class="tab-btn" id="btnTabServices" onclick="switchTab('servicesTab')">
+            <i class="bi bi-tools"></i>
+            <span>Upcoming Visits</span>
+            <span class="badge-count">{{ upcoming_services|length }}</span>
+          </button>
+
+          <button class="tab-btn" id="btnTabRenewals" onclick="switchTab('renewalsTab')">
+            <i class="bi bi-arrow-repeat"></i>
+            <span>Renewal Requests</span>
+            <span class="badge-count">{{ renewal_amcs|length }}</span>
+          </button>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="explorer-filters">
+          <!-- Branch Selector -->
+          <select class="filter-select" id="branchFilter" onchange="applyFilters()">
+            <option value="">All Branches</option>
+            {% for b in branches %}
+              <option value="{{ b.branch_name|lower }}">{{ b.branch_name }}</option>
+            {% endfor %}
+          </select>
+
+          <!-- Date Range Selector -->
+          <div class="d-flex align-items-center gap-1">
+            <label class="text-muted small fw-semibold mb-0" style="font-size:12px;white-space:nowrap;"><i class="bi bi-calendar-range me-1"></i>From:</label>
+            <input type="date" class="form-control form-control-sm" id="amcFromDate" style="width:130px;height:32px;font-size:12px;background:var(--bg-surface-subtle);border:1.5px solid var(--border-subtle);" onchange="applyFilters()">
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <label class="text-muted small fw-semibold mb-0" style="font-size:12px;white-space:nowrap;">To:</label>
+            <input type="date" class="form-control form-control-sm" id="amcToDate" style="width:130px;height:32px;font-size:12px;background:var(--bg-surface-subtle);border:1.5px solid var(--border-subtle);" onchange="applyFilters()">
+          </div>
+
+          <!-- Search Input -->
+          <div class="search-container">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" id="globalExplorerSearch" class="search-input" 
+                   placeholder="Search contract, customer, branch…" 
+                   oninput="applyFilters()" autocomplete="off" />
+            <button type="button" class="btn-search-clear" id="btnClearSearch" onclick="clearSearch()" title="Clear">
+              <i class="bi bi-x-circle-fill"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: ALL CONTRACTS -->
+      <div id="allTab" class="tab-pane-content">
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="modern-table" id="tableAllContracts">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Contract No.</th>
+                  <th>Customer</th>
+                  <th>Branch</th>
+                  <th>AMC Type</th>
+                  <th>Valid Till</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for amc in all_amc_contracts %}
+                <tr data-branch="{{ amc.branch.branch_name|lower }}" data-type="{{ amc.amc_type|lower }}" data-date="{{ amc.end_date|date:'Y-m-d' }}">
+                  <td class="text-muted fw-bold">{{ forloop.counter }}</td>
+                  <td>
+                    <span class="contract-pill">{{ amc.contract_number }}</span>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="avatar-mini" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+                        {{ amc.customer.customer_name|first|upper }}
+                      </div>
+                      <div>
+                        <div class="fw-bold" style="color:#0f172a !important;">{{ amc.customer.customer_name }}</div>
+                        <small class="text-muted"><i class="bi bi-telephone me-1"></i>{{ amc.customer.primarycontact|default:"-" }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="fw-semibold text-muted">{{ amc.branch.branch_name|default:"-" }}</td>
+                  <td>
+                    <span class="badge" style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;font-weight:800;padding:5px 9px;">
+                      {{ amc.amc_type }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="fw-bold">
+                      <i class="bi bi-calendar-event me-1 text-primary"></i>{{ amc.end_date|date:"d M Y" }}
+                    </div>
+                    {% if amc.days_left is not None %}
+                      {% if amc.days_left <= 15 and amc.days_left >= 0 %}
+                        <small class="text-danger fw-bold"><i class="bi bi-exclamation-triangle"></i> {{ amc.days_left }}d left</small>
+                      {% elif amc.days_left < 0 %}
+                        <small class="text-muted">Expired</small>
+                      {% else %}
+                        <small class="text-muted">{{ amc.days_left }}d left</small>
+                      {% endif %}
+                    {% endif %}
+                  </td>
+                  <td class="fw-bold text-primary">₹{{ amc.total_amount|floatformat:2 }}</td>
+                  <td>
+                    {% if amc.is_active %}
+                      <span class="badge-status status-active"><i class="bi bi-check-circle-fill"></i> Active</span>
+                    {% else %}
+                      <span class="badge-status status-inactive"><i class="bi bi-dash-circle"></i> Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <a href="{% url 'amc:detail' amc.pk %}" class="btn-action-sm btn-view-amc">
+                      <i class="bi bi-eye"></i> View
+                    </a>
+                    <a href="{% url 'amc:edit' amc.pk %}" class="btn-action-sm btn-view-amc" style="background:#fef3c7;color:#b45309;">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="9" class="text-center py-5 text-muted fw-bold">
+                    No AMC contracts found.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: EXPIRING CONTRACTS (15 DAYS) -->
+      <div id="expiringTab" class="tab-pane-content d-none">
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="modern-table" id="tableExpiringContracts">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Contract No.</th>
+                  <th>Customer</th>
+                  <th>Branch</th>
+                  <th>End Date</th>
+                  <th>Urgency Status</th>
+                  <th>Contract Value</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for amc in expiring_amcs %}
+                <tr data-branch="{{ amc.branch.branch_name|lower }}" data-type="{{ amc.amc_type|lower }}" data-date="{{ amc.end_date|date:'Y-m-d' }}">
+                  <td class="text-muted fw-bold">{{ forloop.counter }}</td>
+                  <td>
+                    <span class="contract-pill" style="border-color:#fca5a5;color:#be123c;background:#fff1f2;">
+                      {{ amc.contract_number }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="avatar-mini" style="background: linear-gradient(135deg, #fb7185, #f43f5e);">
+                        {{ amc.customer.customer_name|first|upper }}
+                      </div>
+                      <div>
+                        <div class="fw-bold" style="color:#0f172a !important;">{{ amc.customer.customer_name }}</div>
+                        <small class="text-muted"><i class="bi bi-telephone me-1"></i>{{ amc.customer.primarycontact|default:"-" }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="fw-semibold text-muted">{{ amc.branch.branch_name|default:"-" }}</td>
+                  <td class="fw-bold text-danger">
+                    <i class="bi bi-calendar-x me-1"></i>{{ amc.end_date|date:"d M Y" }}
+                  </td>
+                  <td>
+                    {% if amc.days_left <= 3 %}
+                      <span class="badge-status status-urgent">
+                        <i class="bi bi-fire"></i> Critical: {{ amc.days_left }} Day{{ amc.days_left|pluralize }} Left
+                      </span>
+                    {% elif amc.days_left <= 7 %}
+                      <span class="badge-status status-pending">
+                        <i class="bi bi-exclamation-triangle"></i> Warning: {{ amc.days_left }} Days Left
+                      </span>
+                    {% else %}
+                      <span class="badge-status status-active">
+                        <i class="bi bi-clock-history"></i> {{ amc.days_left }} Days Left
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td class="fw-bold text-primary">₹{{ amc.total_amount|floatformat:2 }}</td>
+                  <td class="text-end">
+                    <a href="{% url 'amc:detail' amc.pk %}" class="btn-action-sm btn-view-amc">
+                      <i class="bi bi-eye"></i> View AMC
+                    </a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="8" class="text-center py-5 text-muted fw-bold">
+                    🎉 Great news! No contracts expiring in the next 15 days.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: UPCOMING SERVICES (15 DAYS) -->
+      <div id="servicesTab" class="tab-pane-content d-none">
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="modern-table" id="tableUpcomingServices">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Service Date</th>
+                  <th>Customer</th>
+                  <th>Branch</th>
+                  <th>Contract No.</th>
+                  <th>Technicians</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for visit in upcoming_services %}
+                <tr data-branch="{{ visit.amc.branch.branch_name|lower }}" data-date="{{ visit.service_date|date:'Y-m-d' }}">
+                  <td class="text-muted fw-bold">{{ forloop.counter }}</td>
+                  <td>
+                    <div class="fw-bold text-info">
+                      <i class="bi bi-calendar-check me-1"></i>{{ visit.service_date|date:"d M Y" }}
+                    </div>
+                    <small class="text-muted">{{ visit.service_date|date:"l" }}</small>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="avatar-mini" style="background: linear-gradient(135deg, #38bdf8, #0284c7);">
+                        {{ visit.amc.customer.customer_name|first|upper }}
+                      </div>
+                      <div>
+                        <div class="fw-bold" style="color:#0f172a !important;">{{ visit.amc.customer.customer_name }}</div>
+                        <small class="text-muted"><i class="bi bi-telephone me-1"></i>{{ visit.amc.customer.primarycontact|default:"-" }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="fw-semibold text-muted">{{ visit.amc.branch.branch_name|default:"-" }}</td>
+                  <td>
+                    <span class="contract-pill">{{ visit.amc.contract_number }}</span>
+                  </td>
+                  <td>
+                    {% if visit.technicians.all %}
+                      <div class="d-flex align-items-center gap-1 flex-wrap">
+                        {% for t in visit.technicians.all %}
+                          <span class="badge" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;font-size:0.75rem;">
+                            <i class="bi bi-person me-1"></i>{{ t.user.get_full_name|default:t.user.username }}
+                          </span>
+                        {% endfor %}
+                      </div>
+                    {% else %}
+                      <span class="text-muted small">Unassigned</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <a href="{% url 'amc:detail' visit.amc.pk %}" class="btn-action-sm btn-view-amc">
+                      <i class="bi bi-eye"></i> View AMC
+                    </a>
+                    <a href="{% url 'amc:edit_amc_visit' visit.id %}" class="btn-action-sm btn-view-amc" style="background:#e0f2fe;color:#0369a1;">
+                      <i class="bi bi-pencil-square"></i> Visit
+                    </a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="7" class="text-center py-5 text-muted fw-bold">
+                    📅 No upcoming service visits scheduled in the next 15 days.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: RENEWAL PIPELINE -->
+      <div id="renewalsTab" class="tab-pane-content d-none">
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="modern-table" id="tableRenewalContracts">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Contract No.</th>
+                  <th>Customer</th>
+                  <th>Branch</th>
+                  <th>Renewal Status</th>
+                  <th>Contract Value</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for amc in renewal_amcs %}
+                <tr data-branch="{{ amc.branch.branch_name|lower }}" data-date="{{ amc.end_date|date:'Y-m-d' }}">
+                  <td class="text-muted fw-bold">{{ forloop.counter }}</td>
+                  <td>
+                    <span class="contract-pill" style="border-color:#fcd34d;color:#d97706;background:#fffbeb;">
+                      {{ amc.contract_number }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="avatar-mini" style="background: linear-gradient(135deg, #fbbf24, #d97706);">
+                        {{ amc.customer.customer_name|first|upper }}
+                      </div>
+                      <div>
+                        <div class="fw-bold" style="color:#0f172a !important;">{{ amc.customer.customer_name }}</div>
+                        <small class="text-muted"><i class="bi bi-telephone me-1"></i>{{ amc.customer.primarycontact|default:"-" }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="fw-semibold text-muted">{{ amc.branch.branch_name|default:"-" }}</td>
+                  <td>
+                    <span class="badge-status status-pending">
+                      <i class="bi bi-clock-history"></i> {{ amc.get_renewal_status_display|default:amc.renewal_status }}
+                    </span>
+                  </td>
+                  <td class="fw-bold text-primary">₹{{ amc.total_amount|floatformat:2 }}</td>
+                  <td class="text-end">
+                    <a href="{% url 'amc:detail' amc.pk %}" class="btn-action-sm btn-view-amc">
+                      <i class="bi bi-eye"></i> View AMC
+                    </a>
+                    <a href="{% url 'amc:renewal_requests' %}" class="btn-action-sm btn-renew-amc">
+                      <i class="bi bi-check2-circle"></i> Review
+                    </a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="7" class="text-center py-5 text-muted fw-bold">
+                    ✨ No active renewal requests pending at this time.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
   </div>
 
-  <!-- ══════════════════════════════════════
-       EVENT DETAIL MODAL
-  ════════════════════════════════════════ -->
-  <div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+  <!-- ╔══════════════════════════════════════════════════════════╗
+       ║             EVENT DETAIL MODAL                             ║
+       ╚══════════════════════════════════════════════════════════╝ -->
+  <div class="modal fade" id="calendarEventModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="eventTitle">Event Details</h5>
+          <h5 class="modal-title fw-bold" id="modalEventTitle">Event Details</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="event-meta" id="eventDate">
-            <i class="bi bi-calendar-event"></i>
-            <span>—</span>
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="badge px-3 py-2 fw-bold" id="modalEventType" style="background:#4f46e5;color:#ffffff;">—</span>
+            <span class="badge px-3 py-2 fw-bold" id="modalEventDate" style="background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe;">—</span>
           </div>
-          <div class="event-desc" id="eventDesc"></div>
-          <a class="btn-action btn-primary-action w-100 justify-content-center d-none"
-             id="eventLink" href="#" style="border-radius:var(--radius-sm);">
-            <i class="bi bi-box-arrow-up-right"></i> Open Full Details
+
+          <div class="p-3 rounded-3 mb-3 border" style="background:#f8fafc;">
+            <div class="mb-2">
+              <small class="text-muted d-block fw-semibold">Customer</small>
+              <span class="fw-bold fs-6" id="modalEventCustomer" style="color:#0f172a;">—</span>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <small class="text-muted d-block fw-semibold">Contract No.</small>
+                <span class="contract-pill" id="modalEventContract">—</span>
+              </div>
+              <div class="col-6">
+                <small class="text-muted d-block fw-semibold">Branch</small>
+                <span class="fw-bold" id="modalEventBranch" style="color:#0f172a;">—</span>
+              </div>
+            </div>
+          </div>
+
+          <a href="#" id="modalEventLink" class="btn-cta-primary w-100 justify-content-center">
+            <i class="bi bi-box-arrow-up-right"></i> Open AMC Contract Details
           </a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ══════════════════════════════════════
-       FOOTER
-  ════════════════════════════════════════ -->
-  <div class="site-footer">
-    <p>
-      © 2025 · Powered by
-      <img src="{% static 'images/crono.png' %}" alt="Chronoanalytics" style="height:18px;vertical-align:middle;margin:0 4px;">
-      <a href="http://www.chronoanalytics.in/">Chronoanalytics Solution</a>
-      · All rights reserved.
-    </p>
-    <p style="margin-bottom:0;">
-      © 2025 · Marketed by
-      <img src="{% static 'images/TeimLogo.png' %}" alt="TEIM" style="height:18px;vertical-align:middle;margin:0 4px;">
-      <a href="http://teim.in/">TEIM</a>
-      · All rights reserved.
-    </p>
-  </div>
-
-  <!-- ══════════════════════════════════════
-       SCRIPTS
-  ════════════════════════════════════════ -->
+  <!-- ══════════════════════════════════════════
+       SCRIPTS & CHARTS
+  ════════════════════════════════════════════ -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.0/dist/apexcharts.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 
   <script>
-    /* ── Theme toggle ─────────────────────────── */
-    (function () {
+    /* ═══════════════════════════════════════════════════
+       1. THEME SWITCHER
+       ═══════════════════════════════════════════════════ */
+    (function initTheme() {
       const root = document.documentElement;
-      const btn  = document.getElementById("themeToggle");
-      const saved = localStorage.getItem("amc_theme");
-      if (saved) root.setAttribute("data-theme", saved);
+      const toggleBtn = document.getElementById("themeToggleBtn");
+      const icon = document.getElementById("themeToggleIcon");
+      const text = document.getElementById("themeToggleText");
+      const savedTheme = localStorage.getItem("amc_theme") || "light";
 
-      function syncIcon() {
-        const dark = root.getAttribute("data-theme") === "dark";
-        btn.innerHTML = dark
-          ? '<i class="bi bi-sun"></i><span>Light</span>'
-          : '<i class="bi bi-moon-stars"></i><span>Dark</span>';
-      }
+      root.setAttribute("data-theme", savedTheme);
+      updateThemeUI(savedTheme);
 
-      syncIcon();
-
-      btn.addEventListener("click", () => {
-        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      toggleBtn.addEventListener("click", () => {
+        const current = root.getAttribute("data-theme") || "light";
+        const next = current === "dark" ? "light" : "dark";
         root.setAttribute("data-theme", next);
         localStorage.setItem("amc_theme", next);
-        syncIcon();
+        updateThemeUI(next);
       });
+
+      function updateThemeUI(theme) {
+        if (theme === "dark") {
+          icon.className = "bi bi-sun-fill text-warning";
+          text.textContent = "Light";
+        } else {
+          icon.className = "bi bi-moon-stars text-primary";
+          text.textContent = "Dark";
+        }
+      }
     })();
 
-    /* ── Live clock pill ──────────────────────── */
-    (function () {
-      const el = document.getElementById("updatedAt");
+    /* ═══════════════════════════════════════════════════
+       2. REALTIME LIVE CLOCK
+       ═══════════════════════════════════════════════════ */
+    (function initClock() {
+      const el = document.getElementById("liveClockDisplay");
       function tick() {
         const now = new Date();
-        el.textContent = now.toLocaleString(undefined, {
+        el.textContent = now.toLocaleString("en-IN", {
           day: "2-digit", month: "short", year: "numeric",
-          hour: "2-digit", minute: "2-digit", second: "2-digit"
+          hour: "2-digit", minute: "2-digit", second: "2-digit",
+          hour12: true
         });
       }
       tick();
       setInterval(tick, 1000);
     })();
 
-    /* ── Table search across BOTH tables ─────── */
-    (function () {
-      const input  = document.getElementById("tableSearch");
-      const clear  = document.getElementById("clearSearch");
-      const tables = [
-        document.getElementById("expiringTable"),
-        document.getElementById("servicesTable")
-      ];
-
-      function filter() {
-        const q = (input.value || "").trim().toLowerCase();
-        tables.forEach(tbl => {
-          if (!tbl) return;
-          tbl.querySelectorAll("tbody tr").forEach(row => {
-            row.style.display = row.innerText.toLowerCase().includes(q) ? "" : "none";
-          });
-        });
-      }
-
-      input.addEventListener("input", filter);
-      clear.addEventListener("click", () => { input.value = ""; filter(); });
-    })();
-
-    /* ── FullCalendar (lazy init) ─────────────── */
+    /* ═══════════════════════════════════════════════════
+       3. APEXCHARTS ANALYTICS WITH PASTEL PALETTE & CRISP TOOLTIP
+       ═══════════════════════════════════════════════════ */
     document.addEventListener("DOMContentLoaded", function () {
-      const toggle     = document.getElementById("toggleCalendar");
-      const wrapper    = document.getElementById("calendarWrapper");
-      const refreshBtn = document.getElementById("refreshCalendar");
+      const typeLabels = {{ type_labels_json|safe }};
+      const typeSeries = {{ type_series_json|safe }};
+      const timelineLabels = {{ timeline_labels_json|safe }};
+      const timelineSeries = {{ timeline_series_json|safe }};
 
-      let calendar = null;
-      let ready    = false;
-
-      const modalEl = document.getElementById("eventModal");
-      const modal   = new bootstrap.Modal(modalEl);
-
-      /* Event colour map by keyword */
-      function eventColor(title) {
-        const t = (title || "").toLowerCase();
-        if (t.includes("expir"))   return "#e11d48";
-        if (t.includes("renewal")) return "#d97706";
-        if (t.includes("visit"))   return "#059669";
-        return "#4f46e5";
-      }
-
-      function ensureCalendar() {
-        if (ready) return;
-
-        const el = document.getElementById("amc-calendar");
-        calendar = new FullCalendar.Calendar(el, {
-          initialView: "dayGridMonth",
-          height: 640,
-          nowIndicator: true,
-          eventDisplay: "block",
-          dayMaxEventRows: 4,
-          events: "{% url 'amc:calendar_events' %}",
-
-          headerToolbar: {
-            left:   "prev,next today",
-            center: "title",
-            right:  "dayGridMonth,timeGridWeek,listWeek"
-          },
-
-          /* Auto-colour events */
-          eventDidMount: function (info) {
-            const color = eventColor(info.event.title);
-            info.el.style.backgroundColor = color;
-            info.el.style.borderLeft = "4px solid " + color + "cc";
-          },
-
-          /* Click → show modal */
-          eventClick: function (info) {
-            info.jsEvent.preventDefault();
-
-            const title   = info.event.title || "Event";
-            const start   = info.event.start;
-            const dateStr = start ? start.toLocaleString(undefined, {
-              weekday:"long", day:"2-digit", month:"long", year:"numeric",
-              hour:"2-digit", minute:"2-digit"
-            }) : "";
-
-            const desc = (info.event.extendedProps || {}).description || "";
-
-            document.getElementById("eventTitle").textContent = title;
-
-            const dateLine = document.getElementById("eventDate");
-            dateLine.innerHTML = `<i class="bi bi-calendar-event"></i> <span>${dateStr}</span>`;
-
-            document.getElementById("eventDesc").textContent = desc;
-
-            const link = document.getElementById("eventLink");
-            if (info.event.url) {
-              link.classList.remove("d-none");
-              link.href = info.event.url;
-            } else {
-              link.classList.add("d-none");
-              link.href = "#";
+      // 3A. Donut Chart: AMC Types (Pastel Palette)
+      const donutOptions = {
+        chart: {
+          type: "donut",
+          height: 270,
+          fontFamily: "Plus Jakarta Sans, sans-serif",
+          toolbar: { show: false }
+        },
+        series: typeSeries.length ? typeSeries : [1],
+        labels: typeLabels.length ? typeLabels : ["No Contracts"],
+        colors: ["#818cf8", "#38bdf8", "#34d399", "#fbbf24", "#f472b6"],
+        plotOptions: {
+          pie: {
+            donut: {
+              size: "72%",
+              labels: {
+                show: true,
+                total: {
+                  show: true,
+                  label: "Total AMCs",
+                  fontSize: "14px",
+                  fontWeight: 800,
+                  color: "#1e1b4b",
+                  formatter: () => "{{ total_amcs }}"
+                }
+              }
             }
-
-            modal.show();
           }
-        });
+        },
+        stroke: { show: true, width: 2, colors: ["#ffffff"] },
+        legend: {
+          position: "bottom",
+          horizontalAlign: "center",
+          fontSize: "13px",
+          fontWeight: 700,
+          markers: { radius: 12 }
+        },
+        dataLabels: { enabled: false },
+        tooltip: {
+          theme: "dark",
+          style: {
+            fontSize: "12px",
+            fontFamily: "Plus Jakarta Sans, sans-serif"
+          },
+          y: { formatter: (val) => val + " Contracts" }
+        }
+      };
 
-        calendar.render();
-        ready = true;
-      }
+      window.donutChart = new ApexCharts(document.querySelector("#chartTypeBreakdown"), donutOptions);
+      window.donutChart.render();
 
-      toggle.addEventListener("click", () => {
-        const wasHidden = wrapper.classList.contains("d-none");
-        wrapper.classList.toggle("d-none");
+      // 3B. Area Chart: 14-Day Timeline (Pastel Indigo / Sky Gradient)
+      const timelineOptions = {
+        chart: {
+          type: "area",
+          height: 270,
+          fontFamily: "Plus Jakarta Sans, sans-serif",
+          toolbar: { show: false },
+          zoom: { enabled: false }
+        },
+        series: [{
+          name: "Scheduled Visits",
+          data: timelineSeries
+        }],
+        xaxis: {
+          categories: timelineLabels,
+          labels: {
+            style: { 
+              fontSize: "11px", 
+              fontWeight: 700,
+              colors: "#475569"
+            }
+          },
+          axisBorder: { show: true, color: "#cbd5e1" },
+          axisTicks: { show: true, color: "#cbd5e1" }
+        },
+        yaxis: {
+          min: 0,
+          forceNiceScale: true,
+          labels: {
+            formatter: (val) => Math.round(val),
+            style: {
+              fontSize: "11px",
+              fontWeight: 700,
+              colors: "#475569"
+            }
+          }
+        },
+        colors: ["#6366f1"],
+        fill: {
+          type: "gradient",
+          gradient: {
+            shadeIntensity: 1,
+            opacityFrom: 0.45,
+            opacityTo: 0.05,
+            stops: [0, 95, 100],
+            colorStops: [
+              { offset: 0, color: "#818cf8", opacity: 0.45 },
+              { offset: 100, color: "#e0e7ff", opacity: 0.05 }
+            ]
+          }
+        },
+        stroke: {
+          curve: "smooth",
+          width: 3
+        },
+        markers: {
+          size: 5,
+          colors: ["#6366f1"],
+          strokeColors: "#ffffff",
+          strokeWidth: 2,
+          hover: { size: 7 }
+        },
+        grid: {
+          borderColor: "#e2e8f0",
+          strokeDashArray: 4
+        },
+        dataLabels: { enabled: false },
+        tooltip: {
+          theme: "dark",
+          style: {
+            fontSize: "12px",
+            fontFamily: "Plus Jakarta Sans, sans-serif"
+          },
+          y: { formatter: (val) => val + " Services Planned" }
+        }
+      };
 
-        toggle.innerHTML = wasHidden
-          ? '<i class="bi bi-x-lg"></i><span>Hide Calendar</span>'
-          : '<i class="bi bi-calendar-event"></i><span>Show Calendar</span>';
+      window.timelineChart = new ApexCharts(document.querySelector("#chartServiceTimeline"), timelineOptions);
+      window.timelineChart.render();
+    });
 
-        refreshBtn.classList.toggle("d-none", !wasHidden);
+    /* ═══════════════════════════════════════════════════
+       4. TAB SWITCHER & FILTERING
+       ═══════════════════════════════════════════════════ */
+    function switchTab(tabId) {
+      const tabs = ["allTab", "expiringTab", "servicesTab", "renewalsTab"];
+      const buttons = {
+        allTab: "btnTabAll",
+        expiringTab: "btnTabExpiring",
+        servicesTab: "btnTabServices",
+        renewalsTab: "btnTabRenewals"
+      };
 
-        if (wasHidden) {
-          ensureCalendar();
-          setTimeout(() => calendar && calendar.updateSize(), 60);
+      tabs.forEach(t => {
+        const pane = document.getElementById(t);
+        const btn = document.getElementById(buttons[t]);
+        if (pane && btn) {
+          if (t === tabId) {
+            pane.classList.remove("d-none");
+            btn.classList.add("active");
+          } else {
+            pane.classList.add("d-none");
+            btn.classList.remove("active");
+          }
         }
       });
 
-      refreshBtn.addEventListener("click", () => {
-        if (calendar) calendar.refetchEvents();
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = (document.getElementById("globalExplorerSearch").value || "").trim().toLowerCase();
+      const branch = (document.getElementById("branchFilter").value || "").trim().toLowerCase();
+      const fromDate = (document.getElementById("amcFromDate") ? document.getElementById("amcFromDate").value : "").trim();
+      const toDate = (document.getElementById("amcToDate") ? document.getElementById("amcToDate").value : "").trim();
+
+      const activeTab = document.querySelector(".tab-pane-content:not(.d-none)");
+      if (!activeTab) return;
+
+      const rows = activeTab.querySelectorAll("tbody tr");
+      rows.forEach(row => {
+        const rowText = row.innerText.toLowerCase();
+        const rowBranch = (row.getAttribute("data-branch") || "").toLowerCase();
+        const rowDate = (row.getAttribute("data-date") || "").trim();
+
+        const matchesQuery = !query || rowText.includes(query);
+        const matchesBranch = !branch || rowBranch.includes(branch);
+        let matchesDate = true;
+        if (fromDate && rowDate && rowDate < fromDate) matchesDate = false;
+        if (toDate && rowDate && rowDate > toDate) matchesDate = false;
+
+        if (matchesQuery && matchesBranch && matchesDate) {
+          row.style.display = "";
+        } else {
+          row.style.display = "none";
+        }
       });
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("globalExplorerSearch");
+      if (input) {
+        input.value = "";
+      }
+      const fromD = document.getElementById("amcFromDate");
+      if (fromD) fromD.value = "";
+      const toD = document.getElementById("amcToDate");
+      if (toD) toD.value = "";
+      applyFilters();
+    }
+
+    // Keyboard shortcut '/' focuses search
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        const s = document.getElementById("globalExplorerSearch");
+        if (s) {
+          s.focus();
+          s.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    });
+
+    /* ═══════════════════════════════════════════════════
+       5. FULLCALENDAR INTEGRATION (High Visibility & Polish)
+       ═══════════════════════════════════════════════════ */
+    document.addEventListener("DOMContentLoaded", function () {
+      const calendarEl = document.getElementById("amcFullCalendar");
+      const wrapperEl  = document.getElementById("calendarWrapper");
+      const toggleBtn  = document.getElementById("btnToggleCalendar");
+      const toggleIcon = document.getElementById("calToggleIcon");
+      const toggleText = document.getElementById("calToggleText");
+      const refreshBtn = document.getElementById("btnRefreshCalendar");
+
+      const modalEl = document.getElementById("calendarEventModal");
+      const modal = new bootstrap.Modal(modalEl);
+
+      let calendar = null;
+      let activeFilter = "all";
+
+      calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: "dayGridMonth",
+        height: 680,
+        nowIndicator: true,
+        eventDisplay: "block",
+        dayMaxEventRows: 4,
+        events: "{% url 'amc:calendar_events' %}",
+
+        headerToolbar: {
+          left: "prev,next today",
+          center: "title",
+          right: "dayGridMonth,timeGridWeek,listMonth"
+        },
+
+        /* Filter events dynamically */
+        eventDidMount: function (info) {
+          const cat = (info.event.extendedProps && info.event.extendedProps.category) || "visit";
+          if (activeFilter !== "all" && cat !== activeFilter) {
+            info.el.style.display = "none";
+          } else {
+            info.el.style.display = "";
+          }
+        },
+
+        /* Click Event: Open Modal */
+        eventClick: function (info) {
+          info.jsEvent.preventDefault();
+          const props = info.event.extendedProps || {};
+
+          document.getElementById("modalEventTitle").textContent = info.event.title || "Event Details";
+          document.getElementById("modalEventType").textContent = props.type || "Service Event";
+          document.getElementById("modalEventDate").textContent = props.date || (info.event.start ? info.event.start.toLocaleDateString() : "-");
+          document.getElementById("modalEventCustomer").textContent = props.customer || "-";
+          document.getElementById("modalEventContract").textContent = props.contract || "-";
+          document.getElementById("modalEventBranch").textContent = props.branch || "-";
+
+          const linkEl = document.getElementById("modalEventLink");
+          if (info.event.url) {
+            linkEl.href = info.event.url;
+            linkEl.classList.remove("d-none");
+          } else {
+            linkEl.classList.add("d-none");
+          }
+
+          modal.show();
+        }
+      });
+
+      calendar.render();
+
+      // Toggle Calendar Visibility
+      toggleBtn.addEventListener("click", () => {
+        const isHidden = wrapperEl.style.display === "none";
+        if (isHidden) {
+          wrapperEl.style.display = "";
+          toggleIcon.className = "bi bi-eye-slash";
+          toggleText.textContent = "Hide Calendar";
+          setTimeout(() => calendar && calendar.updateSize(), 50);
+        } else {
+          wrapperEl.style.display = "none";
+          toggleIcon.className = "bi bi-eye";
+          toggleText.textContent = "Show Calendar";
+        }
+      });
+
+      // Refresh Calendar
+      refreshBtn.addEventListener("click", () => {
+        if (calendar) {
+          calendar.refetchEvents();
+          refreshBtn.classList.add("rotate-anim");
+          setTimeout(() => refreshBtn.classList.remove("rotate-anim"), 600);
+        }
+      });
+
+      // Filter Calendar Chips
+      window.filterCalendar = function (type, element) {
+        activeFilter = type;
+        document.querySelectorAll(".cal-chip").forEach(c => c.classList.remove("active"));
+        element.classList.add("active");
+        if (calendar) {
+          calendar.render();
+        }
+      };
     });
   </script>
 </body>

@@ -298,12 +298,14 @@
                                 <td class="actions">
                                     <a href="{% url 'edit_work' work.id %}" class="btn btn-edit btn-outline-info"
                                         ><i class="fa-solid fa-pen-to-square"></i></a>
+                                    {% if request.user.is_superuser or request.user.userprofile.role == 'admin' %}
                                     <form action="{% url 'delete_work' work.id %}" method="post"
                                         style="display:inline;">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-delete btn-outline-danger"
                                            ><i class="fa-solid fa-trash"></i></button>
                                     </form>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% empty %}

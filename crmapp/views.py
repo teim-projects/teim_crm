@@ -10257,6 +10257,8 @@ def sales_dashboard(request):
     branch_filter = request.GET.get('branch_name', '').strip()
     prod_filter = request.GET.get('product_name', '').strip()
     date_filter = request.GET.get('date', '').strip()
+    from_date = request.GET.get('from_date', request.GET.get('start_date', '')).strip()
+    to_date = request.GET.get('to_date', request.GET.get('end_date', '')).strip()
     subj_filter = request.GET.get('x_service_subject', '').strip()
     service_date_filter = request.GET.get('service_date', '').strip()
 
@@ -10279,28 +10281,74 @@ def sales_dashboard(request):
         invoices_qs = invoices_qs.filter(branch__branch_name__icontains=branch_filter)
         quotations_qs = quotations_qs.filter(branch__branch_name__icontains=branch_filter)
 
+    if prod_filter:
+        services_qs = services_qs.filter(selected_services__product_name__icontains=prod_filter)
+        quotations_qs = quotations_qs.filter(selected_services__product_name__icontains=prod_filter)
+
     if subj_filter:
         services_qs = services_qs.filter(service_subject__icontains=subj_filter)
         quotations_qs = quotations_qs.filter(subject__icontains=subj_filter)
 
-    if date_filter == 'today':
-        today = timezone.now().date()
+    today = timezone.now().date()
+
+    # 1. Date Range Filter (from_date / to_date)
+    if from_date or to_date:
+        if from_date and to_date:
+            leads_qs = leads_qs.filter(enquirydate__range=[from_date, to_date])
+            services_qs = services_qs.filter(service_date__range=[from_date, to_date])
+            invoices_qs = invoices_qs.filter(dated__range=[from_date, to_date])
+            quotations_qs = quotations_qs.filter(quotation_date__range=[from_date, to_date])
+        elif from_date:
+            leads_qs = leads_qs.filter(enquirydate__gte=from_date)
+            services_qs = services_qs.filter(service_date__gte=from_date)
+            invoices_qs = invoices_qs.filter(dated__gte=from_date)
+            quotations_qs = quotations_qs.filter(quotation_date__gte=from_date)
+        elif to_date:
+            leads_qs = leads_qs.filter(enquirydate__lte=to_date)
+            services_qs = services_qs.filter(service_date__lte=to_date)
+            invoices_qs = invoices_qs.filter(dated__lte=to_date)
+            quotations_qs = quotations_qs.filter(quotation_date__lte=to_date)
+    # 2. Preset Date Ranges
+    elif date_filter == 'today':
         leads_qs = leads_qs.filter(enquirydate=today)
         services_qs = services_qs.filter(service_date=today)
         invoices_qs = invoices_qs.filter(dated=today)
         quotations_qs = quotations_qs.filter(quotation_date=today)
+    elif date_filter == 'yesterday':
+        yesterday = today - datetime.timedelta(days=1)
+        leads_qs = leads_qs.filter(enquirydate=yesterday)
+        services_qs = services_qs.filter(service_date=yesterday)
+        invoices_qs = invoices_qs.filter(dated=yesterday)
+        quotations_qs = quotations_qs.filter(quotation_date=yesterday)
+    elif date_filter == 'this_week':
+        start_of_week = today - datetime.timedelta(days=today.weekday())
+        end_of_week = start_of_week + datetime.timedelta(days=6)
+        leads_qs = leads_qs.filter(enquirydate__range=[start_of_week, end_of_week])
+        services_qs = services_qs.filter(service_date__range=[start_of_week, end_of_week])
+        invoices_qs = invoices_qs.filter(dated__range=[start_of_week, end_of_week])
+        quotations_qs = quotations_qs.filter(quotation_date__range=[start_of_week, end_of_week])
     elif date_filter == 'this_month':
-        now = timezone.now()
-        leads_qs = leads_qs.filter(enquirydate__year=now.year, enquirydate__month=now.month)
-        services_qs = services_qs.filter(service_date__year=now.year, service_date__month=now.month)
-        invoices_qs = invoices_qs.filter(dated__year=now.year, dated__month=now.month)
-        quotations_qs = quotations_qs.filter(quotation_date__year=now.year, quotation_date__month=now.month)
+        leads_qs = leads_qs.filter(enquirydate__year=today.year, enquirydate__month=today.month)
+        services_qs = services_qs.filter(service_date__year=today.year, service_date__month=today.month)
+        invoices_qs = invoices_qs.filter(dated__year=today.year, dated__month=today.month)
+        quotations_qs = quotations_qs.filter(quotation_date__year=today.year, quotation_date__month=today.month)
+    elif date_filter == 'last_month':
+        first_of_this_month = today.replace(day=1)
+        last_day_of_last_month = first_of_this_month - datetime.timedelta(days=1)
+        leads_qs = leads_qs.filter(enquirydate__year=last_day_of_last_month.year, enquirydate__month=last_day_of_last_month.month)
+        services_qs = services_qs.filter(service_date__year=last_day_of_last_month.year, service_date__month=last_day_of_last_month.month)
+        invoices_qs = invoices_qs.filter(dated__year=last_day_of_last_month.year, dated__month=last_day_of_last_month.month)
+        quotations_qs = quotations_qs.filter(quotation_date__year=last_day_of_last_month.year, quotation_date__month=last_day_of_last_month.month)
     elif date_filter == 'this_year':
-        now = timezone.now()
-        leads_qs = leads_qs.filter(enquirydate__year=now.year)
-        services_qs = services_qs.filter(service_date__year=now.year)
-        invoices_qs = invoices_qs.filter(dated__year=now.year)
-        quotations_qs = quotations_qs.filter(quotation_date__year=now.year)
+        leads_qs = leads_qs.filter(enquirydate__year=today.year)
+        services_qs = services_qs.filter(service_date__year=today.year)
+        invoices_qs = invoices_qs.filter(dated__year=today.year)
+        quotations_qs = quotations_qs.filter(quotation_date__year=today.year)
+
+    if service_date_filter == 'recent':
+        services_qs = services_qs.filter(service_date__gte=today - datetime.timedelta(days=30))
+    elif service_date_filter == 'past':
+        services_qs = services_qs.filter(service_date__lt=today)
 
     # Calculate KPIs
     inv_sum = float(invoices_qs.aggregate(total=Sum('grand_total'))['total'] or 0)
@@ -10476,6 +10524,15 @@ def sales_dashboard(request):
         'seg_rev_labels': seg_rev_labels,
         'seg_rev_data': seg_rev_data,
         'seg_rev_formatted': seg_rev_formatted,
+
+        'selected_sp': sp_filter,
+        'selected_branch': branch_filter,
+        'selected_product': prod_filter,
+        'selected_date': date_filter,
+        'selected_from_date': from_date,
+        'selected_to_date': to_date,
+        'selected_subject': subj_filter,
+        'selected_service_date': service_date_filter,
     }
 
     if request.GET.get('json') == '1' or request.headers.get('x-requested-with') == 'XMLHttpRequest':

@@ -7,119 +7,1556 @@
     <title>Quotation Conversion Prediction | TEIM CRM</title>
     <link rel="stylesheet" href="{% static 'css/customer.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        body{background:#f5fffa;color:#172033;font-family:Arial,sans-serif}
-        .prediction-wrap{padding:18px 20px 34px;margin-top:100px}
-        .hero{background:linear-gradient(120deg,#172554,#4338ca);color:#fff;border-radius:14px;padding:17px 20px;margin-bottom:14px;box-shadow:0 5px 18px #1e3a8a18}
-        .hero h1{font-size:22px;font-weight:750;margin:0 0 3px}.hero p{margin:0;color:#dbeafe;font-size:13px}
-        .metric{background:#fff;border:1px solid #e5e7eb;border-radius:11px;padding:12px 14px;height:100%;box-shadow:0 2px 8px #0f172a08}
-        .metric .label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.04em}.metric .value{font-size:23px;font-weight:750;margin-top:4px;color:#172554}
-        .panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 2px 8px #0f172a08;overflow:hidden}
-        .panel-head{padding:12px 16px;border-bottom:1px solid #e5e7eb}.panel-head h2{font-size:16px;font-weight:700;margin:0}.panel-head p{font-size:11px;color:#64748b;margin:3px 0 0}
-        .table{margin:0}.table thead th{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:#64748b;background:#f8fafc;white-space:nowrap;padding:9px 10px}.table td{vertical-align:middle;font-size:12px;padding:9px 10px}
-        .prob{font-weight:750;font-size:13px;white-space:nowrap}.priority,.age-pill{display:inline-block;border-radius:18px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap}.high,.age-overdue{background:#fee2e2;color:#991b1b}.medium,.age-due{background:#fef3c7;color:#92400e}.low,.age-track{background:#dcfce7;color:#166534}
-        .notice{border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;border-radius:9px;padding:8px 11px;font-size:11px;margin-bottom:10px!important}
-        .notice.warning{border-color:#fde68a;background:#fffbeb;color:#92400e}
-        .subtle{font-size:10px;color:#64748b}.row-action{white-space:nowrap;color:#1e3a8a;font-size:11px}.row-details{font-size:11px;min-width:90px}.row-details summary{cursor:pointer;color:#3156a5;font-weight:600;white-space:nowrap}.row-details p{margin:5px 0 0;max-width:260px;white-space:normal;color:#64748b;line-height:1.4}
-        .model-meta{font-size:11px;color:#64748b;margin:0 0 10px}.footnotes{font-size:10px;color:#64748b;margin-top:9px}.footnotes details{display:inline-block}.footnotes summary{cursor:pointer;color:#52647d}
-        @media(max-width:768px){.prediction-wrap{padding:12px 8px;margin-top:85px}.hero h1{font-size:19px}.metric .value{font-size:20px}}
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 {% include 'sidebar.html' %}
-<div class="container-fluid prediction-wrap">
-    <div class="hero d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div><h1><i class="fa-solid fa-chart-line me-2"></i>Quotation Conversion Prediction</h1><p>Machine learning trained from this CRM's historical quotation and follow-up outcomes.</p></div>
-        <a href="{% url 'quotation_prediction_dashboard' %}" class="btn btn-light fw-semibold"><i class="fa-solid fa-rotate me-1"></i> Refresh data</a>
+
+<style>
+    :root {
+        --qp-bg: #f6f8fc;
+        --qp-surface: #ffffff;
+        --qp-surface-soft: #f8fafd;
+        --qp-border: #e5eaf4;
+        --qp-text: #1e293b;
+        --qp-text-secondary: #475569;
+        --qp-muted: #64748b;
+        --qp-indigo: #6366f1;
+        --qp-sky: #38bdf8;
+        --qp-mint: #34d399;
+        --qp-peach: #fb923c;
+        --qp-rose: #fb7185;
+        --qp-shadow-sm: 0 2px 8px rgba(148, 163, 184, 0.10);
+        --qp-shadow-md: 0 10px 26px rgba(148, 163, 184, 0.16);
+    }
+
+    body {
+        background: var(--qp-bg) !important;
+        color: var(--qp-text) !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    }
+
+    .qp-shell {
+        margin-top: 90px;
+        padding: 18px 24px 44px;
+        max-width: 1640px;
+        color: var(--qp-text) !important;
+    }
+
+    /* Neutralize global sidebar.html text/heading overrides cleanly inside dashboard */
+    .qp-shell h1, .qp-shell h2, .qp-shell h3, .qp-shell h4, .qp-shell p,
+    .qp-shell span, .qp-shell div, .qp-shell td, .qp-shell th, .qp-shell label {
+        -webkit-text-fill-color: currentColor;
+    }
+
+    .qp-shell h2, .qp-shell h3 {
+        background: none !important;
+        border-bottom: none !important;
+        -webkit-background-clip: border-box !important;
+        -webkit-text-fill-color: currentColor !important;
+    }
+
+    /* Light Pastel Hero Banner */
+    .qp-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 52%, #ecfdf5 100%);
+        color: var(--qp-text) !important;
+        border: 1px solid #dbeafe;
+        border-radius: 20px;
+        padding: 22px 26px;
+        margin-bottom: 18px;
+        box-shadow: var(--qp-shadow-sm);
+    }
+
+    .qp-hero::before {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -70px;
+        top: -130px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(165, 180, 252, 0.35) 0%, rgba(165, 180, 252, 0) 70%);
+        pointer-events: none;
+    }
+
+    .qp-hero::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        left: 42%;
+        bottom: -130px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(134, 239, 172, 0.30) 0%, rgba(134, 239, 172, 0) 70%);
+        pointer-events: none;
+    }
+
+    .qp-hero-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .qp-hero-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 6px;
+    }
+
+    .qp-hero-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid #e0e7ff;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.14);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        color: #6366f1 !important;
+        flex-shrink: 0;
+    }
+
+    .qp-hero h1 {
+        font-size: clamp(20px, 2vw, 26px);
+        font-weight: 800;
+        margin: 0;
+        color: #1e293b !important;
+        letter-spacing: -0.02em;
+    }
+
+    .qp-hero-sub {
+        margin: 0;
+        color: #475569 !important;
+        font-size: 13.5px;
+        max-width: 740px;
+    }
+
+    .qp-hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .qp-pastel-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid #dbeafe;
+        color: #334155 !important;
+        box-shadow: 0 1px 3px rgba(148, 163, 184, 0.10);
+    }
+
+    .qp-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .qp-dot-ready { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+    .qp-dot-wait { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22); }
+
+    .qp-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        align-items: center;
+    }
+
+    .qp-btn-soft {
+        background: rgba(255, 255, 255, 0.90);
+        color: #334155 !important;
+        border: 1px solid #dbeafe;
+        border-radius: 11px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.18s ease;
+    }
+
+    .qp-btn-soft:hover {
+        background: #ffffff;
+        border-color: #a5b4fc;
+        color: #4338ca !important;
+        transform: translateY(-1px);
+    }
+
+    .qp-btn-primary {
+        background: linear-gradient(135deg, #6366f1, #818cf8);
+        color: #ffffff !important;
+        border: 1px solid #6366f1;
+        border-radius: 11px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 6px 16px rgba(99, 102, 241, 0.24);
+        transition: all 0.18s ease;
+    }
+
+    .qp-btn-primary:hover {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: #ffffff !important;
+        transform: translateY(-1px);
+    }
+
+    /* Pastel Status Banner */
+    .qp-status-banner {
+        border: 1px solid var(--qp-border);
+        border-radius: 15px;
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        box-shadow: var(--qp-shadow-sm);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .qp-status-banner.is-warning {
+        border-color: #fde68a;
+        background: linear-gradient(90deg, #fefce8 0%, #fffbeb 55%, #ffffff 100%);
+    }
+
+    .qp-status-banner.is-ready {
+        border-color: #c7d2fe;
+        background: linear-gradient(90deg, #eef2ff 0%, #f0fdf4 65%, #ffffff 100%);
+    }
+
+    .qp-status-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--qp-text) !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .qp-status-desc {
+        font-size: 12px;
+        color: var(--qp-text-secondary) !important;
+        margin-top: 3px;
+    }
+
+    .qp-progress-wrap {
+        min-width: 240px;
+        flex: 0 1 320px;
+    }
+
+    .qp-progress-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--qp-text-secondary) !important;
+        margin-bottom: 6px;
+    }
+
+    .qp-progress-track {
+        height: 9px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .qp-progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #fbbf24, #818cf8, #6ee7b7);
+        transition: width 0.5s ease;
+    }
+
+    /* Pastel KPI Grid */
+    .qp-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    @media (max-width: 1360px) {
+        .qp-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+        .qp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .qp-shell { padding: 12px 12px 32px; margin-top: 82px; }
+    }
+    @media (max-width: 480px) {
+        .qp-kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .qp-kpi-card {
+        border-radius: 16px;
+        padding: 15px 16px;
+        box-shadow: var(--qp-shadow-sm);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        border: 1px solid var(--qp-border);
+        background: #ffffff;
+    }
+
+    .qp-kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--qp-shadow-md);
+    }
+
+    .qp-kpi-lavender { background: linear-gradient(160deg, #f5f3ff 0%, #ffffff 72%); border-color: #e9d5ff; }
+    .qp-kpi-sky      { background: linear-gradient(160deg, #f0f9ff 0%, #ffffff 72%); border-color: #bae6fd; }
+    .qp-kpi-rose     { background: linear-gradient(160deg, #fff1f2 0%, #ffffff 72%); border-color: #fecdd3; }
+    .qp-kpi-peach    { background: linear-gradient(160deg, #fffbeb 0%, #ffffff 72%); border-color: #fde68a; }
+    .qp-kpi-mint     { background: linear-gradient(160deg, #f0fdf4 0%, #ffffff 72%); border-color: #bbf7d0; }
+    .qp-kpi-peri     { background: linear-gradient(160deg, #eef2ff 0%, #ffffff 72%); border-color: #c7d2fe; }
+
+    .qp-kpi-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .qp-kpi-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--qp-muted) !important;
+    }
+
+    .qp-kpi-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+        background: #ffffff;
+        box-shadow: 0 2px 6px rgba(148, 163, 184, 0.16);
+    }
+
+    .qp-ic-lavender { color: #7c3aed !important; }
+    .qp-ic-sky      { color: #0284c7 !important; }
+    .qp-ic-rose     { color: #e11d48 !important; }
+    .qp-ic-peach    { color: #d97706 !important; }
+    .qp-ic-mint     { color: #16a34a !important; }
+    .qp-ic-peri     { color: #4f46e5 !important; }
+
+    .qp-kpi-value {
+        font-size: 25px;
+        font-weight: 800;
+        color: var(--qp-text) !important;
+        margin-top: 8px;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .qp-kpi-sub {
+        font-size: 11.5px;
+        color: var(--qp-muted) !important;
+        margin-top: 5px;
+        font-weight: 500;
+    }
+
+    /* 3-Chart Analytics Grid */
+    .qp-charts-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr 1.1fr;
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    @media (max-width: 1280px) {
+        .qp-charts-grid { grid-template-columns: 1fr 1fr; }
+        .qp-chart-wide-span { grid-column: span 2; }
+    }
+    @media (max-width: 768px) {
+        .qp-charts-grid { grid-template-columns: 1fr; }
+        .qp-chart-wide-span { grid-column: span 1; }
+    }
+
+    .qp-card {
+        background: var(--qp-surface);
+        border: 1px solid var(--qp-border);
+        border-radius: 18px;
+        box-shadow: var(--qp-shadow-sm);
+        overflow: hidden;
+    }
+
+    .qp-card-head {
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--qp-border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+    }
+
+    .qp-card-title {
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        color: var(--qp-text) !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .qp-card-subtitle {
+        font-size: 12px;
+        color: var(--qp-muted) !important;
+        margin: 3px 0 0;
+    }
+
+    .qp-chart-body {
+        padding: 16px 18px;
+        min-height: 245px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .qp-donut-split {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    @media (max-width: 520px) {
+        .qp-donut-split { flex-direction: column; }
+    }
+
+    .qp-canvas-donut {
+        position: relative;
+        width: 175px;
+        height: 175px;
+        flex-shrink: 0;
+    }
+
+    .qp-canvas-rect {
+        position: relative;
+        width: 100%;
+        height: 215px;
+    }
+
+    .qp-legend-list {
+        flex: 1;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .qp-legend-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 9px;
+        background: var(--qp-surface-soft);
+        border: 1px solid #eef2f7;
+        font-size: 11.5px;
+    }
+
+    .qp-legend-left {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--qp-text-secondary) !important;
+        font-weight: 600;
+    }
+
+    .qp-legend-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .qp-legend-right {
+        font-weight: 700;
+        color: var(--qp-text) !important;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+
+    .qp-mini-tabs {
+        display: inline-flex;
+        background: #f1f5f9;
+        padding: 3px;
+        border-radius: 9px;
+        gap: 2px;
+    }
+
+    .qp-mini-tab {
+        border: 0;
+        background: transparent;
+        color: var(--qp-muted) !important;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .qp-mini-tab.active {
+        background: #ffffff;
+        color: #4f46e5 !important;
+        box-shadow: 0 1px 3px rgba(148, 163, 184, 0.25);
+    }
+
+    /* Filter Chips & Toolbar */
+    .qp-chip-bar {
+        padding: 12px 18px 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        background: var(--qp-surface);
+    }
+
+    .qp-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--qp-border);
+        background: #f8fafd;
+        color: var(--qp-text-secondary) !important;
+        transition: all 0.15s ease;
+    }
+
+    .qp-chip:hover {
+        border-color: #c7d2fe;
+        background: #eef2ff;
+        color: #3730a3 !important;
+    }
+
+    .qp-chip.active {
+        background: #eef2ff;
+        border-color: #818cf8;
+        color: #3730a3 !important;
+        box-shadow: 0 2px 8px rgba(129, 140, 248, 0.18);
+    }
+
+    .qp-chip-count {
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #334155 !important;
+    }
+
+    .qp-chip.active .qp-chip-count {
+        background: #6366f1;
+        border-color: #6366f1;
+        color: #ffffff !important;
+    }
+
+    .qp-toolbar {
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--qp-border);
+        background: var(--qp-surface);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .qp-search-box {
+        position: relative;
+        flex: 1 1 240px;
+        max-width: 340px;
+    }
+
+    .qp-search-box i {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--qp-muted) !important;
+        font-size: 12.5px;
+    }
+
+    .qp-search-box input {
+        padding-left: 32px;
+        border-radius: 10px;
+        border-color: #dbe3f0;
+        font-size: 13px;
+        color: var(--qp-text) !important;
+    }
+
+    .qp-toolbar .form-select {
+        border-radius: 10px;
+        border-color: #dbe3f0;
+        font-size: 13px;
+        color: var(--qp-text) !important;
+        max-width: 195px;
+    }
+
+    /* Table Styling */
+    .qp-table {
+        margin: 0;
+        width: 100%;
+    }
+
+    .qp-table thead th {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--qp-muted) !important;
+        background: #f8fafd;
+        border-bottom: 1px solid var(--qp-border);
+        padding: 11px 14px;
+        white-space: nowrap;
+    }
+
+    .qp-table tbody td {
+        padding: 12px 14px;
+        vertical-align: middle;
+        font-size: 13px;
+        color: var(--qp-text) !important;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .qp-table tbody tr:hover {
+        background: #f8faff;
+    }
+
+    .qp-quote-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        color: #3730a3 !important;
+    }
+
+    .qp-version-tag {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: #eef2ff;
+        color: #4f46e5 !important;
+    }
+
+    .qp-cust-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .qp-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #e0e7ff, #fce7f3);
+        color: #4338ca !important;
+        font-size: 12px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .qp-subtext {
+        font-size: 11.5px;
+        color: var(--qp-muted) !important;
+        margin-top: 2px;
+    }
+
+    .qp-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .qp-pill-overdue   { background: #ffe4e6; color: #be123c !important; }
+    .qp-pill-due       { background: #fef3c7; color: #b45309 !important; }
+    .qp-pill-needs     { background: #ffedd5; color: #c2410c !important; }
+    .qp-pill-none      { background: #f1f5f9; color: #475569 !important; }
+    .qp-pill-scheduled { background: #dcfce7; color: #15803d !important; }
+
+    .qp-prio-high    { background: #dcfce7; color: #15803d !important; }
+    .qp-prio-medium  { background: #fef3c7; color: #b45309 !important; }
+    .qp-prio-low     { background: #ffe4e6; color: #be123c !important; }
+    .qp-prio-pending { background: #eef2ff; color: #4f46e5 !important; }
+
+    .qp-source-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        color: #0369a1 !important;
+        white-space: nowrap;
+    }
+
+    .qp-prob-wrap { min-width: 110px; }
+
+    .qp-prob-bar {
+        height: 6px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 4px;
+    }
+
+    .qp-prob-fill {
+        height: 100%;
+        border-radius: 999px;
+    }
+
+    .qp-amount {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--qp-text) !important;
+        white-space: nowrap;
+    }
+
+    .qp-action-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: #f0f9ff;
+        border: 1px solid #e0f2fe;
+        color: #0369a1 !important;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .qp-icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid var(--qp-border);
+        background: #ffffff;
+        color: var(--qp-text-secondary) !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 12px;
+        transition: all 0.15s ease;
+    }
+
+    .qp-icon-btn:hover {
+        border-color: #818cf8;
+        color: #4f46e5 !important;
+        background: #eef2ff;
+    }
+
+    .qp-details-btn {
+        border: 1px solid #dbeafe;
+        background: #f0f9ff;
+        color: #0369a1 !important;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .qp-details-btn:hover {
+        background: #e0f2fe;
+        border-color: #7dd3fc;
+    }
+
+    .qp-detail-drawer {
+        background: #f8fafd !important;
+    }
+
+    .qp-detail-box {
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid var(--qp-border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .qp-footnotes {
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--qp-muted) !important;
+    }
+
+    .qp-footnotes summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--qp-text-secondary) !important;
+    }
+</style>
+
+<div class="container-fluid qp-shell">
+    <!-- Light Pastel Hero Header -->
+    <div class="qp-hero">
+        <div class="qp-hero-content">
+            <div>
+                <div class="qp-hero-title">
+                    <span class="qp-hero-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                    <h1>Quotation Conversion Prediction</h1>
+                </div>
+                <p class="qp-hero-sub">
+                    Conversion analytics, monthly quotation pipeline trends, and follow-up priority queue built directly from live TEIM CRM records.
+                </p>
+                <div class="qp-hero-badges">
+                    <span class="qp-pastel-pill">
+                        <span class="qp-dot {% if model_ready %}qp-dot-ready{% else %}qp-dot-wait{% endif %}"></span>
+                        {% if model_ready %}ML Scoring Active{% else %}Operational Mode · {{ training_count }}/{{ training_target }} Closed Quotes{% endif %}
+                    </span>
+                    <span class="qp-pastel-pill">
+                        <i class="fa-solid fa-indian-rupee-sign text-primary"></i>
+                        Open Pipeline: ₹{{ total_pending_value|floatformat:2 }}
+                    </span>
+                    <span class="qp-pastel-pill">
+                        <i class="fa-solid fa-link text-success"></i>
+                        {{ mapped_count }} / {{ total_quotations }} Lead Matches
+                    </span>
+                </div>
+            </div>
+            <div class="qp-hero-actions">
+                <a href="{% url 'display_quotation' %}" class="qp-btn-soft">
+                    <i class="fa-solid fa-file-invoice"></i> All Quotations
+                </a>
+                <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if selected_status %}status={{ selected_status|urlencode }}&{% endif %}{% if selected_priority %}priority={{ selected_priority|urlencode }}&{% endif %}sort={{ sort_by|urlencode }}&export=csv" class="qp-btn-soft">
+                    <i class="fa-solid fa-file-csv text-success"></i> Export CSV
+                </a>
+                <a href="{% url 'quotation_prediction_dashboard' %}" class="qp-btn-primary">
+                    <i class="fa-solid fa-rotate"></i> Refresh Data
+                </a>
+            </div>
+        </div>
     </div>
 
+    <!-- Model Status Banner (only shown when ML model is active) -->
     {% if model_ready %}
-    <div class="notice"><strong>Historical model:</strong> {{ training_count }} closed quotes · {{ training_wins }} wins · {{ training_losses }} losses · Logistic Regression{% if validation.calibrated %} · calibrated scores{% else %} · raw scores{% endif %}</div>
-    {% if validation and validation.accuracy != None %}
-    <p class="model-meta">Customer-separated validation: {{ validation.accuracy }}% accuracy · {{ validation.balanced_accuracy }}% balanced accuracy · estimates only</p>
-    {% else %}
-    <p class="model-meta">Customer-separated validation is unavailable for the current label distribution.</p>
-    {% endif %}
-    {% else %}
-    <div class="notice warning"><strong>Predictions unavailable:</strong> {{ model_error }}</div>
+    <div class="qp-status-banner is-ready">
+        <div>
+            <div class="qp-status-title">
+                <i class="fa-solid fa-circle-check text-success"></i>
+                Historical Logistic Regression Model Active
+            </div>
+            <div class="qp-status-desc">
+                Trained on <strong>{{ training_count }}</strong> closed quotations ({{ training_wins }} wins · {{ training_losses }} losses) ·
+                {% if validation.calibrated %}Calibrated out-of-fold probabilities{% else %}Raw model probabilities{% endif %}
+                {% if validation and validation.accuracy != None %}
+                    · Customer-separated validation: <strong>{{ validation.accuracy }}%</strong> accuracy ({{ validation.balanced_accuracy }}% balanced)
+                {% endif %}
+            </div>
+        </div>
+        <div class="qp-progress-wrap">
+            <div class="qp-progress-meta">
+                <span>Training Readiness</span>
+                <span class="text-success">100% Ready</span>
+            </div>
+            <div class="qp-progress-track">
+                <div class="qp-progress-fill" style="width: 100%; background: linear-gradient(90deg, #86efac, #6366f1);"></div>
+            </div>
+        </div>
+    </div>
     {% endif %}
 
-    <div class="row g-2 mb-3">
-        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">All quotation records</div><div class="value">{{ total_quotations }}</div></div></div>
-        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Pending quotations</div><div class="value">{{ pending_quotations }}</div></div></div>
-        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Overdue follow-ups</div><div class="value text-danger">{{ overdue_count }}</div><div class="small text-muted">{{ followup_due_count }} due today</div></div></div>
-        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Closed training examples</div><div class="value">{{ training_count }}</div><div class="small text-muted">{{ training_wins }} wins · {{ training_losses }} losses</div></div></div>
-        <div class="col-6 col-md-4 col-xl"><div class="metric"><div class="label">Average predicted likelihood</div><div class="value">{% if average_probability != None and model_ready %}{{ average_probability }}%{% else %}—{% endif %}</div></div></div>
+    <!-- Pastel KPI Cards -->
+    <div class="qp-kpi-grid">
+        <div class="qp-kpi-card qp-kpi-lavender">
+            <div class="qp-kpi-top">
+                <span class="qp-kpi-label">All Quotations</span>
+                <span class="qp-kpi-icon qp-ic-lavender"><i class="fa-solid fa-layer-group"></i></span>
+            </div>
+            <div class="qp-kpi-value">{{ total_quotations }}</div>
+            <div class="qp-kpi-sub">{{ latest_quotations }} latest active versions</div>
+        </div>
+
+        <div class="qp-kpi-card qp-kpi-sky">
+            <div class="qp-kpi-top">
+                <span class="qp-kpi-label">Pending Pipeline</span>
+                <span class="qp-kpi-icon qp-ic-sky"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+            </div>
+            <div class="qp-kpi-value">₹{{ total_pending_value|floatformat:2 }}</div>
+            <div class="qp-kpi-sub">{{ pending_quotations }} open latest quotations</div>
+        </div>
+
+        <div class="qp-kpi-card qp-kpi-rose">
+            <div class="qp-kpi-top">
+                <span class="qp-kpi-label">Urgent Follow-ups</span>
+                <span class="qp-kpi-icon qp-ic-rose"><i class="fa-solid fa-bell"></i></span>
+            </div>
+            <div class="qp-kpi-value">{{ overdue_count|add:followup_due_count }}</div>
+            <div class="qp-kpi-sub">{{ overdue_count }} overdue · {{ followup_due_count }} due today</div>
+        </div>
+
+        <div class="qp-kpi-card qp-kpi-peach">
+            <div class="qp-kpi-top">
+                <span class="qp-kpi-label">Unscheduled</span>
+                <span class="qp-kpi-icon qp-ic-peach"><i class="fa-solid fa-calendar-plus"></i></span>
+            </div>
+            <div class="qp-kpi-value">{{ needs_schedule_count }}</div>
+            <div class="qp-kpi-sub">{{ scheduled_count }} currently scheduled</div>
+        </div>
+
+        <div class="qp-kpi-card qp-kpi-mint">
+            <div class="qp-kpi-top">
+                <span class="qp-kpi-label">Closed Training Set</span>
+                <span class="qp-kpi-icon qp-ic-mint"><i class="fa-solid fa-database"></i></span>
+            </div>
+            <div class="qp-kpi-value">{{ training_count }}</div>
+            <div class="qp-kpi-sub">{{ training_wins }} wins · {{ training_losses }} losses</div>
+        </div>
+
+        <div class="qp-kpi-card qp-kpi-peri">
+            <div class="qp-kpi-top">
+                <span class="qp-kpi-label">Avg. Win Likelihood</span>
+                <span class="qp-kpi-icon qp-ic-peri"><i class="fa-solid fa-bullseye"></i></span>
+            </div>
+            <div class="qp-kpi-value">
+                {% if average_probability != None and model_ready %}
+                    {{ average_probability }}%
+                {% else %}
+                    <span style="font-size: 16px; color: #4f46e5 !important;">Awaiting ML</span>
+                {% endif %}
+            </div>
+            <div class="qp-kpi-sub">
+                {% if model_ready %}Across pending quotes{% else %}Needs {{ training_remaining }} more closed{% endif %}
+            </div>
+        </div>
     </div>
 
-    <div class="panel">
-        <div class="panel-head d-flex flex-wrap justify-content-between align-items-center gap-2"><div><h2>Quotation follow-up priorities</h2><p>Current quotations · scheduled overdue items first</p></div><span class="small text-muted">{{ mapped_count }} lead matches</span></div>
-        <form method="get" class="d-flex flex-wrap align-items-center gap-2 p-3 border-bottom bg-light">
-            <input type="search" name="q" value="{{ search_query }}" class="form-control form-control-sm" style="max-width:260px" placeholder="Search quote or customer">
-            <select name="status" class="form-select form-select-sm" style="max-width:190px">
-                <option value="">All follow-ups</option>
+    <!-- 3 Proper Pastel Charts Grid -->
+    <div class="qp-charts-grid">
+        <!-- Chart 1: Monthly Quotation Volume & Pipeline Value -->
+        <div class="qp-card qp-chart-wide-span">
+            <div class="qp-card-head">
+                <div>
+                    <h2 class="qp-card-title"><i class="fa-solid fa-chart-area" style="color:#6366f1;"></i> Monthly Quotation Trend</h2>
+                    <p class="qp-card-subtitle">Quotation count &amp; total value (₹) across active months</p>
+                </div>
+                <span class="badge rounded-pill" style="background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;">{{ total_quotations }} Total</span>
+            </div>
+            <div class="qp-chart-body">
+                <div class="qp-canvas-rect">
+                    <canvas id="qpMonthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 2: Lead Source / Follow-up Distribution (Interactive Toggle) -->
+        <div class="qp-card">
+            <div class="qp-card-head">
+                <div>
+                    <h2 class="qp-card-title" id="qpMixTitle"><i class="fa-solid fa-chart-pie" style="color:#0284c7;"></i> Lead Source Mix</h2>
+                    <p class="qp-card-subtitle" id="qpMixSub">Pending quotations by matched lead source</p>
+                </div>
+                <div class="qp-mini-tabs">
+                    <button type="button" class="qp-mini-tab active" data-mix="source">Source</button>
+                    <button type="button" class="qp-mini-tab" data-mix="status">Follow-up</button>
+                </div>
+            </div>
+            <div class="qp-chart-body">
+                <div class="qp-donut-split">
+                    <div class="qp-canvas-donut">
+                        <canvas id="qpMixChart"></canvas>
+                    </div>
+                    <div class="qp-legend-list" id="qpMixLegend"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 3: Top Pending Quotations by Deal Value / Priority -->
+        <div class="qp-card">
+            <div class="qp-card-head">
+                <div>
+                    <h2 class="qp-card-title">
+                        <i class="fa-solid fa-ranking-star" style="color:#16a34a;"></i>
+                        {% if model_ready %}Pipeline Value by Priority{% else %}Top Open Quotations (₹){% endif %}
+                    </h2>
+                    <p class="qp-card-subtitle">
+                        {% if model_ready %}Deal value grouped by predicted conversion priority{% else %}Highest-value pending quotations requiring follow-up{% endif %}
+                    </p>
+                </div>
+                <span class="badge rounded-pill" style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;">₹{{ total_pending_value|floatformat:0 }}</span>
+            </div>
+            <div class="qp-chart-body">
+                <div class="qp-canvas-rect">
+                    <canvas id="qpTopChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Data Panel -->
+    <div class="qp-card">
+        <div class="qp-card-head">
+            <div>
+                <h2 class="qp-card-title"><i class="fa-solid fa-list-check" style="color:#6366f1;"></i> Quotation Follow-up &amp; Conversion Priorities</h2>
+                <p class="qp-card-subtitle">Latest open quotations prioritized by follow-up urgency, deal value, and conversion likelihood</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill px-3 py-2" style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;">{{ filtered_count }} result(s)</span>
+                <span class="badge rounded-pill px-3 py-2" style="background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;">₹{{ filtered_value|floatformat:2 }}</span>
+            </div>
+        </div>
+
+        <!-- Quick Status Filter Chips -->
+        <div class="qp-chip-bar">
+            <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if selected_priority %}priority={{ selected_priority|urlencode }}&{% endif %}sort={{ sort_by|urlencode }}"
+               class="qp-chip {% if not selected_status %}active{% endif %}">
+                All Open <span class="qp-chip-count">{{ pending_quotations }}</span>
+            </a>
+            <a href="?status=Overdue{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_priority %}&priority={{ selected_priority|urlencode }}{% endif %}&sort={{ sort_by|urlencode }}"
+               class="qp-chip {% if selected_status == 'Overdue' %}active{% endif %}">
+                Overdue <span class="qp-chip-count">{{ overdue_count }}</span>
+            </a>
+            <a href="?status=Due+today{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_priority %}&priority={{ selected_priority|urlencode }}{% endif %}&sort={{ sort_by|urlencode }}"
+               class="qp-chip {% if selected_status == 'Due today' %}active{% endif %}">
+                Due Today <span class="qp-chip-count">{{ followup_due_count }}</span>
+            </a>
+            <a href="?status=Needs+scheduling{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_priority %}&priority={{ selected_priority|urlencode }}{% endif %}&sort={{ sort_by|urlencode }}"
+               class="qp-chip {% if selected_status == 'Needs scheduling' %}active{% endif %}">
+                Needs Scheduling <span class="qp-chip-count">{{ needs_date_count }}</span>
+            </a>
+            <a href="?status=No+follow-up{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_priority %}&priority={{ selected_priority|urlencode }}{% endif %}&sort={{ sort_by|urlencode }}"
+               class="qp-chip {% if selected_status == 'No follow-up' %}active{% endif %}">
+                No Follow-up <span class="qp-chip-count">{{ no_followup_count }}</span>
+            </a>
+            <a href="?status=Scheduled{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_priority %}&priority={{ selected_priority|urlencode }}{% endif %}&sort={{ sort_by|urlencode }}"
+               class="qp-chip {% if selected_status == 'Scheduled' %}active{% endif %}">
+                Scheduled <span class="qp-chip-count">{{ scheduled_count }}</span>
+            </a>
+        </div>
+
+        <!-- Search & Sort Toolbar -->
+        <form method="get" class="qp-toolbar">
+            <div class="qp-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Search quote no, customer, or subject...">
+            </div>
+
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All follow-up states</option>
                 <option value="Overdue" {% if selected_status == 'Overdue' %}selected{% endif %}>Overdue</option>
                 <option value="Due today" {% if selected_status == 'Due today' %}selected{% endif %}>Due today</option>
                 <option value="Scheduled" {% if selected_status == 'Scheduled' %}selected{% endif %}>Scheduled</option>
                 <option value="Needs scheduling" {% if selected_status == 'Needs scheduling' %}selected{% endif %}>Needs scheduling</option>
                 <option value="No follow-up" {% if selected_status == 'No follow-up' %}selected{% endif %}>No follow-up</option>
             </select>
-            <button type="submit" class="btn btn-sm btn-primary">Apply</button>
-            <a href="{% url 'quotation_prediction_dashboard' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
-            <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if selected_status %}status={{ selected_status|urlencode }}&{% endif %}export=csv" class="btn btn-sm btn-outline-success ms-md-auto"><i class="fa-solid fa-file-csv me-1"></i> Export CSV</a>
-            <span class="small text-muted">{{ filtered_count }} result(s)</span>
+
+            {% if model_ready %}
+            <select name="priority" class="form-select form-select-sm">
+                <option value="">All priorities</option>
+                <option value="High" {% if selected_priority == 'High' %}selected{% endif %}>High Priority (≥70%)</option>
+                <option value="Medium" {% if selected_priority == 'Medium' %}selected{% endif %}>Medium Priority (40–69%)</option>
+                <option value="Low" {% if selected_priority == 'Low' %}selected{% endif %}>Low Priority (&lt;40%)</option>
+            </select>
+            {% endif %}
+
+            <select name="sort" class="form-select form-select-sm">
+                <option value="urgency" {% if sort_by == 'urgency' %}selected{% endif %}>Sort: Operational Urgency</option>
+                <option value="value_desc" {% if sort_by == 'value_desc' %}selected{% endif %}>Sort: Highest Value</option>
+                <option value="value_asc" {% if sort_by == 'value_asc' %}selected{% endif %}>Sort: Lowest Value</option>
+                <option value="age_desc" {% if sort_by == 'age_desc' %}selected{% endif %}>Sort: Oldest First</option>
+                {% if model_ready %}
+                <option value="prob_desc" {% if sort_by == 'prob_desc' %}selected{% endif %}>Sort: Highest Likelihood</option>
+                {% endif %}
+            </select>
+
+            <select name="per_page" class="form-select form-select-sm" style="max-width: 130px;">
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10 / page</option>
+                <option value="25" {% if per_page == 25 %}selected{% endif %}>25 / page</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50 / page</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100 / page</option>
+            </select>
+
+            <button type="submit" class="btn btn-sm px-3 fw-semibold" style="background:#6366f1;color:#fff;border-radius:9px;">
+                <i class="fa-solid fa-filter me-1"></i> Apply
+            </button>
+            <a href="{% url 'quotation_prediction_dashboard' %}" class="btn btn-sm btn-outline-secondary px-3" style="border-radius:9px;">
+                Reset
+            </a>
         </form>
+
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead><tr>
-                    <th>Quote</th><th>Customer</th><th>Date / Age</th>
-                    <th>Follow-up</th><th class="text-end">Value</th>
-                    <th>Likelihood</th><th>Priority</th><th>Next action</th><th>Details</th>
-                </tr></thead>
+            <table class="table qp-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Quote</th>
+                        <th>Customer &amp; Scope</th>
+                        <th>Source</th>
+                        <th>Date / Age</th>
+                        <th>Follow-up</th>
+                        <th class="text-end">Value</th>
+                        <th>Likelihood</th>
+                        <th>Priority</th>
+                        <th>Next Action</th>
+                        <th class="text-end">Quick Actions</th>
+                    </tr>
+                </thead>
                 <tbody>
                 {% for row in page_obj %}
                     <tr>
-                        <td class="fw-semibold">{{ row.quotation_no }}</td>
-                        <td>{{ row.customer }}</td>
-                        <td>{{ row.quotation_date|date:"d M Y" }}<div class="subtle">{{ row.age_days }}d old</div></td>
+                        <td>
+                            <div class="qp-quote-badge">
+                                <span>{{ row.quotation_no }}</span>
+                                <span class="qp-version-tag">v{{ row.version }}</span>
+                            </div>
+                            {% if row.branch_name %}
+                            <div class="qp-subtext"><i class="fa-solid fa-building-flag me-1"></i>{{ row.branch_name }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="qp-cust-cell">
+                                <span class="qp-avatar">{{ row.customer_initials }}</span>
+                                <div>
+                                    <div class="fw-semibold">{{ row.customer }}</div>
+                                    <div class="qp-subtext">{{ row.subject|default:"Pest Control Quotation"|truncatechars:40 }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="qp-source-pill">
+                                <i class="fa-solid fa-bullseye"></i> {{ row.lead_source }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="fw-medium">{{ row.quotation_date|date:"d M Y"|default:"—" }}</div>
+                            <div class="qp-subtext">{{ row.age_days }}d old</div>
+                        </td>
                         <td>
                             {% if row.followup_status == 'Overdue' %}
-                                <span class="age-pill age-overdue">Overdue</span>
+                                <span class="qp-pill qp-pill-overdue"><i class="fa-solid fa-triangle-exclamation"></i> Overdue</span>
                             {% elif row.followup_status == 'Due today' %}
-                                <span class="age-pill age-due">Due today</span>
+                                <span class="qp-pill qp-pill-due"><i class="fa-solid fa-clock"></i> Due today</span>
                             {% elif row.followup_status == 'Needs scheduling' %}
-                                <span class="age-pill age-due">Set date</span>
+                                <span class="qp-pill qp-pill-needs"><i class="fa-solid fa-calendar-xmark"></i> Set date</span>
                             {% elif row.followup_status == 'No follow-up' %}
-                                <span class="age-pill age-due">No follow-up</span>
+                                <span class="qp-pill qp-pill-none"><i class="fa-regular fa-circle-dot"></i> No follow-up</span>
                             {% else %}
-                                <span class="age-pill age-track">Scheduled</span>
+                                <span class="qp-pill qp-pill-scheduled"><i class="fa-solid fa-calendar-check"></i> Scheduled</span>
                             {% endif %}
-                            <div class="subtle">{% if row.next_followup_date %}Next {{ row.next_followup_date|date:"d M Y" }}{% elif row.last_followup_date %}Last {{ row.last_followup_date|date:"d M Y" }}{% else %}No date set{% endif %}</div>
+                            <div class="qp-subtext">
+                                {% if row.next_followup_date %}Next: {{ row.next_followup_date|date:"d M Y" }}
+                                {% elif row.last_followup_date %}Last: {{ row.last_followup_date|date:"d M Y" }}
+                                {% else %}No follow-up date{% endif %}
+                            </div>
                         </td>
-                        <td class="text-end">₹{{ row.amount|floatformat:2 }}</td>
-                        <td><span class="prob">{{ row.probability }}%</span></td>
-                        <td><span class="priority {% if row.priority == 'High' %}high{% elif row.priority == 'Medium' %}medium{% else %}low{% endif %}">{{ row.priority }}</span></td>
-                        <td class="row-action">{% if row.followup_status == 'Overdue' %}Call today{% elif row.followup_status == 'Due today' %}Call today{% elif row.followup_status == 'Needs scheduling' or row.followup_status == 'No follow-up' %}Set follow-up{% elif row.followup_status == 'Scheduled' %}Follow scheduled date{% elif row.priority == 'High' %}Confirm decision{% elif row.priority == 'Medium' %}Send reminder{% else %}Review quote{% endif %}</td>
-                        <td><details class="row-details"><summary>View</summary><p>{{ row.explanation }}</p><p><strong>Suggested:</strong> {{ row.recommendation }}</p></details></td>
+                        <td class="text-end qp-amount">₹{{ row.amount|floatformat:2 }}</td>
+                        <td>
+                            {% if row.probability != None %}
+                                <div class="qp-prob-wrap">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold">{{ row.probability }}%</span>
+                                    </div>
+                                    <div class="qp-prob-bar">
+                                        <div class="qp-prob-fill" style="width: {{ row.probability }}%; background: {% if row.probability >= 70 %}#4ade80{% elif row.probability >= 40 %}#fbbf24{% else %}#fb7185{% endif %};"></div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span class="qp-pill qp-prio-pending"><i class="fa-solid fa-hourglass-half"></i> Pending ML</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="qp-pill {% if row.priority == 'High' %}qp-prio-high{% elif row.priority == 'Medium' %}qp-prio-medium{% elif row.priority == 'Low' %}qp-prio-low{% else %}qp-prio-pending{% endif %}">
+                                {{ row.priority }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="qp-action-chip">
+                                <i class="fa-solid fa-arrow-right"></i>
+                                {% if row.followup_status == 'Overdue' or row.followup_status == 'Due today' %}Call today
+                                {% elif row.followup_status == 'Needs scheduling' or row.followup_status == 'No follow-up' %}Set follow-up
+                                {% elif row.followup_status == 'Scheduled' %}Follow scheduled date
+                                {% elif row.priority == 'High' %}Confirm decision
+                                {% elif row.priority == 'Medium' %}Send reminder
+                                {% else %}Review quote{% endif %}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <a href="{% url 'quotation_pdf' row.id %}" target="_blank" class="qp-icon-btn" title="View Quotation PDF">
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </a>
+                                <a href="{% url 'edit_quotation' row.id %}" class="qp-icon-btn" title="Edit Quotation">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <button type="button" class="qp-details-btn" onclick="toggleQpDetails('qp-detail-{{ forloop.counter }}', this)">
+                                    Details
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr id="qp-detail-{{ forloop.counter }}" class="qp-detail-drawer" style="display: none;">
+                        <td colspan="10">
+                            <div class="qp-detail-box">
+                                <div>
+                                    <div class="fw-bold mb-1" style="font-size: 12px;"><i class="fa-solid fa-magnifying-glass-chart text-primary me-1"></i> Observed CRM Context</div>
+                                    <div style="font-size: 12px; color: #475569 !important;">{{ row.explanation }}</div>
+                                </div>
+                                <div>
+                                    <div class="fw-bold mb-1" style="font-size: 12px;"><i class="fa-solid fa-lightbulb text-warning me-1"></i> Recommended Next Step</div>
+                                    <div style="font-size: 12px; color: #1e293b !important;">{{ row.recommendation }}</div>
+                                </div>
+                                <div>
+                                    <span class="badge {% if row.lead_matched %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                                        {% if row.lead_matched %}Lead Matched ({{ row.lead_segment }}){% else %}Unmatched Lead{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
                     </tr>
                 {% empty %}
-                    <tr><td colspan="9" class="text-center py-5 text-muted">{% if model_ready %}No latest pending quotations found.{% else %}No predictions to display until enough historical outcomes are available.{% endif %}</td></tr>
+                    <tr>
+                        <td colspan="10" class="text-center py-5">
+                            <div style="color: #64748b !important;">
+                                <i class="fa-regular fa-folder-open fa-2x mb-2 d-block"></i>
+                                No matching open quotations found for the current filters.
+                            </div>
+                        </td>
+                    </tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
-        {% if page_obj.paginator.num_pages > 1 %}
-        <div class="d-flex justify-content-between align-items-center p-3">
-            <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-            <div class="btn-group btn-group-sm">
-                {% if page_obj.has_previous %}<a class="btn btn-outline-primary" href="?q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
-                {% if page_obj.has_next %}<a class="btn btn-outline-primary" href="?q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}
-            </div>
+
+        {% if filtered_count > 0 %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 border-top" style="background:#fafcff;">
+            <span class="small text-muted">
+                Showing <strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong> of <strong>{{ filtered_count }}</strong> · Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+            <nav aria-label="Quotation pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                        <a class="page-link" href="{% if page_obj.has_previous %}?q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&sort={{ sort_by|urlencode }}&per_page={{ per_page }}&page={{ page_obj.previous_page_number }}{% else %}#{% endif %}">Prev</a>
+                    </li>
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if num == page_obj.number %}
+                            <li class="page-item active"><span class="page-link" style="background:#6366f1;border-color:#6366f1;">{{ num }}</span></li>
+                        {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                            <li class="page-item"><a class="page-link" href="?q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&sort={{ sort_by|urlencode }}&per_page={{ per_page }}&page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{% if page_obj.has_next %}?q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}&sort={{ sort_by|urlencode }}&per_page={{ per_page }}&page={{ page_obj.next_page_number }}{% else %}#{% endif %}">Next</a>
+                    </li>
+                </ul>
+            </nav>
         </div>
         {% endif %}
     </div>
-    <div class="footnotes"><details><summary>How are these results calculated?</summary><p>Overdue means the CRM's recorded next follow-up date is before today. Due today means that date is today. Missing dates are shown separately as No follow-up or Set date; quotation age alone never makes a task overdue. Use the filters to narrow the list, or export the filtered rows to CSV for Excel.</p><p>When enough customer groups are available, scores are calibrated using customer-separated out-of-fold predictions. Otherwise, they are raw model estimates.</p><p>Training outcomes use quotation-linked tax invoices as wins, or the latest post-quotation follow-up marked Close Win / Close Loss. Not Closed and ambiguous matches are excluded. Details show observed CRM context, not causal explanations.</p></details></div>
+
+    <div class="qp-footnotes">
+        <details>
+            <summary><i class="fa-solid fa-circle-info me-1"></i> How are these predictions &amp; analytics calculated?</summary>
+            <div class="mt-2 p-3 bg-white border rounded-3">
+                <p class="mb-1"><strong>Follow-up Classification:</strong> Overdue means the CRM's recorded next follow-up date is before today. Due today means that date is today. Missing dates are shown separately as <em>No follow-up</em> or <em>Set date</em>; quotation age alone never marks a quote overdue.</p>
+                <p class="mb-1"><strong>ML Training Threshold:</strong> The Logistic Regression model requires at least 30 closed quotations (via quotation-linked Tax Invoices or post-quotation follow-ups marked <em>Close Win</em> / <em>Close Loss</em>) with both outcomes present. Until then, real pending quotations remain visible and prioritized by operational urgency and deal value.</p>
+                <p class="mb-0"><strong>Calibration:</strong> When sufficient customer groups are available, scores are calibrated using customer-separated out-of-fold predictions.</p>
+            </div>
+        </details>
+    </div>
 </div>
+
+{{ chart_payload|json_script:"qp-chart-data" }}
+
+<script>
+function toggleQpDetails(rowId, btn) {
+    const row = document.getElementById(rowId);
+    if (!row) return;
+    const isHidden = row.style.display === 'none' || !row.style.display;
+    row.style.display = isHidden ? 'table-row' : 'none';
+    btn.textContent = isHidden ? 'Hide' : 'Details';
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const dataEl = document.getElementById('qp-chart-data');
+    if (!dataEl || typeof Chart === 'undefined') return;
+    const payload = JSON.parse(dataEl.textContent);
+
+    const pastelPalette = ['#a5b4fc', '#93c5fd', '#86efac', '#fde68a', '#fbcfe8', '#fdba74', '#c4b5fd'];
+    const statusPastels = ['#fda4af', '#fde68a', '#fdba74', '#cbd5e1', '#86efac'];
+
+    // 1. Monthly Quotation Volume & Pipeline Value (Dual-axis Bar + Smooth Line)
+    const monthlyCanvas = document.getElementById('qpMonthlyChart');
+    if (monthlyCanvas && payload.monthlyLabels.length > 0) {
+        new Chart(monthlyCanvas, {
+            type: 'bar',
+            data: {
+                labels: payload.monthlyLabels,
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Quotation Value (₹)',
+                        data: payload.monthlyValues,
+                        backgroundColor: 'rgba(147, 197, 253, 0.72)',
+                        borderColor: '#60a5fa',
+                        borderWidth: 1.5,
+                        borderRadius: 8,
+                        yAxisID: 'yValue',
+                        maxBarThickness: 38
+                    },
+                    {
+                        type: 'line',
+                        label: 'Quotation Count',
+                        data: payload.monthlyCounts,
+                        borderColor: '#818cf8',
+                        backgroundColor: 'rgba(165, 180, 252, 0.25)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#6366f1',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        tension: 0.35,
+                        fill: true,
+                        yAxisID: 'yCount'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { usePointStyle: true, boxWidth: 8, color: '#475569', font: { size: 11, weight: '600' } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                if (ctx.dataset.yAxisID === 'yValue') {
+                                    return ` Value: ₹${Number(ctx.raw).toLocaleString('en-IN')}`;
+                                }
+                                return ` Quotes: ${ctx.raw}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    yValue: {
+                        type: 'linear',
+                        position: 'left',
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: {
+                            color: '#64748b',
+                            font: { size: 11 },
+                            callback: (v) => '₹' + Number(v).toLocaleString('en-IN')
+                        }
+                    },
+                    yCount: {
+                        type: 'linear',
+                        position: 'right',
+                        beginAtZero: true,
+                        grid: { drawOnChartArea: false },
+                        ticks: { stepSize: 1, precision: 0, color: '#6366f1', font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#475569', font: { size: 11, weight: '600' } }
+                    }
+                }
+            }
+        });
+    }
+
+    // 2. Interactive Mix Doughnut (Source vs Follow-up Status)
+    const mixCanvas = document.getElementById('qpMixChart');
+    const mixLegend = document.getElementById('qpMixLegend');
+    const mixTitle = document.getElementById('qpMixTitle');
+    const mixSub = document.getElementById('qpMixSub');
+    let mixChart = null;
+
+    function renderMix(mode) {
+        const isSource = mode === 'source';
+        const labels = isSource ? payload.sourceLabels : payload.statusLabels;
+        const counts = isSource ? payload.sourceCounts : payload.statusCounts;
+        const values = isSource ? payload.sourceValues : payload.statusValues;
+        const colors = isSource ? pastelPalette : statusPastels;
+
+        if (mixTitle) {
+            mixTitle.innerHTML = isSource
+                ? '<i class="fa-solid fa-chart-pie" style="color:#0284c7;"></i> Lead Source Mix'
+                : '<i class="fa-solid fa-chart-pie" style="color:#0284c7;"></i> Follow-up Status';
+        }
+        if (mixSub) {
+            mixSub.textContent = isSource
+                ? 'Pending quotations by matched lead source'
+                : 'Pending quotations by follow-up schedule';
+        }
+
+        if (mixChart) mixChart.destroy();
+        if (mixCanvas) {
+            mixChart = new Chart(mixCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: colors,
+                        borderColor: '#ffffff',
+                        borderWidth: 2.5,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) {
+                                    const val = values[ctx.dataIndex] || 0;
+                                    return ` ${ctx.label}: ${ctx.raw} (₹${Number(val).toLocaleString('en-IN')})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        if (mixLegend) {
+            mixLegend.innerHTML = labels.map((lbl, idx) => {
+                const cnt = counts[idx] || 0;
+                const val = values[idx] || 0;
+                const bg = colors[idx % colors.length];
+                return `
+                    <div class="qp-legend-item">
+                        <span class="qp-legend-left">
+                            <span class="qp-legend-swatch" style="background:${bg};"></span>
+                            ${lbl}
+                        </span>
+                        <span class="qp-legend-right">${cnt} · ₹${Math.round(val).toLocaleString('en-IN')}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    renderMix('source');
+
+    document.querySelectorAll('.qp-mini-tab').forEach((btn) => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.qp-mini-tab').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            renderMix(this.getAttribute('data-mix'));
+        });
+    });
+
+    // 3. Top Open Quotations / Priority Breakdown Horizontal Bar Chart
+    const topCanvas = document.getElementById('qpTopChart');
+    if (topCanvas) {
+        const usePriority = payload.modelReady;
+        const labels = usePriority ? payload.secondaryLabels : payload.topQuoteLabels;
+        const values = usePriority ? payload.secondaryValues : payload.topQuoteValues;
+        const barColors = usePriority
+            ? ['#86efac', '#fde68a', '#fda4af']
+            : ['#a5b4fc', '#93c5fd', '#86efac', '#fde68a', '#fbcfe8', '#fdba74'];
+
+        new Chart(topCanvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Value (₹)',
+                    data: values,
+                    backgroundColor: barColors,
+                    borderRadius: 8,
+                    maxBarThickness: 26
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                if (usePriority) {
+                                    const cnt = payload.secondaryCounts[ctx.dataIndex] || 0;
+                                    return ` ₹${Number(ctx.raw).toLocaleString('en-IN')} (${cnt} quotes)`;
+                                }
+                                const cust = payload.topQuoteCustomers[ctx.dataIndex] || '';
+                                return ` ₹${Number(ctx.raw).toLocaleString('en-IN')} · ${cust}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: {
+                            color: '#64748b',
+                            font: { size: 11 },
+                            callback: (v) => '₹' + Number(v).toLocaleString('en-IN')
+                        }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#334155', font: { size: 11, weight: '600' } }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
 </body>
 </html>

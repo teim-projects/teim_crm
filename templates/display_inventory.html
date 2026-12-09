@@ -85,7 +85,9 @@
                 
                
                 <th>Edit</th>
+                {% if request.user.is_superuser or request.user.userprofile.role == 'admin' %}
                 <th>Delete</th>
+                {% endif %}
             </tr>
             {% for x in data %}
             <tr>
@@ -97,7 +99,9 @@
                
               
                 <td><a href="/edit_inventory/{{ x.id }}" style="color: green;">Edit</a></td>
+                {% if request.user.is_superuser or request.user.userprofile.role == 'admin' %}
                 <td><a href="/delete_inventory/{{ x.id }}" style="color: red;">Delete</a></td>
+                {% endif %}
                 
             </tr>
             {% endfor %}

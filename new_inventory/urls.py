@@ -66,6 +66,7 @@ urlpatterns = [
     path('mtn/create/',create_mtn,name="mtn_create"),
     path("mtn/<int:pk>/", mtn_detail_view, name="mtn_detail_view"),
     path("mtn/<int:pk>/edit/", mtn_edit_view, name="mtn_edit_view"),
+    path("mtn/<int:pk>/delete/", mtn_delete, name="mtn_delete"),
 
     # -----------Material Request ---------------
     path('mreq/create/', create_material_request, name="create_material_request"),
@@ -104,6 +105,11 @@ urlpatterns = [
             "delivery-challan/edit/<int:pk>/",
             dc_edit_view,
             name="dc_edit"
+        ),
+        path(
+            "delivery-challan/<int:pk>/delete/",
+            dc_delete,
+            name="dc_delete"
         ),
         
         

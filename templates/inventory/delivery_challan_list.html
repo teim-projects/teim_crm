@@ -625,7 +625,8 @@
               </a>
 
               <!-- Delete -->
-              <a href="#"
+              {% if request.user.is_superuser or request.user.userprofile.role == 'admin' %}
+              <a href="{% url 'dc_delete' dc.id %}"
                  onclick="return confirm('Are you sure you want to delete this challan?');"
                  class="action-btn btn-delete"
                  title="Delete"
@@ -633,6 +634,7 @@
                  data-bs-placement="top">
                 <i class="bi bi-trash3"></i>
               </a>
+              {% endif %}
 
               <!-- Email -->
               <a href="mailto:?subject=Delivery%20Challan%20{{ dc.dc_no }}&body=View%20your%20challan%20here:%20{{ request.build_absolute_uri }}{% url 'dc_detail_view' dc.id %}"

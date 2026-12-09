@@ -21,6 +21,8 @@ def get_inventory_dashboard_data(request):
     branch_filter = request.GET.get('branch_name', '').strip()
     prod_filter = request.GET.get('product_name', '').strip()
     date_filter = request.GET.get('created_at', request.GET.get('date', '')).strip()
+    from_date = request.GET.get('from_date', request.GET.get('start_date', '')).strip()
+    to_date = request.GET.get('to_date', request.GET.get('end_date', '')).strip()
     status_filter = request.GET.get('stock_status', '').strip()
     txn_filter = request.GET.get('transaction_type', '').strip()
 
@@ -61,10 +63,28 @@ def get_inventory_dashboard_data(request):
 
     # Apply Date Filter
     now = timezone.now().date()
-    if date_filter == 'today':
+    if from_date or to_date:
+        if from_date and to_date:
+            ledger_qs = ledger_qs.filter(transaction_date__range=[from_date, to_date])
+        elif from_date:
+            ledger_qs = ledger_qs.filter(transaction_date__gte=from_date)
+        elif to_date:
+            ledger_qs = ledger_qs.filter(transaction_date__lte=to_date)
+    elif date_filter == 'today':
         ledger_qs = ledger_qs.filter(transaction_date=now)
+    elif date_filter == 'yesterday':
+        yesterday = now - datetime.timedelta(days=1)
+        ledger_qs = ledger_qs.filter(transaction_date=yesterday)
+    elif date_filter == 'this_week':
+        start_of_week = now - datetime.timedelta(days=now.weekday())
+        end_of_week = start_of_week + datetime.timedelta(days=6)
+        ledger_qs = ledger_qs.filter(transaction_date__range=[start_of_week, end_of_week])
     elif date_filter == 'this_month':
         ledger_qs = ledger_qs.filter(transaction_date__year=now.year, transaction_date__month=now.month)
+    elif date_filter == 'last_month':
+        first_of_this_month = now.replace(day=1)
+        last_day_of_last_month = first_of_this_month - datetime.timedelta(days=1)
+        ledger_qs = ledger_qs.filter(transaction_date__year=last_day_of_last_month.year, transaction_date__month=last_day_of_last_month.month)
     elif date_filter == 'this_year':
         ledger_qs = ledger_qs.filter(transaction_date__year=now.year)
     elif date_filter and '-' in date_filter:
@@ -312,6 +332,8 @@ def get_inventory_dashboard_data(request):
         'selected_branch': branch_filter,
         'selected_product': prod_filter,
         'selected_date': date_filter,
+        'selected_from_date': from_date,
+        'selected_to_date': to_date,
         'selected_status': status_filter,
         'selected_txn': txn_filter,
 

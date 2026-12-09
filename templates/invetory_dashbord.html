@@ -168,6 +168,24 @@
             box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
         }
 
+        .filter-input-date {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-size: 12.5px;
+            color: #334155;
+            outline: none;
+            cursor: pointer;
+            height: 30px;
+            width: 130px;
+        }
+
+        .filter-input-date:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+        }
+
         .filter-reset-btn {
             background: #ffffff;
             border: 1px solid #cbd5e1;
@@ -505,12 +523,26 @@
 
                 <div class="filter-item">
                     <label><i class="fa-regular fa-calendar me-1 text-muted"></i>created_at:</label>
-                    <select class="filter-select" id="filterDate" onchange="applyFilters()">
+                    <select class="filter-select" id="filterDate" onchange="handleDatePresetChange()">
                         <option value="">- Select -</option>
                         <option value="today" {% if selected_date == 'today' %}selected{% endif %}>Today</option>
+                        <option value="yesterday" {% if selected_date == 'yesterday' %}selected{% endif %}>Yesterday</option>
+                        <option value="this_week" {% if selected_date == 'this_week' %}selected{% endif %}>This Week</option>
                         <option value="this_month" {% if selected_date == 'this_month' %}selected{% endif %}>This Month</option>
+                        <option value="last_month" {% if selected_date == 'last_month' %}selected{% endif %}>Last Month</option>
                         <option value="this_year" {% if selected_date == 'this_year' %}selected{% endif %}>This Year</option>
+                        <option value="custom" {% if selected_date == 'custom' %}selected{% endif %}>Custom Range</option>
                     </select>
+                </div>
+
+                <div class="filter-item">
+                    <label><i class="fa-regular fa-calendar me-1 text-muted"></i>From Date:</label>
+                    <input type="date" class="filter-input-date" id="filterFromDate" value="{{ selected_from_date }}" onchange="handleCustomDateChange()" />
+                </div>
+
+                <div class="filter-item">
+                    <label><i class="fa-regular fa-calendar me-1 text-muted"></i>To Date:</label>
+                    <input type="date" class="filter-input-date" id="filterToDate" value="{{ selected_to_date }}" onchange="handleCustomDateChange()" />
                 </div>
 
                 <div class="filter-item">
@@ -2004,11 +2036,82 @@
             }
         }
 
+        function formatDateYMD(d) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function handleDatePresetChange() {
+            const preset = document.getElementById('filterDate').value;
+            const fromInput = document.getElementById('filterFromDate');
+            const toInput = document.getElementById('filterToDate');
+            const now = new Date();
+
+            if (!preset || preset === 'custom') {
+                if (!preset) {
+                    fromInput.value = '';
+                    toInput.value = '';
+                }
+            } else if (preset === 'today') {
+                const todayStr = formatDateYMD(now);
+                fromInput.value = todayStr;
+                toInput.value = todayStr;
+            } else if (preset === 'yesterday') {
+                const y = new Date(now);
+                y.setDate(y.getDate() - 1);
+                const yStr = formatDateYMD(y);
+                fromInput.value = yStr;
+                toInput.value = yStr;
+            } else if (preset === 'this_week') {
+                const day = now.getDay();
+                const diffToMon = (day === 0 ? -6 : 1) - day;
+                const mon = new Date(now);
+                mon.setDate(now.getDate() + diffToMon);
+                const sun = new Date(mon);
+                sun.setDate(mon.getDate() + 6);
+                fromInput.value = formatDateYMD(mon);
+                toInput.value = formatDateYMD(sun);
+            } else if (preset === 'this_month') {
+                const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+                const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                fromInput.value = formatDateYMD(firstDay);
+                toInput.value = formatDateYMD(lastDay);
+            } else if (preset === 'last_month') {
+                const firstDay = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const lastDay = new Date(now.getFullYear(), now.getMonth(), 0);
+                fromInput.value = formatDateYMD(firstDay);
+                toInput.value = formatDateYMD(lastDay);
+            } else if (preset === 'this_year') {
+                const firstDay = new Date(now.getFullYear(), 0, 1);
+                const lastDay = new Date(now.getFullYear(), 11, 31);
+                fromInput.value = formatDateYMD(firstDay);
+                toInput.value = formatDateYMD(lastDay);
+            }
+            applyFilters();
+        }
+
+        function handleCustomDateChange() {
+            const fromVal = document.getElementById('filterFromDate').value;
+            const toVal = document.getElementById('filterToDate').value;
+            const dateSelect = document.getElementById('filterDate');
+
+            if (fromVal || toVal) {
+                dateSelect.value = 'custom';
+            } else {
+                dateSelect.value = '';
+            }
+            applyFilters();
+        }
+
         // 6. Reactive AJAX Filter Application
         function applyFilters() {
             const branch = document.getElementById('filterBranch').value;
             const prod = document.getElementById('filterProduct').value;
             const date = document.getElementById('filterDate').value;
+            const fromDate = document.getElementById('filterFromDate').value;
+            const toDate = document.getElementById('filterToDate').value;
             const status = document.getElementById('filterStockStatus').value;
             const txn = document.getElementById('filterTxnType').value;
 
@@ -2017,6 +2120,8 @@
                 branch_name: branch,
                 product_name: prod,
                 created_at: date,
+                from_date: fromDate,
+                to_date: toDate,
                 stock_status: status,
                 transaction_type: txn
             });
@@ -2148,6 +2253,8 @@
             document.getElementById('filterBranch').value = '';
             document.getElementById('filterProduct').value = '';
             document.getElementById('filterDate').value = '';
+            document.getElementById('filterFromDate').value = '';
+            document.getElementById('filterToDate').value = '';
             document.getElementById('filterStockStatus').value = '';
             document.getElementById('filterTxnType').value = '';
             document.getElementById('lowStockSearch').value = '';

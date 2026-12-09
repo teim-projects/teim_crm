@@ -8,108 +8,336 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TEIM CRM - Edit AMC Visit</title>
+    <title>Edit AMC Service Visit • TEIM CRM</title>
 
-    <link href="{% static 'css/style.css' %}" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <style>
+        /* ══════════════════════════════════════════════════════════
+           HIGH-CONTRAST & PASTEL GLASSMORPHIC DESIGN SYSTEM
+           ══════════════════════════════════════════════════════════ */
+        :root {
+            --font-main: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+            --primary: #4f46e5;
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #8b5cf6 100%);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        /* HARD OVERRIDE TO DEFEAT sidebar.html color: #F4F4F5 !important */
         body {
-            background-color: #f8f9fa;
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background-color: #f8fafc !important;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(199, 210, 254, 0.4) 0px, transparent 55%),
+                radial-gradient(at 100% 0%, rgba(186, 230, 253, 0.35) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(209, 250, 229, 0.3) 0px, transparent 55%) !important;
+            background-attachment: fixed !important;
+            font-family: var(--font-main) !important;
+            color: #0f172a !important;
         }
 
         .main {
-            padding: 1.5rem 1rem;
+            padding: 2rem 1rem 4rem;
         }
 
         .edit-card {
             max-width: 780px;
-            margin: 100px auto 40px;
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin: 60px auto 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(199, 210, 254, 0.7);
+            border-radius: 20px;
+            box-shadow: 0 20px 45px rgba(99, 102, 241, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             overflow: hidden;
+            transition: all 0.25s ease;
         }
 
+        /* HEADER */
         .card-header {
-            background: #0d6efd;
-            color: white;
-            padding: 1.5rem 2rem;
+            background: var(--primary-gradient);
+            color: #ffffff !important;
+            padding: 1.6rem 2.2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            border-bottom: none;
+            position: relative;
+        }
+
+        .card-header::after {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #818cf8, #38bdf8, #34d399, #fbbf24);
+        }
+
+        .header-title-box {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .header-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #ffffff;
+            backdrop-filter: blur(8px);
+        }
+
+        .card-header h4 {
+            color: #ffffff !important;
+            font-weight: 900;
+            font-size: 1.35rem;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .card-header p {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-size: 0.82rem;
+            margin: 0;
+            font-weight: 600;
         }
 
         .close-btn {
-            font-size: 1.8rem;
-            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
             text-decoration: none;
-            opacity: 0.9;
-            transition: opacity 0.2s;
+            transition: all 0.2s ease;
         }
-
         .close-btn:hover {
-            opacity: 1;
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(1.08);
+            color: #ffffff !important;
         }
 
-        .info-box {
-            background: #f1f5f9;
+        /* VISIT OVERVIEW / INFO BANNER (100% READABLE & CRISP) */
+        .info-card-box {
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
+            border: 1.5px solid #c7d2fe;
+            border-radius: 14px;
+            padding: 1.3rem 1.6rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.05);
+        }
+
+        .info-card-box * {
+            color: #0f172a !important; /* Forces all text inside info box to deep dark */
+        }
+
+        .info-meta-label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #4338ca !important;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+
+        .info-meta-val {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a !important;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .contract-badge {
+            background: #e0e7ff;
+            color: #3730a3 !important;
+            padding: 0.25rem 0.65rem;
             border-radius: 8px;
-            padding: 1rem 1.25rem;
-            margin-bottom: 1.5rem;
-            font-size: 0.95rem;
+            font-family: monospace;
+            font-weight: 800;
+            font-size: 0.88rem;
+            border: 1px solid #c7d2fe;
+            display: inline-block;
         }
 
+        .rescheduled-badge {
+            background: #fef3c7;
+            color: #b45309 !important;
+            padding: 0.35rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            border: 1px solid #fde68a;
+            margin-top: 0.75rem;
+        }
+
+        /* FORM CONTROLS (CRISP HIGH CONTRAST) */
         .form-label {
-            font-weight: 500;
-            color: #374151;
-            margin-bottom: 0.4rem;
+            font-weight: 800 !important;
+            color: #1e1b4b !important;
+            font-size: 0.9rem !important;
+            margin-bottom: 0.5rem !important;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
         }
 
+        .form-control {
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 12px !important;
+            padding: 0.7rem 1.1rem !important;
+            font-size: 0.92rem !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .form-control:focus {
+            background: #ffffff !important;
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 3.5px rgba(99, 102, 241, 0.15) !important;
+            color: #0f172a !important;
+        }
+
+        /* DROPDOWN FOR TECHNICIANS */
         .dropdown-toggle {
             text-align: left;
-            padding: 0.65rem 1rem;
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 12px !important;
+            padding: 0.7rem 1.1rem !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dropdown-toggle:hover, 
+        .dropdown-toggle:focus {
+            background: #f8fafc !important;
+            border-color: #6366f1 !important;
+            color: #0f172a !important;
         }
 
         .dropdown-menu {
             max-height: 320px;
             overflow-y: auto;
             width: 100%;
-            padding: 0.75rem 0;
+            padding: 0.85rem 0;
+            background: #ffffff !important;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
         }
 
         .form-check {
-            padding: 0.5rem 1.25rem;
+            padding: 0.6rem 1.4rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.15s ease;
         }
 
         .form-check:hover {
-            background-color: #f0f6ff;
+            background-color: #f1f5f9;
         }
 
+        .form-check-input {
+            width: 1.15rem;
+            height: 1.15rem;
+            margin-top: 0;
+            cursor: pointer;
+            border: 1.5px solid #94a3b8;
+        }
+
+        .form-check-input:checked {
+            background-color: #6366f1;
+            border-color: #6366f1;
+        }
+
+        .form-check-label {
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            font-size: 0.92rem;
+            cursor: pointer;
+            padding-left: 0.5rem;
+        }
+
+        /* ACTIONS */
+        .btn-cancel {
+            background: #f1f5f9;
+            color: #475569 !important;
+            border: 1.5px solid #cbd5e1;
+            padding: 0.7rem 1.8rem;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: all 0.2s ease;
+        }
+        .btn-cancel:hover {
+            background: #e2e8f0;
+            color: #0f172a !important;
+            transform: translateY(-1px);
+        }
+
+        .btn-submit {
+            background: var(--primary-gradient);
+            color: #ffffff !important;
+            border: none;
+            padding: 0.7rem 2.2rem;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.38);
+            filter: brightness(1.05);
+            color: #ffffff !important;
+        }
+
+        /* Alert Locked */
         .alert-locked {
-            margin-top: 1.5rem;
-            font-weight: 500;
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            color: #92400e !important;
+            border-radius: 12px;
+            font-weight: 700;
         }
-
-        .btn-primary, .btn-secondary {
-            padding: 0.65rem 2.2rem;
-            font-weight: 500;
-        }
-
-        @media (max-width: 576px) {
-            .edit-card {
-                margin: 80px 15px 30px;
-            }
-            .card-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 1rem;
-            }
+        .alert-locked * {
+            color: #92400e !important;
         }
     </style>
 </head>
@@ -119,60 +347,91 @@
 <div class="main">
     <div class="container">
 
-        <div class="edit-card bg-white shadow-lg">
+        <div class="edit-card">
 
-            <!-- Header -->
+            <!-- Card Header -->
             <div class="card-header">
-                <h4 class="mb-0 fw-semibold">
-                    <i class="bi bi-pencil-square me-2"></i>
-                    Edit AMC Visit
-                </h4>
-                <a href="{% url 'amc:detail' visit.amc.id %}" class="close-btn" title="Close">
-                    ×
+                <div class="header-title-box">
+                    <div class="header-icon">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <div>
+                        <h4>Edit AMC Visit</h4>
+                        <p>Modify scheduled service date, assign field technicians &amp; update visit remarks</p>
+                    </div>
+                </div>
+                <a href="{% url 'amc:detail' visit.amc.id %}" class="close-btn" title="Close & Return">
+                    <i class="bi bi-x-lg"></i>
                 </a>
             </div>
 
             <div class="card-body p-4 p-md-5">
 
-                <!-- AMC & Visit Info -->
-                <div class="info-box">
-                    <div class="mb-2">
-                        <strong>AMC:</strong> {{ visit.amc.contract_number }}
+                <!-- 100% CRISP READABLE VISIT METADATA BANNER -->
+                <div class="info-card-box">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-5">
+                            <span class="info-meta-label">Contract Number</span>
+                            <div class="info-meta-val">
+                                <span class="contract-badge">{{ visit.amc.contract_number }}</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <span class="info-meta-label">Scheduled Service Date</span>
+                            <div class="info-meta-val text-primary">
+                                <i class="bi bi-calendar2-check-fill text-primary"></i>
+                                <span>{{ visit.service_date|date:"d M Y" }}</span>
+                                <small class="text-muted fw-semibold ms-1">({{ visit.service_date|date:"l" }})</small>
+                            </div>
+                        </div>
                     </div>
-                    <div class="mb-1">
-                        <strong>Scheduled Date:</strong> {{ visit.service_date|date:"d M Y" }}
-                    </div>
+
                     {% if visit.rescheduled_from %}
-                        <div class="text-warning fw-medium">
-                            <strong>Rescheduled from:</strong> {{ visit.rescheduled_from|date:"d M Y" }}
+                        <div class="rescheduled-badge">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>Rescheduled from earlier date: {{ visit.rescheduled_from|date:"d M Y" }}</span>
                         </div>
                     {% endif %}
                 </div>
 
+                <!-- FORM -->
                 <form method="post" class="needs-validation" novalidate>
                     {% csrf_token %}
 
                     <!-- Visit Date -->
                     <div class="mb-4">
-                        <label class="form-label">Visit Date</label>
+                        <label class="form-label">
+                            <i class="bi bi-calendar3 text-primary"></i> Visit Date
+                        </label>
                         {{ form.service_date|add_class:"form-control" }}
-                        {{ form.service_date.errors }}
+                        {% if form.service_date.errors %}
+                            <div class="text-danger small fw-bold mt-1">
+                                {{ form.service_date.errors }}
+                            </div>
+                        {% endif %}
                     </div>
 
-                    <!-- Technicians Multi-Select -->
+                    <!-- Technicians Multi-Select Dropdown -->
                     <div class="mb-4">
-                        <label class="form-label">Assigned Technicians</label>
+                        <label class="form-label">
+                            <i class="bi bi-person-gear text-primary"></i> Assigned Technicians
+                        </label>
 
                         <div class="dropdown">
-                            <button class="btn btn-outline-secondary dropdown-toggle w-100"
+                            <button class="btn dropdown-toggle w-100"
                                     type="button"
+                                    id="techniciansDropdown"
                                     data-bs-toggle="dropdown"
                                     aria-expanded="false">
-                                <i class="bi bi-person-gear me-2"></i>
-                                Select / Change Technicians
+                                <span>
+                                    <i class="bi bi-people-fill me-2 text-primary"></i>
+                                    Select / Change Technicians
+                                </span>
+                                <i class="bi bi-chevron-down text-muted"></i>
                             </button>
 
-                            <ul class="dropdown-menu shadow-sm">
+                            <ul class="dropdown-menu" aria-labelledby="techniciansDropdown">
                                 {% for tech in form.fields.technicians.queryset %}
                                     <li>
                                         <div class="form-check">
@@ -182,14 +441,17 @@
                                                    value="{{ tech.id }}"
                                                    id="tech_{{ tech.id }}"
                                                    {% if tech in visit.technicians.all %}checked{% endif %}>
-                                            <label class="form-check-label ms-2" for="tech_{{ tech.id }}">
+                                            <label class="form-check-label" for="tech_{{ tech.id }}">
                                                 {{ tech.first_name }} {{ tech.last_name }}
+                                                {% if tech.contact %}
+                                                    <small class="text-muted">({{ tech.contact }})</small>
+                                                {% endif %}
                                             </label>
                                         </div>
                                     </li>
                                 {% empty %}
-                                    <li class="text-center py-3 text-muted small">
-                                        No technicians available
+                                    <li class="text-center py-3 text-muted fw-bold small">
+                                        No technicians available in directory
                                     </li>
                                 {% endfor %}
                             </ul>
@@ -198,31 +460,41 @@
 
                     <!-- Remarks -->
                     <div class="mb-4">
-                        <label class="form-label">Remarks / Work Summary</label>
+                        <label class="form-label">
+                            <i class="bi bi-chat-left-text text-primary"></i> Remarks / Work Summary
+                        </label>
                         {{ form.remarks|add_class:"form-control" }}
-                        {{ form.remarks.errors }}
+                        {% if form.remarks.errors %}
+                            <div class="text-danger small fw-bold mt-1">
+                                {{ form.remarks.errors }}
+                            </div>
+                        {% endif %}
                     </div>
 
-                    <!-- Locked Warning -->
+                    <!-- Locked Alert (if completed) -->
                     {% if visit.is_completed %}
-                        <div class="alert alert-warning alert-dismissible fade show alert-locked" role="alert">
-                            <strong>This visit is already marked as completed.</strong><br>
-                            Editing is disabled. Contact support if this needs correction.
+                        <div class="alert alert-warning alert-dismissible fade show alert-locked mt-4" role="alert">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-lock-fill fs-5"></i>
+                                <div>
+                                    <strong>This visit has been marked as completed.</strong><br>
+                                    Editing is disabled to preserve audit history.
+                                </div>
+                            </div>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     {% endif %}
 
                     <!-- Action Buttons -->
-                    <div class="d-flex justify-content-end gap-3 mt-5">
-                        <a href="{% url 'amc:detail' visit.amc.id %}"
-                           class="btn btn-outline-secondary px-5">
-                            <i class="bi bi-x-circle me-2"></i>Cancel
+                    <div class="d-flex justify-content-end align-items-center gap-3 mt-5 pt-3 border-top">
+                        <a href="{% url 'amc:detail' visit.amc.id %}" class="btn-cancel">
+                            <i class="bi bi-x-circle"></i> Cancel
                         </a>
 
                         <button type="submit"
-                                class="btn btn-primary px-5"
+                                class="btn-submit"
                                 {% if visit.is_completed %}disabled{% endif %}>
-                            <i class="bi bi-save me-2"></i>Save Changes
+                            <i class="bi bi-check2-circle"></i> Save Changes
                         </button>
                     </div>
 

@@ -88,7 +88,7 @@
 
             <div class="col-md-3">
               <label class="form-label">Date</label>
-              <input type="date" class="form-control" name="date" value="{{ mtn.transfer_date|date:'Y-m-d'|default:today_date }}">
+              <input type="date" class="form-control" name="date" value="{% if mtn.transfer_date %}{{ mtn.transfer_date|date:'Y-m-d' }}{% elif today_date %}{{ today_date }}{% else %}{% now 'Y-m-d' %}{% endif %}">
             </div>
 
             <div class="col-md-3">

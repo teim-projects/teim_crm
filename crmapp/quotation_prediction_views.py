@@ -320,7 +320,7 @@ def quotation_prediction_dashboard(request):
     ) = _build_records()
     model, calibration_model, validation, model_error = _train_model(features, labels, groups)
 
-    results = []
+    probabilities_by_index = {}
     if model and pending_rows:
         pending_features = [row["features"] for row in pending_rows]
         if calibration_model is not None:
@@ -331,78 +331,177 @@ def quotation_prediction_dashboard(request):
             probabilities = model.predict_proba(pending_features)
             classes = list(model.named_steps["classifier"].classes_)
         win_index = classes.index(1)
-        for item, probability_row in zip(pending_rows, probabilities):
-            probability = float(probability_row[win_index])
+        for idx, probability_row in enumerate(probabilities):
+            probabilities_by_index[idx] = float(probability_row[win_index])
+
+    results = []
+    for idx, item in enumerate(pending_rows):
+        quote = item["quote"]
+        customer = quote.customer
+        age_days = item["age_days"]
+        days_since = item["days_since_followup"]
+        followup_count = item["followup_count"]
+        followup_status = item["followup_status"]
+        amount = float(quote.total_price_with_gst or quote.total_price or quote.total_charges or 0)
+        if not math.isfinite(amount) or amount < 0:
+            amount = 0.0
+
+        if idx in probabilities_by_index:
+            probability = probabilities_by_index[idx]
             priority = "High" if probability >= 0.70 else "Medium" if probability >= 0.40 else "Low"
-            quote = item["quote"]
-            customer = quote.customer
             probability_pct = round(probability * 100, 1)
-            age_days = item["age_days"]
-            days_since = item["days_since_followup"]
-            followup_count = item["followup_count"]
-            followup_status = item["followup_status"]
+        else:
+            probability_pct = None
+            priority = "Pending ML"
 
-            # Plain-language signals mirror fields actually used by the model
-            # and the CRM activity log; they are context, not causal claims.
-            signals = []
-            signals.append("Lead matched" if item["lead"] else "No unambiguous lead match")
-            signals.append(f"{followup_count} follow-up(s) recorded in this quotation cycle")
-            signals.append(f"quotation age: {age_days} day(s)")
-            if days_since is None:
-                signals.append("no post-quotation follow-up recorded")
-            else:
-                signals.append(f"last follow-up: {days_since} day(s) ago")
+        # Plain-language signals mirror fields actually used by the model
+        # and the CRM activity log; they are context, not causal claims.
+        signals = []
+        signals.append("Lead matched" if item["lead"] else "No unambiguous lead match")
+        signals.append(f"{followup_count} follow-up(s) recorded in this quotation cycle")
+        signals.append(f"quotation age: {age_days} day(s)")
+        if days_since is None:
+            signals.append("no post-quotation follow-up recorded")
+        else:
+            signals.append(f"last follow-up: {days_since} day(s) ago")
 
-            if followup_status == "Overdue":
-                recommendation = "Complete the missed follow-up and record the outcome."
-            elif followup_status == "Due today":
-                recommendation = "Contact the customer today and record the outcome."
-            elif followup_status == "Needs scheduling":
-                recommendation = "Set a next follow-up date with the customer."
-            elif followup_status == "No follow-up":
-                recommendation = "Create the first follow-up and agree on a date."
-            elif followup_status == "Scheduled":
-                recommendation = "Follow up on the date already agreed with the customer."
-            elif probability_pct >= 70:
-                recommendation = "Prioritise a decision-stage call and confirm approval or purchase steps."
-            elif probability_pct >= 40:
-                recommendation = "Send a tailored reminder and resolve the customer's open questions."
-            else:
-                recommendation = "Review pricing and scope, then qualify customer interest before the next follow-up."
+        if followup_status == "Overdue":
+            recommendation = "Complete the missed follow-up and record the outcome."
+        elif followup_status == "Due today":
+            recommendation = "Contact the customer today and record the outcome."
+        elif followup_status == "Needs scheduling":
+            recommendation = "Set a next follow-up date with the customer."
+        elif followup_status == "No follow-up":
+            recommendation = "Create the first follow-up and agree on a date."
+        elif followup_status == "Scheduled":
+            recommendation = "Follow up on the date already agreed with the customer."
+        elif probability_pct is not None and probability_pct >= 70:
+            recommendation = "Prioritise a decision-stage call and confirm approval or purchase steps."
+        elif probability_pct is not None and probability_pct >= 40:
+            recommendation = "Send a tailored reminder and resolve the customer's open questions."
+        else:
+            recommendation = "Review pricing and scope, then qualify customer interest before the next follow-up."
 
-            results.append({
-                "quotation_no": quote.quotation_no or f"Q-{quote.pk}",
-                "customer": customer.fullname if customer else (quote.or_name or "Unknown customer"),
-                "amount": quote.total_price_with_gst or quote.total_price or quote.total_charges or 0,
-                "quotation_date": quote.quotation_date,
-                "probability": probability_pct,
-                "priority": priority,
-                "lead_matched": bool(item["lead"]),
-                "age_days": age_days,
-                "last_followup_date": item["last_followup_date"],
-                "next_followup_date": item["next_followup_date"],
-                "days_since_followup": days_since,
-                "followup_count": followup_count,
-                "followup_status": followup_status,
-                "explanation": "; ".join(signals) + ".",
-                "recommendation": recommendation,
-            })
-        # Bring operationally overdue records to the top, then rank by model
-        # likelihood within each follow-up state.
-        status_order = {"Overdue": 0, "Due today": 1, "Needs scheduling": 2, "No follow-up": 3, "Scheduled": 4}
+        customer_name = customer.fullname if customer else (quote.or_name or "Unknown customer")
+        initials = "".join(part[0] for part in str(customer_name).split()[:2]).upper() or "Q"
+
+        results.append({
+            "id": quote.pk,
+            "quotation_no": quote.quotation_no or f"Q-{quote.pk}",
+            "version": quote.version or 1,
+            "subject": (quote.subject or "").strip(),
+            "branch_name": quote.branch.branch_name if quote.branch else "",
+            "lead_source": (item["lead"].sourceoflead or "Direct / Unmatched") if item["lead"] else "Unmatched Lead",
+            "lead_segment": (item["lead"].customersegment or "General") if item["lead"] else "Unassigned",
+            "customer": customer_name,
+            "customer_initials": initials,
+            "amount": amount,
+            "quotation_date": quote.quotation_date,
+            "probability": probability_pct,
+            "priority": priority,
+            "lead_matched": bool(item["lead"]),
+            "age_days": age_days,
+            "last_followup_date": item["last_followup_date"],
+            "next_followup_date": item["next_followup_date"],
+            "days_since_followup": days_since,
+            "followup_count": followup_count,
+            "followup_status": followup_status,
+            "explanation": "; ".join(signals) + ".",
+            "recommendation": recommendation,
+        })
+
+    # Bring operationally overdue records to the top, then rank by model
+    # likelihood (or value when ML is awaiting training data) within each state.
+    status_order = {"Overdue": 0, "Due today": 1, "Needs scheduling": 2, "No follow-up": 3, "Scheduled": 4}
+    sort_by = request.GET.get("sort", "urgency").strip()
+    if sort_by == "value_desc":
+        results.sort(key=lambda row: (-row["amount"], status_order.get(row["followup_status"], 3)))
+    elif sort_by == "value_asc":
+        results.sort(key=lambda row: (row["amount"], status_order.get(row["followup_status"], 3)))
+    elif sort_by == "age_desc":
+        results.sort(key=lambda row: (-row["age_days"], -row["amount"]))
+    elif sort_by == "prob_desc" and model:
+        results.sort(key=lambda row: (-(row["probability"] or 0), status_order.get(row["followup_status"], 3)))
+    else:
+        sort_by = "urgency"
         results.sort(
-            key=lambda row: (status_order.get(row["followup_status"], 3), -row["probability"], row["quotation_date"] or date.min)
+            key=lambda row: (
+                status_order.get(row["followup_status"], 3),
+                -(row["probability"] if row["probability"] is not None else -1),
+                -row["amount"],
+                row["quotation_date"] or date.min,
+            )
         )
 
-    # Search and status filters apply to the visible follow-up list only.
-    allowed_statuses = {"Overdue", "Due today", "Scheduled", "Needs scheduling", "No follow-up"}
+    # Compute chart & status aggregates across all pending quotations and monthly history
+    status_keys = ["Overdue", "Due today", "Needs scheduling", "No follow-up", "Scheduled"]
+    status_counts = {key: 0 for key in status_keys}
+    status_values = {key: 0.0 for key in status_keys}
+    age_buckets = {"0–7 days": 0, "8–30 days": 0, "31–90 days": 0, "90+ days": 0}
+    age_bucket_values = {"0–7 days": 0.0, "8–30 days": 0.0, "31–90 days": 0.0, "90+ days": 0.0}
+    priority_counts = {"High": 0, "Medium": 0, "Low": 0}
+    priority_values = {"High": 0.0, "Medium": 0.0, "Low": 0.0}
+    source_counts = defaultdict(int)
+    source_values = defaultdict(float)
+
+    for r in results:
+        st = r["followup_status"]
+        if st in status_counts:
+            status_counts[st] += 1
+            status_values[st] += r["amount"]
+        age = r["age_days"]
+        if age <= 7:
+            bkey = "0–7 days"
+        elif age <= 30:
+            bkey = "8–30 days"
+        elif age <= 90:
+            bkey = "31–90 days"
+        else:
+            bkey = "90+ days"
+        age_buckets[bkey] += 1
+        age_bucket_values[bkey] += r["amount"]
+        if r["priority"] in priority_counts:
+            priority_counts[r["priority"]] += 1
+            priority_values[r["priority"]] += r["amount"]
+        src = r["lead_source"]
+        source_counts[src] += 1
+        source_values[src] += r["amount"]
+
+    monthly_map = {}
+    for q in quotes:
+        if not q.quotation_date:
+            continue
+        ym_key = q.quotation_date.strftime("%Y-%m")
+        ym_label = q.quotation_date.strftime("%b %Y")
+        amt = float(q.total_price_with_gst or q.total_price or q.total_charges or 0)
+        if not math.isfinite(amt) or amt < 0:
+            amt = 0.0
+        if ym_key not in monthly_map:
+            monthly_map[ym_key] = {"label": ym_label, "count": 0, "value": 0.0}
+        monthly_map[ym_key]["count"] += 1
+        monthly_map[ym_key]["value"] += amt
+    ordered_months = [monthly_map[k] for k in sorted(monthly_map.keys())][-12:]
+
+    ordered_sources = sorted(source_counts.keys(), key=lambda s: (-source_counts[s], s))
+    top_quotes = sorted(results, key=lambda r: (-r["amount"], r["age_days"]))[:6]
+
+    # Search, status, and priority filters apply to the visible follow-up list.
+    allowed_statuses = set(status_keys)
+    allowed_priorities = {"High", "Medium", "Low"}
     selected_status = request.GET.get("status", "").strip()
+    selected_priority = request.GET.get("priority", "").strip()
     search_query = request.GET.get("q", "").strip()
+
     filtered_results = results
     if selected_status in allowed_statuses:
         filtered_results = [
             row for row in filtered_results
             if row["followup_status"] == selected_status
+        ]
+    if selected_priority in allowed_priorities and model:
+        filtered_results = [
+            row for row in filtered_results
+            if row["priority"] == selected_priority
         ]
     if search_query:
         needle = search_query.casefold()
@@ -410,6 +509,7 @@ def quotation_prediction_dashboard(request):
             row for row in filtered_results
             if needle in str(row["quotation_no"]).casefold()
             or needle in str(row["customer"]).casefold()
+            or needle in str(row["subject"]).casefold()
         ]
 
     if request.GET.get("export") == "csv":
@@ -437,33 +537,81 @@ def quotation_prediction_dashboard(request):
                 row["age_days"], row["followup_status"],
                 row["last_followup_date"].isoformat() if row["last_followup_date"] else "",
                 row["next_followup_date"].isoformat() if row["next_followup_date"] else "",
-                row["amount"], row["probability"], row["priority"], action,
+                row["amount"],
+                row["probability"] if row["probability"] is not None else "Pending ML",
+                row["priority"], action,
             ])
         return response
 
-    page_obj = Paginator(filtered_results, 25).get_page(request.GET.get("page"))
+    try:
+        per_page = int(request.GET.get("per_page", 10))
+    except (TypeError, ValueError):
+        per_page = 10
+    if per_page not in (10, 25, 50, 100):
+        per_page = 10
+    page_obj = Paginator(filtered_results, per_page).get_page(request.GET.get("page"))
     wins = sum(labels)
     losses = len(labels) - wins
+    scored_probs = [r["probability"] for r in results if r["probability"] is not None]
+    total_pending_value = round(sum(r["amount"] for r in results), 2)
+    filtered_value = round(sum(r["amount"] for r in filtered_results), 2)
+    urgent_value = round(status_values["Overdue"] + status_values["Due today"], 2)
+
+    chart_payload = {
+        "modelReady": bool(model),
+        "monthlyLabels": [m["label"] for m in ordered_months],
+        "monthlyCounts": [m["count"] for m in ordered_months],
+        "monthlyValues": [round(m["value"], 2) for m in ordered_months],
+        "sourceLabels": ordered_sources,
+        "sourceCounts": [source_counts[s] for s in ordered_sources],
+        "sourceValues": [round(source_values[s], 2) for s in ordered_sources],
+        "topQuoteLabels": [q["quotation_no"] for q in top_quotes],
+        "topQuoteValues": [round(q["amount"], 2) for q in top_quotes],
+        "topQuoteCustomers": [q["customer"] for q in top_quotes],
+        "statusLabels": status_keys,
+        "statusCounts": [status_counts[k] for k in status_keys],
+        "statusValues": [round(status_values[k], 2) for k in status_keys],
+        "secondaryLabels": list(priority_counts.keys()) if model else list(age_buckets.keys()),
+        "secondaryCounts": list(priority_counts.values()) if model else list(age_buckets.values()),
+        "secondaryValues": (
+            [round(priority_values[k], 2) for k in priority_counts]
+            if model else [round(age_bucket_values[k], 2) for k in age_buckets]
+        ),
+    }
+
     context = {
         "page_obj": page_obj,
+        "per_page": per_page,
         "selected_status": selected_status,
+        "selected_priority": selected_priority,
         "search_query": search_query,
+        "sort_by": sort_by,
         "filtered_count": len(filtered_results),
+        "filtered_value": filtered_value,
         "total_quotations": len(quotes),
         "latest_quotations": len(pending_rows) + closed_latest_count,
         "pending_quotations": len(pending_rows),
+        "total_pending_value": total_pending_value,
+        "urgent_value": urgent_value,
         "closed_latest_count": closed_latest_count,
-        "overdue_count": sum(1 for r in results if r["followup_status"] == "Overdue"),
-        "followup_due_count": sum(1 for r in results if r["followup_status"] == "Due today"),
-        "needs_schedule_count": sum(1 for r in results if r["followup_status"] in ("Needs scheduling", "No follow-up")),
-        "scheduled_count": sum(1 for r in results if r["followup_status"] == "Scheduled"),
+        "overdue_count": status_counts["Overdue"],
+        "followup_due_count": status_counts["Due today"],
+        "needs_schedule_count": status_counts["Needs scheduling"] + status_counts["No follow-up"],
+        "no_followup_count": status_counts["No follow-up"],
+        "needs_date_count": status_counts["Needs scheduling"],
+        "scheduled_count": status_counts["Scheduled"],
+        "status_counts": status_counts,
         "training_count": len(labels),
+        "training_target": 30,
+        "training_remaining": max(0, 30 - len(labels)),
+        "training_progress_pct": min(100, round(len(labels) * 100 / 30)),
         "training_wins": wins,
         "training_losses": losses,
         "mapped_count": mapped_count,
-        "average_probability": round(sum(r["probability"] for r in results) / len(results), 1) if results else None,
+        "average_probability": round(sum(scored_probs) / len(scored_probs), 1) if scored_probs else None,
         "validation": validation,
         "model_error": model_error,
         "model_ready": bool(model),
+        "chart_payload": chart_payload,
     }
     return render(request, "quotation_prediction.html", context)

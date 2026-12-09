@@ -1,504 +1,1224 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lead Conversion Prediction | CRM</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        /*
-         * Lead Conversion dashboard styling.
-         * All selectors are scoped to this page so the shared CRM sidebar/header
-         * and other dashboard pages remain unchanged.
-         */
-        body {
-            background: #f5fffa !important;
-            color: #243047 !important;
-            overflow-x: hidden;
-        }
-
-        .lead-conversion-page {
-            width: 100%;
-            max-width: 1600px;
-            margin: 0 auto;
-            padding: 118px 28px 38px;
-            color: #243047 !important;
-            box-sizing: border-box;
-        }
-
-        .lead-conversion-page,
-        .lead-conversion-page * {
-            box-sizing: border-box;
-        }
-
-        .lead-conversion-page h1,
-        .lead-conversion-page h2,
-        .lead-conversion-page h3,
-        .lead-conversion-page h4,
-        .lead-conversion-page h5,
-        .lead-conversion-page h6,
-        .lead-conversion-page p,
-        .lead-conversion-page span,
-        .lead-conversion-page small,
-        .lead-conversion-page strong,
-        .lead-conversion-page li,
-        .lead-conversion-page td,
-        .lead-conversion-page th,
-        .lead-conversion-page label {
-            color: inherit;
-        }
-
-        .lead-page-heading {
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 18px;
-            padding: 25px 28px;
-            margin-bottom: 22px;
-            border-radius: 14px;
-            background: linear-gradient(120deg, #087db7 0%, #3156a5 55%, #6336a5 100%);
-            box-shadow: 0 7px 20px rgba(39, 83, 151, .16);
-        }
-
-        .lead-page-heading::after {
-            content: "";
-            position: absolute;
-            width: 220px;
-            height: 220px;
-            right: -65px;
-            top: -125px;
-            border-radius: 50%;
-            background: rgba(255,255,255,.09);
-            pointer-events: none;
-        }
-
-        .lead-page-heading h1 {
-            color: #fff !important;
-            font-size: clamp(22px, 2.2vw, 29px);
-            font-weight: 700;
-            line-height: 1.25;
-            margin: 0 0 6px;
-            letter-spacing: .1px;
-        }
-
-        .lead-page-heading p {
-            color: rgba(255,255,255,.88) !important;
-            font-size: 14px;
-            margin: 0;
-            line-height: 1.5;
-        }
-
-        .lead-model-badge {
-            flex: 0 0 auto;
-            position: relative;
-            z-index: 1;
-            display: inline-flex;
-            align-items: center;
-            padding: 8px 13px;
-            border: 1px solid rgba(255,255,255,.32);
-            border-radius: 30px;
-            background: rgba(255,255,255,.16);
-            color: #fff !important;
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .lead-metric {
-            height: 100%;
-            min-height: 112px;
-            padding: 19px 21px;
-            background: #fff;
-            border: 1px solid #e5edf3;
-            border-radius: 12px;
-            box-shadow: 0 3px 13px rgba(27, 55, 88, .055);
-            border-top: 3px solid #1685bd;
-        }
-
-        .lead-metric small {
-            display: block;
-            margin-bottom: 9px;
-            color: #66758a !important;
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .lead-metric strong {
-            display: block;
-            color: #172b4d !important;
-            font-size: clamp(25px, 2.4vw, 31px);
-            font-weight: 700;
-            line-height: 1.15;
-            letter-spacing: -.4px;
-        }
-
-        .lead-metric.metric-labelled { border-top-color: #6b63bd; }
-        .lead-metric.metric-likely { border-top-color: #1b9b68; }
-        .lead-metric.metric-unlikely { border-top-color: #e18a43; }
-
-        .lead-panel {
-            padding: 22px 23px;
-            margin-bottom: 20px;
-            background: #fff;
-            border: 1px solid #e5edf3;
-            border-radius: 13px;
-            box-shadow: 0 3px 15px rgba(27, 55, 88, .055);
-        }
-
-        .lead-panel-title {
-            color: #20334f !important;
-            font-size: 18px;
-            font-weight: 700;
-            margin: 0 0 5px;
-        }
-
-        .lead-muted {
-            color: #718096 !important;
-        }
-
-        .lead-filter-form {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 9px;
-            max-width: 660px;
-        }
-
-        .lead-filter-form .form-control,
-        .lead-filter-form .form-select {
-            min-height: 39px;
-            border-color: #dce4ed;
-            color: #26364d;
-            font-size: 14px;
-            border-radius: 7px;
-            box-shadow: none;
-        }
-
-        .lead-filter-form .form-control:focus,
-        .lead-filter-form .form-select:focus {
-            border-color: #1685bd;
-            box-shadow: 0 0 0 3px rgba(22,133,189,.12);
-        }
-
-        .lead-filter-form .search-field { min-width: 220px; }
-        .lead-filter-form .classification-field { min-width: 205px; }
-
-        .lead-conversion-page .btn {
-            border-radius: 7px;
-            font-size: 14px;
-            font-weight: 600;
-            min-height: 38px;
-        }
-
-        .lead-conversion-page .btn-primary {
-            background: #087fba;
-            border-color: #087fba;
-        }
-
-        .lead-conversion-page .btn-primary:hover {
-            background: #066c9f;
-            border-color: #066c9f;
-        }
-
-        .lead-table-wrap {
-            width: 100%;
-            overflow-x: auto;
-            margin-top: 17px;
-        }
-
-        .lead-conversion-page .table {
-            min-width: 900px;
-            margin-bottom: 0;
-            color: #26364d !important;
-            border-color: #e8edf2;
-        }
-
-        .lead-conversion-page .table thead th {
-            padding: 13px 12px;
-            color: #5f6f84 !important;
-            background: #f7f9fc;
-            border-bottom: 1px solid #dfe6ee;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: .045em;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        .lead-conversion-page .table tbody td {
-            padding: 14px 12px;
-            color: #26364d !important;
-            font-size: 13px;
-            vertical-align: middle;
-            border-bottom: 1px solid #edf1f5;
-        }
-
-        .lead-conversion-page .table tbody tr:hover > * {
-            background: #f7fbfe;
-        }
-
-        .lead-name {
-            color: #20334f !important;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .lead-id {
-            display: block;
-            margin-top: 3px;
-            color: #8793a3 !important;
-            font-size: 12px;
-        }
-
-        .lead-probability {
-            color: #20334f !important;
-            font-size: 14px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .lead-pill {
-            display: inline-block;
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .lead-pill.likely {
-            background: #e5f5ec;
-            color: #187346 !important;
-        }
-
-        .lead-pill.unlikely {
-            background: #fff0e7;
-            color: #a44b1a !important;
-        }
-
-        .lead-pill.unavailable {
-            background: #eef1f5;
-            color: #596579 !important;
-        }
-
-        .lead-alert {
-            border-radius: 10px;
-            border: 1px solid #f1d58b;
-            color: #775817 !important;
-            background: #fff9e9;
-            font-size: 14px;
-        }
-
-        .lead-alert strong,
-        .lead-alert span {
-            color: #775817 !important;
-        }
-
-        .lead-pagination {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-top: 15px;
-        }
-
-        .lead-notes {
-            padding: 21px 23px;
-        }
-
-        .lead-notes h2 {
-            color: #20334f !important;
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-
-        .lead-notes ul {
-            margin: 0;
-            padding-left: 20px;
-        }
-
-        .lead-notes li {
-            color: #5d6b7e !important;
-            font-size: 13px;
-            line-height: 1.65;
-            margin-bottom: 7px;
-        }
-
-        @media (max-width: 992px) {
-            .lead-conversion-page {
-                padding-left: 18px;
-                padding-right: 18px;
-            }
-            .lead-filter-form {
-                justify-content: flex-start;
-                max-width: 100%;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .lead-conversion-page {
-                padding: 108px 12px 24px;
-            }
-            .lead-page-heading {
-                align-items: flex-start;
-                flex-direction: column;
-                padding: 20px;
-            }
-            .lead-panel {
-                padding: 16px 13px;
-            }
-            .lead-filter-form,
-            .lead-filter-form .form-control,
-            .lead-filter-form .form-select {
-                width: 100%;
-            }
-            .lead-filter-form .search-field,
-            .lead-filter-form .classification-field {
-                min-width: 100%;
-            }
-        }
-    </style>
+    <title>Lead Conversion Prediction | TEIM CRM</title>
+    <link rel="stylesheet" href="{% static 'css/customer.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 {% include 'sidebar.html' %}
 
-<main class="lead-conversion-page">
-    <section class="lead-page-heading">
-        <div>
-            <h1>Lead Conversion Prediction</h1>
-        </div>
-        <span class="lead-model-badge">{{ model_status }}</span>
-    </section>
+<style>
+    :root {
+        --lc-bg: #f6f8fc;
+        --lc-surface: #ffffff;
+        --lc-surface-soft: #f8fafd;
+        --lc-border: #e5eaf4;
+        --lc-text: #1e293b;
+        --lc-text-secondary: #475569;
+        --lc-muted: #64748b;
+        --lc-shadow-sm: 0 2px 8px rgba(148, 163, 184, 0.10);
+        --lc-shadow-md: 0 10px 26px rgba(148, 163, 184, 0.16);
+    }
 
-    {% if not model_ready %}
-    <div class="alert lead-alert mb-4">
-        <strong>Predictions are not available yet.</strong>
-        <span>{{ model_status }}. The dashboard will not fabricate probabilities; add explicit Close Win / Close Loss outcomes to lead follow-ups to build a usable training set.</span>
-    </div>
-    {% endif %}
+    body {
+        background: var(--lc-bg) !important;
+        color: var(--lc-text) !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    }
 
-    <section class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
-            <div class="lead-metric">
-                <small>Total leads</small>
-                <strong>{{ total_leads }}</strong>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="lead-metric metric-labelled">
-                <small>Labelled outcomes</small>
-                <strong>{{ labelled_leads }}</strong>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="lead-metric metric-likely">
-                <small>Likely to convert</small>
-                <strong>{{ likely_count }}</strong>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="lead-metric metric-unlikely">
-                <small>Unlikely to convert</small>
-                <strong>{{ unlikely_count }}</strong>
-            </div>
-        </div>
-    </section>
+    .lc-shell {
+        margin-top: 90px;
+        padding: 18px 24px 44px;
+        max-width: 1640px;
+        color: var(--lc-text) !important;
+    }
 
-    <section class="lead-panel mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    .lc-shell h1, .lc-shell h2, .lc-shell h3, .lc-shell h4, .lc-shell p,
+    .lc-shell span, .lc-shell div, .lc-shell td, .lc-shell th, .lc-shell label {
+        -webkit-text-fill-color: currentColor;
+    }
+
+    .lc-shell h2, .lc-shell h3 {
+        background: none !important;
+        border-bottom: none !important;
+        -webkit-background-clip: border-box !important;
+        -webkit-text-fill-color: currentColor !important;
+    }
+
+    /* Light Pastel Hero */
+    .lc-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 52%, #ecfdf5 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 20px;
+        padding: 22px 26px;
+        margin-bottom: 18px;
+        box-shadow: var(--lc-shadow-sm);
+    }
+
+    .lc-hero::before {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -60px;
+        top: -120px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(165, 180, 252, 0.35) 0%, rgba(165, 180, 252, 0) 70%);
+        pointer-events: none;
+    }
+
+    .lc-hero-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .lc-hero-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 6px;
+    }
+
+    .lc-hero-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid #e0e7ff;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.14);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        color: #6366f1 !important;
+        flex-shrink: 0;
+    }
+
+    .lc-hero h1 {
+        font-size: clamp(20px, 2vw, 26px);
+        font-weight: 800;
+        margin: 0;
+        color: #1e293b !important;
+        letter-spacing: -0.02em;
+    }
+
+    .lc-hero-sub {
+        margin: 0;
+        color: #475569 !important;
+        font-size: 13.5px;
+    }
+
+    .lc-hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .lc-pastel-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid #dbeafe;
+        color: #334155 !important;
+    }
+
+    .lc-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .lc-dot-ready { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+    .lc-dot-wait { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22); }
+
+    .lc-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        align-items: center;
+    }
+
+    .lc-btn-soft {
+        background: rgba(255, 255, 255, 0.92);
+        color: #334155 !important;
+        border: 1px solid #dbeafe;
+        border-radius: 11px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.18s ease;
+    }
+
+    .lc-btn-soft:hover {
+        background: #ffffff;
+        border-color: #a5b4fc;
+        color: #4338ca !important;
+        transform: translateY(-1px);
+    }
+
+    .lc-btn-primary {
+        background: linear-gradient(135deg, #6366f1, #818cf8);
+        color: #ffffff !important;
+        border: 1px solid #6366f1;
+        border-radius: 11px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 6px 16px rgba(99, 102, 241, 0.24);
+        transition: all 0.18s ease;
+    }
+
+    .lc-btn-primary:hover {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: #ffffff !important;
+        transform: translateY(-1px);
+    }
+
+    /* Pastel KPI Grid */
+    .lc-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    @media (max-width: 1360px) {
+        .lc-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+        .lc-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .lc-shell { padding: 12px 12px 32px; margin-top: 82px; }
+    }
+    @media (max-width: 480px) {
+        .lc-kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .lc-kpi-card {
+        border-radius: 16px;
+        padding: 15px 16px;
+        box-shadow: var(--lc-shadow-sm);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        border: 1px solid var(--lc-border);
+        background: #ffffff;
+    }
+
+    .lc-kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--lc-shadow-md);
+    }
+
+    .lc-kpi-lavender { background: linear-gradient(160deg, #f5f3ff 0%, #ffffff 72%); border-color: #e9d5ff; }
+    .lc-kpi-peri     { background: linear-gradient(160deg, #eef2ff 0%, #ffffff 72%); border-color: #c7d2fe; }
+    .lc-kpi-sky      { background: linear-gradient(160deg, #f0f9ff 0%, #ffffff 72%); border-color: #bae6fd; }
+    .lc-kpi-mint     { background: linear-gradient(160deg, #f0fdf4 0%, #ffffff 72%); border-color: #bbf7d0; }
+    .lc-kpi-peach    { background: linear-gradient(160deg, #fffbeb 0%, #ffffff 72%); border-color: #fde68a; }
+    .lc-kpi-rose     { background: linear-gradient(160deg, #fff1f2 0%, #ffffff 72%); border-color: #fecdd3; }
+
+    .lc-kpi-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .lc-kpi-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--lc-muted) !important;
+    }
+
+    .lc-kpi-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+        background: #ffffff;
+        box-shadow: 0 2px 6px rgba(148, 163, 184, 0.16);
+    }
+
+    .lc-kpi-value {
+        font-size: 25px;
+        font-weight: 800;
+        color: var(--lc-text) !important;
+        margin-top: 8px;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .lc-kpi-sub {
+        font-size: 11.5px;
+        color: var(--lc-muted) !important;
+        margin-top: 5px;
+        font-weight: 500;
+    }
+
+    /* 3-Chart Grid */
+    .lc-charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr 1fr;
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    @media (max-width: 1200px) {
+        .lc-charts-grid { grid-template-columns: 1fr 1fr; }
+        .lc-chart-span { grid-column: span 2; }
+    }
+    @media (max-width: 768px) {
+        .lc-charts-grid { grid-template-columns: 1fr; }
+        .lc-chart-span { grid-column: span 1; }
+    }
+
+    .lc-card {
+        background: var(--lc-surface);
+        border: 1px solid var(--lc-border);
+        border-radius: 18px;
+        box-shadow: var(--lc-shadow-sm);
+        overflow: hidden;
+    }
+
+    .lc-card-head {
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--lc-border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+    }
+
+    .lc-card-title {
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        color: var(--lc-text) !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .lc-card-subtitle {
+        font-size: 12px;
+        color: var(--lc-muted) !important;
+        margin: 3px 0 0;
+    }
+
+    .lc-chart-body {
+        padding: 16px 18px;
+        min-height: 235px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .lc-donut-split {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    @media (max-width: 520px) {
+        .lc-donut-split { flex-direction: column; }
+    }
+
+    .lc-canvas-donut {
+        position: relative;
+        width: 170px;
+        height: 170px;
+        flex-shrink: 0;
+    }
+
+    .lc-canvas-rect {
+        position: relative;
+        width: 100%;
+        height: 205px;
+    }
+
+    .lc-legend-list {
+        flex: 1;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .lc-legend-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 9px;
+        background: var(--lc-surface-soft);
+        border: 1px solid #eef2f7;
+        font-size: 11.5px;
+    }
+
+    .lc-legend-left {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--lc-text-secondary) !important;
+        font-weight: 600;
+    }
+
+    .lc-legend-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .lc-legend-right {
+        font-weight: 700;
+        color: var(--lc-text) !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .lc-mini-tabs {
+        display: inline-flex;
+        background: #f1f5f9;
+        padding: 3px;
+        border-radius: 9px;
+        gap: 2px;
+    }
+
+    .lc-mini-tab {
+        border: 0;
+        background: transparent;
+        color: var(--lc-muted) !important;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .lc-mini-tab.active {
+        background: #ffffff;
+        color: #4f46e5 !important;
+        box-shadow: 0 1px 3px rgba(148, 163, 184, 0.25);
+    }
+
+    /* Filter Chips & Toolbar */
+    .lc-chip-bar {
+        padding: 12px 18px 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        background: var(--lc-surface);
+    }
+
+    .lc-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--lc-border);
+        background: #f8fafd;
+        color: var(--lc-text-secondary) !important;
+        transition: all 0.15s ease;
+    }
+
+    .lc-chip:hover {
+        border-color: #c7d2fe;
+        background: #eef2ff;
+        color: #3730a3 !important;
+    }
+
+    .lc-chip.active {
+        background: #eef2ff;
+        border-color: #818cf8;
+        color: #3730a3 !important;
+        box-shadow: 0 2px 8px rgba(129, 140, 248, 0.18);
+    }
+
+    .lc-chip-count {
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #334155 !important;
+    }
+
+    .lc-chip.active .lc-chip-count {
+        background: #6366f1;
+        border-color: #6366f1;
+        color: #ffffff !important;
+    }
+
+    .lc-toolbar {
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--lc-border);
+        background: var(--lc-surface);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .lc-search-box {
+        position: relative;
+        flex: 1 1 230px;
+        max-width: 320px;
+    }
+
+    .lc-search-box i {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--lc-muted) !important;
+        font-size: 12.5px;
+    }
+
+    .lc-search-box input {
+        padding-left: 32px;
+        border-radius: 10px;
+        border-color: #dbe3f0;
+        font-size: 13px;
+        color: var(--lc-text) !important;
+    }
+
+    .lc-toolbar .form-select {
+        border-radius: 10px;
+        border-color: #dbe3f0;
+        font-size: 13px;
+        color: var(--lc-text) !important;
+        max-width: 190px;
+    }
+
+    /* Table */
+    .lc-table { margin: 0; width: 100%; }
+
+    .lc-table thead th {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--lc-muted) !important;
+        background: #f8fafd;
+        border-bottom: 1px solid var(--lc-border);
+        padding: 11px 14px;
+        white-space: nowrap;
+    }
+
+    .lc-table tbody td {
+        padding: 12px 14px;
+        vertical-align: middle;
+        font-size: 13px;
+        color: var(--lc-text) !important;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .lc-table tbody tr:hover { background: #f8faff; }
+
+    .lc-cust-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .lc-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #e0e7ff, #fce7f3);
+        color: #4338ca !important;
+        font-size: 12px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .lc-subtext {
+        font-size: 11.5px;
+        color: var(--lc-muted) !important;
+        margin-top: 2px;
+    }
+
+    .lc-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .lc-source-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        color: #0369a1 !important;
+    }
+
+    .lc-stage-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #f5f3ff;
+        border: 1px solid #e9d5ff;
+        color: #6d28d9 !important;
+    }
+
+    .lc-pill-likely   { background: #dcfce7; color: #15803d !important; }
+    .lc-pill-unlikely { background: #ffe4e6; color: #be123c !important; }
+    .lc-pill-pending  { background: #eef2ff; color: #4f46e5 !important; }
+
+    .lc-out-won  { background: #dcfce7; color: #15803d !important; }
+    .lc-out-lost { background: #ffe4e6; color: #be123c !important; }
+    .lc-out-open { background: #fef3c7; color: #b45309 !important; }
+
+    .lc-prob-wrap { min-width: 110px; }
+
+    .lc-prob-bar {
+        height: 6px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 4px;
+    }
+
+    .lc-prob-fill {
+        height: 100%;
+        border-radius: 999px;
+    }
+
+    .lc-icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid var(--lc-border);
+        background: #ffffff;
+        color: var(--lc-text-secondary) !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 12px;
+        transition: all 0.15s ease;
+    }
+
+    .lc-icon-btn:hover {
+        border-color: #818cf8;
+        color: #4f46e5 !important;
+        background: #eef2ff;
+    }
+
+    .lc-details-btn {
+        border: 1px solid #dbeafe;
+        background: #f0f9ff;
+        color: #0369a1 !important;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .lc-details-btn:hover {
+        background: #e0f2fe;
+        border-color: #7dd3fc;
+    }
+
+    .lc-detail-drawer { background: #f8fafd !important; }
+
+    .lc-detail-box {
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid var(--lc-border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+    }
+</style>
+
+<div class="container-fluid lc-shell">
+    <!-- Light Pastel Hero Banner -->
+    <div class="lc-hero">
+        <div class="lc-hero-content">
             <div>
-                <h2 class="lead-panel-title">Lead-wise predictions</h2>
-                <div class="lead-muted small">Predictions are estimates, not guarantees of conversion.</div>
+                <div class="lc-hero-title">
+                    <span class="lc-hero-icon"><i class="fa-solid fa-bullseye"></i></span>
+                    <h1>Lead Conversion Prediction</h1>
+                </div>
+                <p class="lc-hero-sub">
+                    Lead pipeline analytics, source &amp; segment distribution, and conversion scoring built from live TEIM CRM enquiries and follow-ups.
+                </p>
+                <div class="lc-hero-badges">
+                    <span class="lc-pastel-pill">
+                        <span class="lc-dot {% if model_ready %}lc-dot-ready{% else %}lc-dot-wait{% endif %}"></span>
+                        {% if model_ready %}{{ model_status }} Active{% else %}Pipeline Analytics · {{ labelled_leads }}/10 Labelled{% endif %}
+                    </span>
+                    <span class="lc-pastel-pill">
+                        <i class="fa-solid fa-fire text-danger"></i>
+                        {{ hot_count }} Hot Leads
+                    </span>
+                    <span class="lc-pastel-pill">
+                        <i class="fa-solid fa-check-double text-success"></i>
+                        {{ converted_labels }} Won · {{ not_converted_labels }} Lost
+                    </span>
+                </div>
             </div>
+            <div class="lc-hero-actions">
+                <a href="{% url 'display_lead_management' %}" class="lc-btn-soft">
+                    <i class="fa-solid fa-users-viewfinder"></i> All Leads
+                </a>
+                <a href="?q={{ query|urlencode }}&classification={{ classification_filter|urlencode }}&source={{ source_filter|urlencode }}&segment={{ segment_filter|urlencode }}&sort={{ sort_by|urlencode }}&export=csv" class="lc-btn-soft">
+                    <i class="fa-solid fa-file-csv text-success"></i> Export CSV
+                </a>
+                <a href="{% url 'lead_conversion_prediction_dashboard' %}" class="lc-btn-primary">
+                    <i class="fa-solid fa-rotate"></i> Refresh Data
+                </a>
+            </div>
+        </div>
+    </div>
 
-            <form method="get" class="lead-filter-form">
-                <input class="form-control search-field" type="search" name="q"
-                       value="{{ query }}" placeholder="Search lead or source"
-                       aria-label="Search lead or source">
-
-                <select class="form-select classification-field" name="classification"
-                        aria-label="Filter by classification">
-                    <option value="">All classifications</option>
-                    <option value="Likely to Convert" {% if classification_filter == 'Likely to Convert' %}selected{% endif %}>Likely to Convert</option>
-                    <option value="Unlikely to Convert" {% if classification_filter == 'Unlikely to Convert' %}selected{% endif %}>Unlikely to Convert</option>
-                    <option value="Insufficient training data" {% if classification_filter == 'Insufficient training data' %}selected{% endif %}>Insufficient training data</option>
-                </select>
-
-                <button class="btn btn-primary px-3" type="submit">Apply</button>
-                <a class="btn btn-outline-secondary px-3 d-inline-flex align-items-center"
-                   href="{% url 'lead_conversion_prediction_dashboard' %}">Reset</a>
-            </form>
+    <!-- 6 Pastel KPI Cards -->
+    <div class="lc-kpi-grid">
+        <div class="lc-kpi-card lc-kpi-lavender">
+            <div class="lc-kpi-top">
+                <span class="lc-kpi-label">Total Leads</span>
+                <span class="lc-kpi-icon" style="color:#7c3aed;"><i class="fa-solid fa-user-plus"></i></span>
+            </div>
+            <div class="lc-kpi-value">{{ total_leads }}</div>
+            <div class="lc-kpi-sub">{{ hot_count }} marked Hot</div>
         </div>
 
-        <div class="lead-table-wrap">
-            <table class="table table-hover align-middle">
+        <div class="lc-kpi-card lc-kpi-peri">
+            <div class="lc-kpi-top">
+                <span class="lc-kpi-label">Labelled Outcomes</span>
+                <span class="lc-kpi-icon" style="color:#4f46e5;"><i class="fa-solid fa-tags"></i></span>
+            </div>
+            <div class="lc-kpi-value">{{ labelled_leads }}</div>
+            <div class="lc-kpi-sub">{{ converted_labels }} won · {{ not_converted_labels }} lost</div>
+        </div>
+
+        <div class="lc-kpi-card lc-kpi-sky">
+            <div class="lc-kpi-top">
+                <span class="lc-kpi-label">Open Pipeline</span>
+                <span class="lc-kpi-icon" style="color:#0284c7;"><i class="fa-solid fa-hourglass-half"></i></span>
+            </div>
+            <div class="lc-kpi-value">{{ open_leads }}</div>
+            <div class="lc-kpi-sub">Awaiting final outcome</div>
+        </div>
+
+        <div class="lc-kpi-card lc-kpi-mint">
+            <div class="lc-kpi-top">
+                <span class="lc-kpi-label">Likely to Convert</span>
+                <span class="lc-kpi-icon" style="color:#16a34a;"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+            <div class="lc-kpi-value">{{ likely_count }}</div>
+            <div class="lc-kpi-sub">{% if model_ready %}Score ≥ 50%{% else %}Active at ≥10 outcomes{% endif %}</div>
+        </div>
+
+        <div class="lc-kpi-card lc-kpi-peach">
+            <div class="lc-kpi-top">
+                <span class="lc-kpi-label">Unlikely to Convert</span>
+                <span class="lc-kpi-icon" style="color:#d97706;"><i class="fa-solid fa-triangle-exclamation"></i></span>
+            </div>
+            <div class="lc-kpi-value">{{ unlikely_count }}</div>
+            <div class="lc-kpi-sub">{% if model_ready %}Score &lt; 50%{% else %}Needs follow-up review{% endif %}</div>
+        </div>
+
+        <div class="lc-kpi-card lc-kpi-rose">
+            <div class="lc-kpi-top">
+                <span class="lc-kpi-label">Active Sources</span>
+                <span class="lc-kpi-icon" style="color:#e11d48;"><i class="fa-solid fa-share-nodes"></i></span>
+            </div>
+            <div class="lc-kpi-value">{{ available_sources|length }}</div>
+            <div class="lc-kpi-sub">{{ available_segments|length }} customer segments</div>
+        </div>
+    </div>
+
+    <!-- 3 Proper Interactive Pastel Charts -->
+    <div class="lc-charts-grid">
+        <!-- Chart 1: Outcome Status Breakdown -->
+        <div class="lc-card">
+            <div class="lc-card-head">
+                <div>
+                    <h2 class="lc-card-title"><i class="fa-solid fa-chart-pie" style="color:#16a34a;"></i> Lead Outcome Funnel</h2>
+                    <p class="lc-card-subtitle">Converted vs Not Converted vs Open leads</p>
+                </div>
+                <span class="badge rounded-pill" style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;">{{ total_leads }} Leads</span>
+            </div>
+            <div class="lc-chart-body">
+                <div class="lc-donut-split">
+                    <div class="lc-canvas-donut">
+                        <canvas id="lcOutcomeChart"></canvas>
+                    </div>
+                    <div class="lc-legend-list" id="lcOutcomeLegend"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 2: Source / Segment Interactive Mix -->
+        <div class="lc-card">
+            <div class="lc-card-head">
+                <div>
+                    <h2 class="lc-card-title" id="lcMixTitle"><i class="fa-solid fa-chart-donut" style="color:#6366f1;"></i> Lead Source Mix</h2>
+                    <p class="lc-card-subtitle" id="lcMixSub">Distribution across acquisition channels</p>
+                </div>
+                <div class="lc-mini-tabs">
+                    <button type="button" class="lc-mini-tab active" data-mix="source">Source</button>
+                    <button type="button" class="lc-mini-tab" data-mix="segment">Segment</button>
+                </div>
+            </div>
+            <div class="lc-chart-body">
+                <div class="lc-donut-split">
+                    <div class="lc-canvas-donut">
+                        <canvas id="lcMixChart"></canvas>
+                    </div>
+                    <div class="lc-legend-list" id="lcMixLegend"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 3: Leads by Stage -->
+        <div class="lc-card lc-chart-span">
+            <div class="lc-card-head">
+                <div>
+                    <h2 class="lc-card-title"><i class="fa-solid fa-chart-column" style="color:#0284c7;"></i> Leads by Pipeline Stage</h2>
+                    <p class="lc-card-subtitle">Count of leads across follow-up stages</p>
+                </div>
+                <span class="badge rounded-pill" style="background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;">Live Stages</span>
+            </div>
+            <div class="lc-chart-body">
+                <div class="lc-canvas-rect">
+                    <canvas id="lcStageChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Lead Table Panel -->
+    <div class="lc-card">
+        <div class="lc-card-head">
+            <div>
+                <h2 class="lc-card-title"><i class="fa-solid fa-list-check" style="color:#6366f1;"></i> Lead-wise Predictions &amp; Pipeline Status</h2>
+                <p class="lc-card-subtitle">Predictions are estimates based on recorded CRM lead &amp; follow-up signals</p>
+            </div>
+            <span class="badge rounded-pill px-3 py-2" style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;">{{ filtered_count }} result(s)</span>
+        </div>
+
+        <!-- Quick Source Filter Chips -->
+        <div class="lc-chip-bar">
+            <a href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if segment_filter %}segment={{ segment_filter|urlencode }}&{% endif %}sort={{ sort_by|urlencode }}"
+               class="lc-chip {% if not source_filter %}active{% endif %}">
+                All Sources <span class="lc-chip-count">{{ total_leads }}</span>
+            </a>
+            {% for src in available_sources %}
+            <a href="?source={{ src|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if segment_filter %}&segment={{ segment_filter|urlencode }}{% endif %}&sort={{ sort_by|urlencode }}"
+               class="lc-chip {% if source_filter == src %}active{% endif %}">
+                {{ src }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Toolbar -->
+        <form method="get" class="lc-toolbar">
+            <div class="lc-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input class="form-control form-control-sm" type="search" name="q" value="{{ query }}" placeholder="Search lead name, source, or segment...">
+            </div>
+
+            <select class="form-select form-select-sm" name="source">
+                <option value="">All sources</option>
+                {% for src in available_sources %}
+                <option value="{{ src }}" {% if source_filter == src %}selected{% endif %}>{{ src }}</option>
+                {% endfor %}
+            </select>
+
+            <select class="form-select form-select-sm" name="segment">
+                <option value="">All segments</option>
+                {% for seg in available_segments %}
+                <option value="{{ seg }}" {% if segment_filter == seg %}selected{% endif %}>{{ seg }}</option>
+                {% endfor %}
+            </select>
+
+            {% if model_ready %}
+            <select class="form-select form-select-sm" name="classification">
+                <option value="">All classifications</option>
+                <option value="Likely to Convert" {% if classification_filter == 'Likely to Convert' %}selected{% endif %}>Likely to Convert</option>
+                <option value="Unlikely to Convert" {% if classification_filter == 'Unlikely to Convert' %}selected{% endif %}>Unlikely to Convert</option>
+            </select>
+            {% endif %}
+
+            <select class="form-select form-select-sm" name="sort">
+                <option value="recent" {% if sort_by == 'recent' %}selected{% endif %}>Sort: Most Recent</option>
+                <option value="stage_desc" {% if sort_by == 'stage_desc' %}selected{% endif %}>Sort: Highest Stage</option>
+                {% if model_ready %}
+                <option value="prob_desc" {% if sort_by == 'prob_desc' %}selected{% endif %}>Sort: Highest Probability</option>
+                {% endif %}
+            </select>
+
+            <select class="form-select form-select-sm" name="per_page" style="max-width: 130px;">
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10 / page</option>
+                <option value="25" {% if per_page == 25 %}selected{% endif %}>25 / page</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50 / page</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100 / page</option>
+            </select>
+
+            <button class="btn btn-sm px-3 fw-semibold" type="submit" style="background:#6366f1;color:#fff;border-radius:9px;">
+                <i class="fa-solid fa-filter me-1"></i> Apply
+            </button>
+            <a class="btn btn-outline-secondary btn-sm px-3" href="{% url 'lead_conversion_prediction_dashboard' %}" style="border-radius:9px;">Reset</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table lc-table align-middle mb-0">
                 <thead>
                     <tr>
                         <th>Lead</th>
                         <th>Source</th>
                         <th>Segment</th>
                         <th>Stage</th>
-                        <th>Enquiry date</th>
-                        <th>Conversion probability</th>
+                        <th>Enquiry Date</th>
+                        <th>Outcome</th>
+                        <th>Conversion Probability</th>
                         <th>Classification</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                 {% for item in page_obj %}
                     <tr>
                         <td>
-                            <span class="lead-name">{{ item.lead.customername|default:'Unnamed lead' }}</span>
-                            <span class="lead-id">Lead #{{ item.lead.pk }}</span>
+                            <div class="lc-cust-cell">
+                                <span class="lc-avatar">{{ item.initials }}</span>
+                                <div>
+                                    <div class="fw-semibold">{{ item.lead.customername|default:'Unnamed lead' }}</div>
+                                    <div class="lc-subtext">Lead #{{ item.lead.pk }}{% if item.lead.typeoflead %} · {{ item.lead.typeoflead }}{% endif %}</div>
+                                </div>
+                            </div>
                         </td>
-                        <td>{{ item.lead.sourceoflead|default:'—' }}</td>
+                        <td>
+                            <span class="lc-source-pill">
+                                <i class="fa-solid fa-bullseye"></i> {{ item.lead.sourceoflead|default:'Unknown' }}
+                            </span>
+                        </td>
                         <td>{{ item.lead.customersegment|default:'—' }}</td>
-                        <td>{{ item.lead.stage|default:'—' }}</td>
-                        <td>{{ item.lead.enquirydate|date:'d M Y'|default:'—' }}</td>
+                        <td><span class="lc-stage-pill">Stage {{ item.lead.stage|default:0 }}</span></td>
+                        <td>
+                            <div class="fw-medium">{{ item.lead.enquirydate|date:'d M Y'|default:'—' }}</div>
+                            {% if item.age_days != None %}
+                            <div class="lc-subtext">{{ item.age_days }}d old</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="lc-pill {% if item.outcome_status == 'Converted' %}lc-out-won{% elif item.outcome_status == 'Not Converted' %}lc-out-lost{% else %}lc-out-open{% endif %}">
+                                {{ item.outcome_status }}
+                            </span>
+                        </td>
                         <td>
                             {% if item.probability != None %}
-                                <span class="lead-probability">{{ item.probability }}%</span>
+                                <div class="lc-prob-wrap">
+                                    <span class="fw-bold">{{ item.probability }}%</span>
+                                    <div class="lc-prob-bar">
+                                        <div class="lc-prob-fill" style="width:{{ item.probability }}%;background:{% if item.probability >= 50 %}#4ade80{% else %}#fda4af{% endif %};"></div>
+                                    </div>
+                                </div>
                             {% else %}
-                                <span class="lead-muted">—</span>
+                                <span class="lc-pill lc-pill-pending"><i class="fa-solid fa-hourglass-half"></i> Pending ML</span>
                             {% endif %}
                         </td>
                         <td>
                             {% if item.classification == 'Likely to Convert' %}
-                                <span class="lead-pill likely">Likely to Convert</span>
+                                <span class="lc-pill lc-pill-likely">Likely to Convert</span>
                             {% elif item.classification == 'Unlikely to Convert' %}
-                                <span class="lead-pill unlikely">Unlikely to Convert</span>
+                                <span class="lc-pill lc-pill-unlikely">Unlikely to Convert</span>
                             {% else %}
-                                <span class="lead-pill unavailable">Insufficient data</span>
+                                <span class="lc-pill lc-pill-pending">Pending ML</span>
                             {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <a href="{% url 'main_followup_view' item.lead.pk %}" class="lc-icon-btn" title="Open Follow-ups">
+                                    <i class="fa-solid fa-comments"></i>
+                                </a>
+                                <a href="{% url 'edit_lead_management' item.lead.pk %}" class="lc-icon-btn" title="Edit Lead">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <button type="button" class="lc-details-btn" onclick="toggleLcDetails('lc-detail-{{ forloop.counter }}', this)">
+                                    Details
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr id="lc-detail-{{ forloop.counter }}" class="lc-detail-drawer" style="display: none;">
+                        <td colspan="9">
+                            <div class="lc-detail-box">
+                                <span><strong>Category:</strong> {{ item.lead.maincategory|default:"—" }} / {{ item.lead.subcategory|default:"—" }}</span>
+                                <span><strong>Follow-ups Recorded:</strong> {{ item.followup_count }}</span>
+                                <span><strong>Quotation Given:</strong> {{ item.quotation_given }}</span>
+                                <span><strong>Customer Meeting:</strong> {{ item.customer_meeting }}</span>
+                                <span><strong>Next Follow-up:</strong> {{ item.lead.firstfollowupdate|date:"d M Y"|default:"Not set" }}</span>
+                            </div>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="7" class="text-center lead-muted py-4">No leads match your search.</td>
+                        <td colspan="9" class="text-center text-muted py-5">No leads match your current filters.</td>
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
 
-        <div class="lead-pagination">
-            <small class="lead-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</small>
-            <div class="btn-group">
-                {% if page_obj.has_previous %}
-                    <a class="btn btn-outline-secondary btn-sm"
-                       href="?q={{ query|urlencode }}&classification={{ classification_filter|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
-                {% endif %}
-                {% if page_obj.has_next %}
-                    <a class="btn btn-outline-secondary btn-sm"
-                       href="?q={{ query|urlencode }}&classification={{ classification_filter|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
-                {% endif %}
-            </div>
+        {% if filtered_count > 0 %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 border-top small" style="background:#fafcff;">
+            <span class="text-muted">
+                Showing <strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong> of <strong>{{ filtered_count }}</strong> · Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+            <nav aria-label="Lead pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                        <a class="page-link" href="{% if page_obj.has_previous %}?q={{ query|urlencode }}&classification={{ classification_filter|urlencode }}&source={{ source_filter|urlencode }}&segment={{ segment_filter|urlencode }}&sort={{ sort_by|urlencode }}&per_page={{ per_page }}&page={{ page_obj.previous_page_number }}{% else %}#{% endif %}">Prev</a>
+                    </li>
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if num == page_obj.number %}
+                            <li class="page-item active"><span class="page-link" style="background:#6366f1;border-color:#6366f1;">{{ num }}</span></li>
+                        {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                            <li class="page-item"><a class="page-link" href="?q={{ query|urlencode }}&classification={{ classification_filter|urlencode }}&source={{ source_filter|urlencode }}&segment={{ segment_filter|urlencode }}&sort={{ sort_by|urlencode }}&per_page={{ per_page }}&page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{% if page_obj.has_next %}?q={{ query|urlencode }}&classification={{ classification_filter|urlencode }}&source={{ source_filter|urlencode }}&segment={{ segment_filter|urlencode }}&sort={{ sort_by|urlencode }}&per_page={{ per_page }}&page={{ page_obj.next_page_number }}{% else %}#{% endif %}">Next</a>
+                    </li>
+                </ul>
+            </nav>
         </div>
-    </section>
-</main>
+        {% endif %}
+    </div>
+
+    <div class="small text-muted mt-3">
+        <i class="fa-solid fa-circle-info me-1"></i>
+        Conversion probability scoring activates automatically once at least 10 leads have explicit Close Win / Close Loss outcomes (minimum 2 per class).
+    </div>
+</div>
+
+{{ chart_payload|json_script:"lc-chart-data" }}
+
+<script>
+function toggleLcDetails(rowId, btn) {
+    const row = document.getElementById(rowId);
+    if (!row) return;
+    const isHidden = row.style.display === 'none' || !row.style.display;
+    row.style.display = isHidden ? 'table-row' : 'none';
+    btn.textContent = isHidden ? 'Hide' : 'Details';
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const dataEl = document.getElementById('lc-chart-data');
+    if (!dataEl || typeof Chart === 'undefined') return;
+    const payload = JSON.parse(dataEl.textContent);
+
+    const pastelPalette = ['#a5b4fc', '#93c5fd', '#86efac', '#fde68a', '#fbcfe8', '#fdba74'];
+    const outcomeColors = ['#86efac', '#fda4af', '#fde68a'];
+
+    // 1. Outcome Funnel Doughnut
+    const outCanvas = document.getElementById('lcOutcomeChart');
+    const outLegend = document.getElementById('lcOutcomeLegend');
+    if (outCanvas) {
+        new Chart(outCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: payload.outcomeLabels,
+                datasets: [{
+                    data: payload.outcomeCounts,
+                    backgroundColor: outcomeColors,
+                    borderColor: '#ffffff',
+                    borderWidth: 2.5,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    if (outLegend) {
+        outLegend.innerHTML = payload.outcomeLabels.map((lbl, idx) => `
+            <div class="lc-legend-item">
+                <span class="lc-legend-left">
+                    <span class="lc-legend-swatch" style="background:${outcomeColors[idx]};"></span>
+                    ${lbl}
+                </span>
+                <span class="lc-legend-right">${payload.outcomeCounts[idx] || 0}</span>
+            </div>
+        `).join('');
+    }
+
+    // 2. Source / Segment Toggle Doughnut
+    const mixCanvas = document.getElementById('lcMixChart');
+    const mixLegend = document.getElementById('lcMixLegend');
+    const mixTitle = document.getElementById('lcMixTitle');
+    const mixSub = document.getElementById('lcMixSub');
+    let mixChart = null;
+
+    function renderMix(mode) {
+        const isSource = mode === 'source';
+        const labels = isSource ? payload.sourceLabels : payload.segmentLabels;
+        const counts = isSource ? payload.sourceCounts : payload.segmentCounts;
+
+        if (mixTitle) {
+            mixTitle.innerHTML = isSource
+                ? '<i class="fa-solid fa-chart-pie" style="color:#6366f1;"></i> Lead Source Mix'
+                : '<i class="fa-solid fa-chart-pie" style="color:#6366f1;"></i> Business Segment Mix';
+        }
+        if (mixSub) {
+            mixSub.textContent = isSource
+                ? 'Distribution across acquisition channels'
+                : 'Distribution across customer segments';
+        }
+
+        if (mixChart) mixChart.destroy();
+        if (mixCanvas) {
+            mixChart = new Chart(mixCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: pastelPalette,
+                        borderColor: '#ffffff',
+                        borderWidth: 2.5,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        if (mixLegend) {
+            mixLegend.innerHTML = labels.map((lbl, idx) => `
+                <div class="lc-legend-item">
+                    <span class="lc-legend-left">
+                        <span class="lc-legend-swatch" style="background:${pastelPalette[idx % pastelPalette.length]};"></span>
+                        ${lbl}
+                    </span>
+                    <span class="lc-legend-right">${counts[idx] || 0}</span>
+                </div>
+            `).join('');
+        }
+    }
+
+    renderMix('source');
+
+    document.querySelectorAll('.lc-mini-tab').forEach((btn) => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.lc-mini-tab').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            renderMix(this.getAttribute('data-mix'));
+        });
+    });
+
+    // 3. Stage Distribution Bar Chart
+    const stageCanvas = document.getElementById('lcStageChart');
+    if (stageCanvas && payload.stageLabels.length > 0) {
+        new Chart(stageCanvas, {
+            type: 'bar',
+            data: {
+                labels: payload.stageLabels,
+                datasets: [{
+                    label: 'Leads',
+                    data: payload.stageCounts,
+                    backgroundColor: ['#93c5fd', '#a5b4fc', '#86efac', '#fde68a', '#fbcfe8'],
+                    borderRadius: 8,
+                    maxBarThickness: 42
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: { stepSize: 1, precision: 0, color: '#64748b' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#334155', font: { weight: '600', size: 11 } }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
 </body>
 </html>

@@ -442,9 +442,11 @@
                     <input type="text" class="form-control form-control-sm text-end" name="description_{{ p.id }}" value="{{ p.description }}">
                 </td>
                 <td class="text-center">
+                    {% if request.user.is_superuser or request.user.userprofile.role == 'admin' %}
                     <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct({{ p.id }})" title="Delete Product">
                         <i class="fa-solid fa-trash"></i>
                     </button>
+                    {% endif %}
                 </td>
             </tr>
 

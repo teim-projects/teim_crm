@@ -4,18 +4,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Seva Facility Services — Customer Feedback</title>
+  <title>Customer Feedback | Seva Facility Services</title>
   <link rel="icon" href="{% static 'images/crono.png' %}" type="image/png" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="{% if request.user.is_authenticated %}has-crm-nav{% endif %}">
+  {% include 'sidebar.html' %}
+
   <style>
+    :root {
+      --fb-bg: #f6f8fc;
+      --fb-surface: #ffffff;
+      --fb-surface-soft: #f8fafd;
+      --fb-border: #e2e8f0;
+      --fb-text: #1e293b;
+      --fb-text-secondary: #475569;
+      --fb-muted: #64748b;
+      --fb-indigo: #6366f1;
+      --fb-shadow: 0 10px 28px rgba(148, 163, 184, 0.14);
+    }
+
     * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      background-color: var(--fb-bg) !important;
+      color: var(--fb-text) !important;
       overflow-x: hidden;
     }
 
@@ -41,79 +61,187 @@
 
     .feedback-main {
       min-height: 100vh;
-      padding: 28px 16px 48px;
-      color: #0f172a;
+      padding: 28px 20px 48px;
+      color: var(--fb-text) !important;
     }
 
     body.has-crm-nav .feedback-main {
-      padding-top: 112px;
+      padding-top: 100px;
+    }
+
+    .feedback-main h1, .feedback-main h2, .feedback-main h3,
+    .feedback-main p, .feedback-main span, .feedback-main div, .feedback-main label {
+      -webkit-text-fill-color: currentColor;
     }
 
     .feedback-card {
       width: 100%;
-      max-width: 680px;
+      max-width: 1120px;
       margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 28px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-      color: #0f172a;
+      background: var(--fb-surface);
+      border: 1px solid var(--fb-border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--fb-shadow);
+      color: var(--fb-text) !important;
     }
 
+    /* Pastel Hero Header inside Card */
     .feedback-header {
-      padding-bottom: 16px;
-      margin-bottom: 22px;
-      border-bottom: 1px solid #e2e8f0;
+      background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 52%, #ecfdf5 100%);
+      border-bottom: 1px solid #dbeafe;
+      padding: 22px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .fb-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .fb-hero-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid #e0e7ff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      color: #6366f1 !important;
+      flex-shrink: 0;
     }
 
     .feedback-header .brand {
-      font-size: 20px;
-      font-weight: 700;
-      color: #0f2942;
-      line-height: 1.3;
+      font-size: 21px;
+      font-weight: 800;
+      color: #1e293b !important;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
     }
 
     .feedback-header .sub {
       font-size: 13px;
-      color: #475569;
-      margin-top: 4px;
+      color: #475569 !important;
+      margin-top: 3px;
+    }
+
+    .fb-header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #dbeafe;
+      color: #334155 !important;
+    }
+
+    .fb-form-body {
+      padding: 24px 28px 28px;
+    }
+
+    /* Section Block */
+    .fb-section {
+      background: #fafcff;
+      border: 1px solid #e5eaf4;
+      border-radius: 16px;
+      padding: 18px 20px 20px;
+      margin-bottom: 18px;
+    }
+
+    .fb-section-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b !important;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e5eaf4;
+    }
+
+    .fb-section-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .fb-badge-indigo { background: #eef2ff; color: #4f46e5 !important; }
+    .fb-badge-mint   { background: #dcfce7; color: #16a34a !important; }
+    .fb-badge-peach  { background: #fef3c7; color: #d97706 !important; }
+
+    /* 2-Column Grid Layout */
+    .fb-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 22px;
+      align-items: start;
+    }
+
+    .fb-span-2 {
+      grid-column: span 2;
     }
 
     .feedback-card .question {
-      margin-bottom: 20px;
+      background: #ffffff;
+      border: 1px solid #e5eaf4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 0;
+      height: 100%;
     }
 
     .feedback-card label {
-      margin-top: 0;
-      color: #0f172a;
+      margin-top: 0 !important;
+      color: var(--fb-text) !important;
     }
 
     .feedback-card .q-label {
       display: block;
-      font-size: 14px;
-      font-weight: 600;
-      color: #0f172a;
-      margin-top: 0;
-      margin-bottom: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b !important;
+      margin-top: 0 !important;
+      margin-bottom: 9px;
       line-height: 1.45;
     }
 
-    .feedback-card .form-select {
+    .feedback-card .form-select,
+    .feedback-card select,
+    .feedback-card input[type="text"],
+    .feedback-card textarea {
       width: 100%;
       max-width: 100%;
       padding: 10px 36px 10px 12px;
-      font-size: 14px;
-      border: 1px solid #94a3b8;
-      border-radius: 8px;
+      font-size: 13.5px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
       background-color: #ffffff;
-      color: #0f172a;
+      color: #1e293b !important;
       text-overflow: ellipsis;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .feedback-card .form-select:focus {
-      border-color: #059669;
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    .feedback-card .form-select:focus,
+    .feedback-card select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
       outline: none;
     }
 
@@ -135,36 +263,38 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #f8fafc;
-      color: #0f172a;
+      padding: 7px 12px;
+      border: 1px solid #dbe3f0;
+      border-radius: 10px;
+      background: #f8fafd;
+      color: #334155 !important;
       font-size: 13px;
-      font-weight: 500;
-      margin-top: 0;
+      font-weight: 600;
+      margin-top: 0 !important;
       cursor: pointer;
       user-select: none;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: all 0.15s ease;
     }
 
     .feedback-card .scale-row label:hover,
     .feedback-card .chip-list label:hover {
-      background: #f1f5f9;
-      border-color: #94a3b8;
+      background: #eef2ff;
+      border-color: #a5b4fc;
+      color: #3730a3 !important;
     }
 
     .feedback-card .scale-row label:has(input:checked),
     .feedback-card .chip-list label:has(input:checked) {
-      background: #ecfdf5;
-      border-color: #059669;
-      color: #065f46;
-      font-weight: 600;
+      background: #eef2ff;
+      border-color: #6366f1;
+      color: #3730a3 !important;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.16);
     }
 
     .feedback-card .scale-row input,
     .feedback-card .chip-list input {
-      accent-color: #059669;
+      accent-color: #6366f1;
       margin: 0;
       cursor: pointer;
     }
@@ -173,256 +303,286 @@
       list-style: none;
       margin: 6px 0 0;
       padding: 0;
-      color: #dc2626;
+      color: #dc2626 !important;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .feedback-card .alert-success {
       background: #ecfdf5;
-      border: 1px solid #10b981;
-      color: #065f46;
-      padding: 12px 14px;
-      border-radius: 8px;
+      border: 1px solid #86efac;
+      color: #166534 !important;
+      padding: 13px 16px;
+      border-radius: 12px;
       margin-bottom: 18px;
       font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .fb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .fb-reset-btn {
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569 !important;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .fb-reset-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
     }
 
     .feedback-card .submit-btn {
-      width: 100%;
-      padding: 12px 16px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #ffffff;
-      background: #059669;
-      border: none;
-      border-radius: 8px;
+      padding: 11px 28px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff !important;
+      background: linear-gradient(135deg, #6366f1, #818cf8);
+      border: 1px solid #6366f1;
+      border-radius: 11px;
       cursor: pointer;
-      margin-top: 8px;
-      transition: background-color 0.15s ease;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.25);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .feedback-card .submit-btn:hover {
-      background: #047857;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      transform: translateY(-1px);
     }
 
-    /* Responsive adjustments for navbar, sidebar, and feedback card */
     @media (max-width: 991px) {
-      body .header h4 {
-        font-size: 0.95rem;
-      }
+      body .header h4 { font-size: 0.95rem; }
     }
 
     @media (max-width: 768px) {
+      .fb-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .fb-span-2 {
+        grid-column: span 1;
+      }
+      .fb-form-body {
+        padding: 18px 14px 22px;
+      }
+      .feedback-header {
+        padding: 18px 16px;
+      }
+      body.has-crm-nav .feedback-main {
+        padding: 84px 12px 32px;
+      }
+      .feedback-main {
+        padding: 18px 12px 32px;
+      }
       body .header {
         padding: 8px 12px !important;
         gap: 6px;
       }
-
-      body .header .hamburger {
-        margin-right: 8px !important;
-      }
-
-      body .header .navbar-brand {
-        margin-right: 6px !important;
-        padding: 0;
-      }
-
-      body .header .navbar-brand img {
-        height: 44px !important;
-        margin-bottom: 0 !important;
-      }
-
-      body .header .border-start {
-        margin-left: 4px !important;
-        padding-left: 8px !important;
-      }
-
-      body .header #page-nav-title {
-        font-size: 0.92rem !important;
-        max-width: 44vw;
-      }
-
-      body .header #page-nav-subtitle {
-        font-size: 0.68rem !important;
-        max-width: 44vw;
-      }
-
-      body .header h4 {
-        display: none;
-      }
-
-      body .header .dropdown-menu {
-        width: min(320px, calc(100vw - 24px)) !important;
-      }
-
-      body .sidebar {
-        max-width: 85vw;
-      }
-
-      body.has-crm-nav .feedback-main {
-        padding: 84px 12px 32px;
-      }
-
-      .feedback-main {
-        padding: 18px 12px 32px;
-      }
-
-      .feedback-card {
-        padding: 20px 16px;
-        border-radius: 12px;
-      }
+      body .header .hamburger { margin-right: 8px !important; }
+      body .header .navbar-brand { margin-right: 6px !important; padding: 0; }
+      body .header .navbar-brand img { height: 44px !important; margin-bottom: 0 !important; }
+      body .header .border-start { margin-left: 4px !important; padding-left: 8px !important; }
+      body .header #page-nav-title { font-size: 0.92rem !important; max-width: 44vw; }
+      body .header #page-nav-subtitle { font-size: 0.68rem !important; max-width: 44vw; }
+      body .header h4 { display: none; }
+      body .header .dropdown-menu { width: min(320px, calc(100vw - 24px)) !important; }
+      body .sidebar { max-width: 85vw; }
+      .fb-actions { justify-content: stretch; }
+      .fb-actions .submit-btn, .fb-actions .fb-reset-btn { width: 100%; justify-content: center; text-align: center; }
     }
 
     @media (max-width: 480px) {
-      body .header .navbar-brand img {
-        height: 36px !important;
-      }
-
-      body .header #page-nav-subtitle {
-        display: none !important;
-      }
-
-      body .header #page-nav-title {
-        font-size: 0.85rem !important;
-        max-width: 42vw;
-      }
-
-      .feedback-header .brand {
-        font-size: 18px;
-      }
-
+      body .header .navbar-brand img { height: 36px !important; }
+      body .header #page-nav-subtitle { display: none !important; }
+      body .header #page-nav-title { font-size: 0.85rem !important; max-width: 42vw; }
+      .feedback-header .brand { font-size: 18px; }
       .feedback-card .scale-row label,
       .feedback-card .chip-list label {
-        padding: 8px 10px;
+        padding: 7px 10px;
         font-size: 12.5px;
       }
     }
   </style>
-</head>
-<body class="{% if request.user.is_authenticated %}has-crm-nav{% endif %}">
-  {% include 'sidebar.html' %}
 
   <main class="feedback-main">
     <div class="feedback-card">
       <div class="feedback-header">
-        <div class="brand">Seva Facility Services</div>
-        <div class="sub">Customer Feedback Form</div>
+        <div class="fb-brand-wrap">
+          <span class="fb-hero-icon"><i class="fa-solid fa-comment-dots"></i></span>
+          <div>
+            <div class="brand">Seva Facility Services</div>
+            <div class="sub">Customer Service Feedback Form</div>
+          </div>
+        </div>
+        <span class="fb-header-pill">
+          <i class="fa-solid fa-clipboard-check text-primary"></i> 9 Quick Questions
+        </span>
       </div>
 
-      {% if submitted %}
-        <div class="alert-success">Thank you! Your feedback has been recorded.</div>
-      {% endif %}
+      <div class="fb-form-body">
+        {% if submitted %}
+          <div class="alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            Thank you! Your feedback has been recorded successfully.
+          </div>
+        {% endif %}
 
-      <form method="post" novalidate>
-        {% csrf_token %}
+        <form method="post" novalidate>
+          {% csrf_token %}
 
-        <div class="question">
-          <label class="q-label" for="{{ form.customer.id_for_label }}">
-            Customer
-          </label>
-          {{ form.customer }}
-          {{ form.customer.errors }}
-        </div>
+          <!-- Section 1: Customer & Service Details -->
+          <div class="fb-section">
+            <div class="fb-section-head">
+              <span class="fb-section-badge fb-badge-indigo"><i class="fa-solid fa-user-check"></i></span>
+              <span>Customer &amp; Service Details</span>
+            </div>
+            <div class="fb-grid-2">
+              <div class="question">
+                <label class="q-label" for="{{ form.customer.id_for_label }}">Customer</label>
+                {{ form.customer }}
+                {{ form.customer.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label" for="{{ form.branch.id_for_label }}">
-            Branch
-          </label>
-          {{ form.branch }}
-          {{ form.branch.errors }}
-        </div>
+              <div class="question">
+                <label class="q-label" for="{{ form.branch.id_for_label }}">Branch</label>
+                {{ form.branch }}
+                {{ form.branch.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label" for="{{ form.amc_contract.id_for_label }}">
-            AMC Contract
-          </label>
-          {{ form.amc_contract }}
-          {{ form.amc_contract.errors }}
-        </div>
+              <div class="question">
+                <label class="q-label" for="{{ form.amc_contract.id_for_label }}">AMC Contract</label>
+                {{ form.amc_contract }}
+                {{ form.amc_contract.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label" for="{{ form.service.id_for_label }}">
-            Service
-          </label>
-          {{ form.service }}
-          {{ form.service.errors }}
-        </div>
+              <div class="question">
+                <label class="q-label" for="{{ form.service.id_for_label }}">Service</label>
+                {{ form.service }}
+                {{ form.service.errors }}
+              </div>
+            </div>
+          </div>
 
-        <div class="question">
-          <label class="q-label" for="{{ form.q1_service_effectiveness.id_for_label }}">
-            1. How well did the service work?
-          </label>
-          {{ form.q1_service_effectiveness }}
-          {{ form.q1_service_effectiveness.errors }}
-        </div>
+          <!-- Section 2: Service Experience & Ratings -->
+          <div class="fb-section">
+            <div class="fb-section-head">
+              <span class="fb-section-badge fb-badge-mint"><i class="fa-solid fa-star"></i></span>
+              <span>Service Quality &amp; Ratings</span>
+            </div>
+            <div class="fb-grid-2">
+              <div class="question">
+                <label class="q-label" for="{{ form.q1_service_effectiveness.id_for_label }}">
+                  1. How well did the service work?
+                </label>
+                {{ form.q1_service_effectiveness }}
+                {{ form.q1_service_effectiveness.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label" for="{{ form.q2_arrival_schedule.id_for_label }}">
-            2. Did the technician arrive on schedule without delays?
-          </label>
-          {{ form.q2_arrival_schedule }}
-          {{ form.q2_arrival_schedule.errors }}
-        </div>
+              <div class="question">
+                <label class="q-label" for="{{ form.q2_arrival_schedule.id_for_label }}">
+                  2. Did the technician arrive on schedule without delays?
+                </label>
+                {{ form.q2_arrival_schedule }}
+                {{ form.q2_arrival_schedule.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label">
-            3. How polite, neat, and odorless/safe was the technician's work? (1 = Poor to 5 = Excellent)
-          </label>
-          <div class="scale-row">{{ form.q3_technician_conduct }}</div>
-          {{ form.q3_technician_conduct.errors }}
-        </div>
+              <div class="question">
+                <label class="q-label">
+                  3. How polite, neat, and odorless/safe was the technician's work? (1 = Poor to 5 = Excellent)
+                </label>
+                <div class="scale-row">{{ form.q3_technician_conduct }}</div>
+                {{ form.q3_technician_conduct.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label" for="{{ form.q4_site_usage_changed.id_for_label }}">
-            4. Has your storage area, occupancy, or site usage changed since starting?
-          </label>
-          {{ form.q4_site_usage_changed }}
-          {{ form.q4_site_usage_changed.errors }}
-        </div>
+              <div class="question">
+                <label class="q-label" for="{{ form.q4_site_usage_changed.id_for_label }}">
+                  4. Has your storage area, occupancy, or site usage changed since starting?
+                </label>
+                {{ form.q4_site_usage_changed }}
+                {{ form.q4_site_usage_changed.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label" for="{{ form.q5_plan_frequency_fit.id_for_label }}">
-            5. How well does your current plan and visit frequency match your needs?
-          </label>
-          {{ form.q5_plan_frequency_fit }}
-          {{ form.q5_plan_frequency_fit.errors }}
-        </div>
+              <div class="question">
+                <label class="q-label" for="{{ form.q5_plan_frequency_fit.id_for_label }}">
+                  5. How well does your current plan and visit frequency match your needs?
+                </label>
+                {{ form.q5_plan_frequency_fit }}
+                {{ form.q5_plan_frequency_fit.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label">
-            6. Overall, how satisfied are you with Seva Facility Services? (1 = Very Dissatisfied to 5 = Very Satisfied)
-          </label>
-          <div class="scale-row">{{ form.q6_overall_satisfaction }}</div>
-          {{ form.q6_overall_satisfaction.errors }}
-        </div>
+              <div class="question">
+                <label class="q-label">
+                  6. Overall, how satisfied are you with Seva Facility Services? (1 = Very Dissatisfied to 5 = Very Satisfied)
+                </label>
+                <div class="scale-row">{{ form.q6_overall_satisfaction }}</div>
+                {{ form.q6_overall_satisfaction.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label">
-            7. How likely are you to renew with or recommend Seva (0-10)? (0 = Never to 10 = Definitely)
-          </label>
-          <div class="scale-row">{{ form.q7_renewal_recommendation }}</div>
-          {{ form.q7_renewal_recommendation.errors }}
-        </div>
+              <div class="question fb-span-2">
+                <label class="q-label">
+                  7. How likely are you to renew with or recommend Seva (0-10)? (0 = Never to 10 = Definitely)
+                </label>
+                <div class="scale-row">{{ form.q7_renewal_recommendation }}</div>
+                {{ form.q7_renewal_recommendation.errors }}
+              </div>
+            </div>
+          </div>
 
-        <div class="question">
-          <label class="q-label">
-            8. Are you noticing any other pests on your premises?
-          </label>
-          <div class="chip-list">{{ form.q8_other_pests }}</div>
-          {{ form.q8_other_pests.errors }}
-        </div>
+          <!-- Section 3: Additional Pests & Areas -->
+          <div class="fb-section">
+            <div class="fb-section-head">
+              <span class="fb-section-badge fb-badge-peach"><i class="fa-solid fa-shield-halved"></i></span>
+              <span>Additional Pests &amp; Coverage Areas</span>
+            </div>
+            <div class="fb-grid-2">
+              <div class="question">
+                <label class="q-label">
+                  8. Are you noticing any other pests on your premises?
+                </label>
+                <div class="chip-list">{{ form.q8_other_pests }}</div>
+                {{ form.q8_other_pests.errors }}
+              </div>
 
-        <div class="question">
-          <label class="q-label">
-            9. Which uncovered area needs protection next?
-          </label>
-          <div class="chip-list">{{ form.q9_uncovered_areas }}</div>
-          {{ form.q9_uncovered_areas.errors }}
-        </div>
+              <div class="question">
+                <label class="q-label">
+                  9. Which uncovered area needs protection next?
+                </label>
+                <div class="chip-list">{{ form.q9_uncovered_areas }}</div>
+                {{ form.q9_uncovered_areas.errors }}
+              </div>
+            </div>
+          </div>
 
-        <button type="submit" class="submit-btn">Submit Feedback</button>
-      </form>
+          <div class="fb-actions">
+            <a href="{% url 'seva_feedback_form' %}" class="fb-reset-btn">
+              <i class="fa-solid fa-rotate-left me-1"></i> Reset
+            </a>
+            <button type="submit" class="submit-btn">
+              <i class="fa-solid fa-paper-plane"></i> Submit Feedback
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </main>
 

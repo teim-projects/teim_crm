@@ -891,7 +891,6 @@
                 <ul>
                     <a href="{% url 'today_work' %}"><li data-link="/today-work">Today's Work</li></a>
                     <a href="{% url 'pending_followups' %}"><li data-link="/pending-followups">Pending Follow Up</li></a>
-                    <a href="/customer-intelligence/" style="text-decoration: none;"><li data-link="/customer-intelligence/"><i class="fas fa-chart-line"></i> Customer Intelligence</li></a>
                     <a href="/schedule_meetings/schedule/"><li data-link="/schedule_meetings/schedule/">Schedule Meet</li></a>
                     <a href="/schedule_meetings/meeting_list/"><li data-link="/schedule_meetings/meeting_list/">Meet Notes</li></a>
                 </ul>
@@ -913,7 +912,6 @@
                     <a href="/tax-invoice/create"><li data-link="/tax-invoice/create">Invoice</li></a>
                     <a href="/payment-records/create"><li data-link="/tax-invoice/create">Payment Records</li></a>
                     <a href="{% url 'seva_feedback_form' %}"><li data-link="/feedback/seva/">Customer Feedback</li></a>   
-                    <a href="{% url 'customer_recommendations' %}"><li data-link="/customer-recommendations/">Customer Recommendations</li></a>  
                 </ul>
             </div>
         </li>
@@ -936,6 +934,12 @@
                     </li>
                     <li data-link="/lead-conversion-prediction/">
                         <a href="{% url 'lead_conversion_prediction_dashboard' %}">Lead Conversion Prediction</a>
+                    </li>
+                    <li data-link="/customer-intelligence/">
+                        <a href="{% url 'customer_intelligence' %}">Customer Intelligence</a>
+                    </li>
+                    <li data-link="/customer-recommendations/">
+                        <a href="{% url 'customer_recommendations' %}">Customer Recommendations</a>
                     </li>
                 </ul>
             </div>
@@ -1462,6 +1466,7 @@
                 { path: "/sales_dashboard", main: "Dashboard", sub: "Sales Dashboard", subtitle: "Sales metrics & revenue overview" },
                 { path: "/invetory_dashbord", main: "Dashboard", sub: "Inventory Dashboard", subtitle: "Inventory status & analytics" },
                 { path: "/lead-conversion-prediction/", main: "AI Analytics", sub: "Lead Conversion Prediction", subtitle: "Lead conversion probability & classification" },
+                { path: "/customer-intelligence", main: "AI Analytics", sub: "Customer Intelligence", subtitle: "RFM, segmentation & customer insights" },
                 
                 { path: "/sales_person_list", main: "Team", sub: "Sales Team", subtitle: "Sales staff directory & roles" },
                 { path: "/operation_person_list", main: "Team", sub: "Operations Team", subtitle: "Operations staff & workflow" },
@@ -1471,7 +1476,7 @@
                 { path: "/branch_list", main: "Team", sub: "Branch Directory", subtitle: "Company branches & offices" },
                 { path: "/chat_bot", main: "AI Assistant", sub: "CRM Chatbot", subtitle: "Smart AI CRM Assistant" },
                 { path: "/feedback/seva", main: "CRM", sub: "Customer Feedback", subtitle: "Collect and review customer service feedback" },  
-                { path: "/customer-recommendations", main: "CRM", sub: "Customer Recommendations", subtitle: "View customer profile, purchase history, and AI upsell/cross-sell suggestions" },   
+                { path: "/customer-recommendations", main: "AI Analytics", sub: "Customer Recommendations", subtitle: "View customer profile, purchase history, and AI upsell/cross-sell suggestions" },   
             ];
 
             for (const r of routes) {
