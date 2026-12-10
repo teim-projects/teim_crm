@@ -383,6 +383,19 @@
         height: 100%;
         background: linear-gradient(180deg, #fafcff 0%, #ffffff 100%);
     }
+    .ci-clickable-cluster {
+    	cursor: pointer;
+    	transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+    .ci-clickable-cluster:hover,
+    .ci-clickable-cluster:focus {
+    	transform: translateY(-2px);
+    	box-shadow: var(--ci-shadow-md);
+    	border-color: #a5b4fc;
+    	outline: 2px solid #c7d2fe;
+    	outline-offset: 2px;
+}
 
     .ci-cluster-number {
         color: #4f46e5 !important;
@@ -426,6 +439,88 @@
         .ci-kpi-value { font-size: 23px; }
         .ci-chart { height: 235px; }
     }
+
+    /* Individual RFM table formatting */
+    .rfm-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 8px;
+    }
+
+    .rfm-insights-table {
+        min-width: 1450px;
+        width: 100%;
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .rfm-insights-table th {
+        padding: 14px 16px !important;
+        vertical-align: middle;
+        white-space: normal;
+        line-height: 1.5;
+        font-size: 13px;
+    }
+
+    .rfm-insights-table td {
+        padding: 15px 16px !important;
+        vertical-align: top;
+        line-height: 1.6;
+        font-size: 13px;
+    }
+
+    .rfm-insights-table th:nth-child(1),
+    .rfm-insights-table td:nth-child(1) {
+        min-width: 170px;
+    }
+
+    .rfm-insights-table th:nth-child(2),
+    .rfm-insights-table td:nth-child(2) {
+        min-width: 115px;
+        white-space: nowrap;
+    }
+
+    .rfm-insights-table th:nth-child(3),
+    .rfm-insights-table td:nth-child(3) {
+        min-width: 155px;
+    }
+
+    .rfm-insights-table th:nth-child(4),
+    .rfm-insights-table td:nth-child(4) {
+        min-width: 110px;
+    }
+
+    .rfm-insights-table th:nth-child(5),
+    .rfm-insights-table td:nth-child(5) {
+        min-width: 140px;
+        white-space: nowrap;
+    }
+
+    .rfm-insights-table th:nth-child(6),
+    .rfm-insights-table td:nth-child(6) {
+        min-width: 145px;
+    }
+
+    .rfm-insights-table th:nth-child(7),
+    .rfm-insights-table td:nth-child(7),
+    .rfm-insights-table th:nth-child(8),
+    .rfm-insights-table td:nth-child(8) {
+        min-width: 270px;
+    }
+
+    .rfm-insights-table .rfm-score {
+        font-weight: 700;
+        color: #6d28d9;
+        white-space: nowrap;
+    }
+
+    .rfm-insights-table .rfm-description {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    
 </style>
 
 <div class="container-fluid ci-shell">
@@ -463,59 +558,76 @@
         </div>
     </div>
 
-    <!-- KPI CARDS -->
-    <div class="row g-3 mb-4">
-        <div class="col-xl-3 col-md-6">
-            <div class="ci-kpi-card ci-kpi-lavender">
-                <div class="ci-kpi">
-                    <div>
-                        <div class="ci-kpi-label">Total Customers</div>
-                        <div class="ci-kpi-value">{{ total_customers|default:"—" }}</div>
-                    </div>
-                    <div class="ci-kpi-icon" style="color:#7c3aed;"><i class="fas fa-users"></i></div>
-                </div>
-            </div>
-        </div>
+<!-- KPI CARDS -->
+<div class="row g-3 mb-4">
 
-        <div class="col-xl-3 col-md-6">
-            <div class="ci-kpi-card ci-kpi-sky">
-                <div class="ci-kpi">
-                    <div>
-                        <div class="ci-kpi-label">Customers with Leads</div>
-                        <div class="ci-kpi-value">{{ customers_with_leads|default:"—" }}</div>
-                    </div>
-                    <div class="ci-kpi-icon" style="color:#0284c7;"><i class="fas fa-user-tie"></i></div>
+    <!-- Total Customers -->
+    <div class="col-xl-3 col-md-6">
+        <div class="ci-kpi-card ci-kpi-lavender">
+            <div class="ci-kpi">
+                <div>
+                    <div class="ci-kpi-label">Total Customers</div>
+                    <div class="ci-kpi-value">{{ total_customers|default:"—" }}</div>
                 </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-            <div class="ci-kpi-card ci-kpi-mint">
-                <div class="ci-kpi">
-                    <div>
-                        <div class="ci-kpi-label">Customers with Transactions</div>
-                        <div class="ci-kpi-value">{{ customers_with_transactions|default:"—" }}</div>
-                        <div class="ci-stat-note">Based on tax invoices</div>
-                    </div>
-                    <div class="ci-kpi-icon" style="color:#16a34a;"><i class="fas fa-file-invoice-dollar"></i></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-            <div class="ci-kpi-card ci-kpi-peach">
-                <div class="ci-kpi">
-                    <div>
-                        <div class="ci-kpi-label">Total Revenue</div>
-                        <div class="ci-kpi-value">₹{{ total_revenue|default:"0"|floatformat:2 }}</div>
-                        <div class="ci-stat-note">Based on tax invoice values</div>
-                    </div>
-                    <div class="ci-kpi-icon" style="color:#d97706;"><i class="fas fa-indian-rupee-sign"></i></div>
+                <div class="ci-kpi-icon" style="color:#7c3aed;">
+                    <i class="fas fa-users"></i>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Customers with Leads -->
+    <div class="col-xl-3 col-md-6">
+        <div class="ci-kpi-card ci-kpi-sky">
+            <div class="ci-kpi">
+                <div>
+                    <div class="ci-kpi-label">Customers with Leads</div>
+                    <div class="ci-kpi-value">{{ customers_with_leads|default:"—" }}</div>
+                </div>
+                <div class="ci-kpi-icon" style="color:#0284c7;">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customers with Recorded Business Activity -->
+    <div class="col-xl-3 col-md-6">
+        <div class="ci-kpi-card ci-kpi-mint">
+            <div class="ci-kpi">
+                <div>
+                    <div class="ci-kpi-label">Customers with Recorded Business Activity</div>
+                    <div class="ci-kpi-value">{{ customers_with_business_activity|default:"—" }}</div>
+                    <div class="ci-stat-note">
+                        Invoices, payments, completed services or AMC contracts
+                    </div>
+                </div>
+                <div class="ci-kpi-icon" style="color:#16a34a;">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RFM Evaluated -->
+    <div class="col-xl-3 col-md-6">
+        <div class="ci-kpi-card ci-kpi-peach">
+            <div class="ci-kpi">
+                <div>
+                    <div class="ci-kpi-label">RFM Evaluated</div>
+                    <div class="ci-kpi-value">{{ rfm_customer_count|default:"0" }}</div>
+                    <div class="ci-stat-note">
+                        Customers included in RFM analysis
+                    </div>
+                </div>
+                <div class="ci-kpi-icon" style="color:#d97706;">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
     <!-- RFM AND RULE SEGMENTATION CHARTS -->
     <div class="row g-3 mb-4">
         <div class="col-lg-6">
@@ -567,6 +679,14 @@
                         <span class="ci-segment-count">{{ item.customer_count }} customers</span>
                     </div>
                     <p class="ci-note mb-0">{{ item.description }}</p>
+
+                    <div class="mt-3 pt-2 border-top">
+                        <div class="small fw-semibold mb-1" style="color:#334155;">
+                            <i class="fas fa-lightbulb me-1" style="color:#0284c7;"></i>
+                            Recommended Action
+                        </div>
+                        <p class="ci-note mb-0">{{ item.action }}</p>
+                    </div>
                 </div>
             </div>
             {% empty %}
@@ -583,7 +703,7 @@
             <i class="fas fa-chart-pie" style="color:#16a34a;"></i> RFM Customer Value Distribution
         </div>
         <div class="ci-note mb-3">
-            Distribution of customers evaluated using Recency, Frequency and Monetary scores. Percentages are calculated only from customers with available invoice history.
+            Distribution of customers evaluated using Recency, Frequency and Monetary scores. Analysis uses available invoice, payment, completed-service and active AMC activity. Monetary value uses the best available recorded source for each customer.
         </div>
         <div class="row g-3">
             {% for item in rfm_value_cards %}
@@ -616,297 +736,365 @@
         <div class="ci-stat-note mt-3">RFM evaluated customers: {{ rfm_customer_count|default:"0" }}</div>
     </div>
 
-    <!-- INDIVIDUAL RFM INSIGHTS -->
-    <div class="ci-card mb-4">
-        <div class="ci-section-title">
-            <i class="fas fa-user-chart" style="color:#7c3aed;"></i> Individual RFM Insights &amp; Recommended Actions
-        </div>
-        <div class="ci-note mb-3">
-            Customer-level RFM scores, purchase recency, transaction frequency, monetary contribution and suggested actions.
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover ci-table" id="rfmInsightsTable">
-                <thead>
-                    <tr>
-                        <th>Customer</th>
-                        <th>RFM Score</th>
-                        <th>Recency (Days)</th>
-                        <th>Frequency</th>
-                        <th>Monetary Value</th>
-                        <th>R</th>
-                        <th>F</th>
-                        <th>M</th>
-                        <th>Customer Value</th>
-                        <th>Insight</th>
-                        <th>Recommended Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in rfm_insights %}
-                    <tr>
-                        <td><strong>{{ item.customer }}</strong></td>
-                        <td>{{ item.rfm_score }}</td>
-                        <td>{{ item.recency }}</td>
-                        <td>{{ item.frequency }}</td>
-                        <td>₹{{ item.monetary|floatformat:2 }}</td>
-                        <td>{{ item.R }}</td>
-                        <td>{{ item.F }}</td>
-                        <td>{{ item.M }}</td>
-                        <td>
-                            {% if item.customer_value == "High Value" %}
-                                <span class="ci-badge ci-high">{{ item.customer_value }}</span>
-                            {% elif item.customer_value == "Medium Value" %}
-                                <span class="ci-badge ci-medium">{{ item.customer_value }}</span>
-                            {% else %}
-                                <span class="ci-badge ci-low">{{ item.customer_value }}</span>
-                            {% endif %}
-                        </td>
-                        <td>{{ item.insight }}</td>
-                        <td>{{ item.action }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="11" class="ci-empty">
-                            No customers currently have sufficient invoice history for RFM analysis.
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div class="ci-pager d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-2 border-top small" data-table="rfmInsightsTable" data-default-size="10"></div>
+<!-- INDIVIDUAL RFM INSIGHTS -->
+<div class="ci-card mb-4">
+    <div class="ci-section-title">
+        <i class="fas fa-user-chart" style="color:#7c3aed;"></i>
+        Individual RFM Insights &amp; Recommended Actions
     </div>
 
-    <!-- KMEANS CLUSTER CHART AND COMPARISON -->
-    <div class="row g-3 mb-4">
-        <div class="col-lg-6">
-            <div class="ci-card">
-                <div class="ci-section-title">
-                    <i class="fas fa-project-diagram" style="color:#6366f1;"></i> K-Means Customer Clusters
-                </div>
-                <div class="ci-chart">
-                    <canvas id="clusterChart"></canvas>
-                </div>
-                <div class="ci-note mt-2">
-                    Data-driven customer groups identified using machine learning.
-                </div>
-                <div class="ci-stat-note">Selected number of clusters: {{ best_k|default:"—" }}</div>
-                <div class="ci-stat-note">Customers evaluated: {{ total_customers|default:"0" }}</div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="ci-card">
-                <div class="ci-section-title">
-                    <i class="fas fa-scale-balanced" style="color:#0284c7;"></i> Rule vs ML Comparison
-                </div>
-                <div class="table-responsive">
-                    <table class="table ci-table" id="clusterComparisonTable">
-                        <thead>
-                            <tr>
-                                <th>Cluster</th>
-                                <th>Customers</th>
-                                <th>Dominant Rule Segment</th>
-                                <th>Alignment</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in cluster_comparison %}
-                            <tr>
-                                <td>{{ item.cluster }}</td>
-                                <td>{{ item.customer_count }}</td>
-                                <td>{{ item.dominant_segment }}</td>
-                                <td><strong>{{ item.alignment_percentage|floatformat:2 }}%</strong></td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="4" class="ci-empty">Analytics data will appear here.</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                <div class="ci-pager d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-2 border-top small" data-table="clusterComparisonTable" data-default-size="10"></div>
-                <div class="ci-note mt-2">
-                    Alignment represents the percentage of customers in each ML cluster belonging to its dominant business-rule segment.
-                </div>
-            </div>
-        </div>
+    <div class="ci-note mb-3">
+        Customer-level analysis of recorded activity, recency, frequency and monetary contribution, with business insights and recommended actions.
     </div>
 
-    <!-- DETAILED CLUSTER PROFILES -->
-    <div class="ci-card mb-4">
-        <div class="ci-section-title">
-            <i class="fas fa-chart-bar" style="color:#16a34a;"></i> Detailed ML Cluster Profiles
+    <!-- RFM SEARCH AND FILTERS -->
+    <div class="row g-3 align-items-end mb-3">
+
+        <div class="col-lg-6 col-md-12">
+            <label for="rfmCustomerSearch" class="ci-filter-label">
+                Search Customer
+            </label>
+            <input
+                type="text"
+                id="rfmCustomerSearch"
+                class="form-control"
+                placeholder="Search by customer name or ID..."
+            >
         </div>
-        <div class="ci-note mb-3">
-            Average customer activity and transaction characteristics within each K-Means cluster.
+
+        <div class="col-lg-4 col-md-6">
+            <label for="rfmValueFilter" class="ci-filter-label">
+                RFM Classification
+            </label>
+            <select id="rfmValueFilter" class="form-select">
+                <option value="all">All Classifications</option>
+                <option value="high value">High Value</option>
+                <option value="medium value">Medium Value</option>
+                <option value="low value">Low Value</option>
+            </select>
         </div>
-        <div class="mb-3">
-            <strong style="color:#1e293b;">Selected K:</strong> {{ best_k|default:"—" }}
-            <div class="ci-stat-note">
-                Features used:
-                {% for feature in cluster_feature_names %}
-                    <span class="badge bg-light text-dark border">{{ feature }}</span>
+
+        <div class="col-lg-2 col-md-6">
+            <button
+                type="button"
+                id="resetRfmFilters"
+                class="btn btn-outline-secondary w-100"
+            >
+                <i class="fas fa-rotate-left me-1"></i>
+                Reset
+            </button>
+        </div>
+
+    </div>
+
+    <div class="table-responsive rfm-table-wrapper">
+        <table class="table table-hover ci-table rfm-insights-table" id="rfmInsightsTable">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>RFM Score (R-F-M)</th>
+                    <th>Days Since Last Activity</th>
+                    <th>Activity Count</th>
+                    <th>Monetary Value</th>
+                    <th>RFM Classification</th>
+                    <th>Customer Insight</th>
+                    <th>Recommended Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in rfm_insights %}
+                <tr
+                    data-name="{{ item.customer|lower }}"
+                    data-id="{{ item.customer_id|default:'' }}"
+                >
+                    <td><strong>{{ item.customer }}</strong></td>
+
+                    <td class="rfm-score">
+                        {{ item.R }}-{{ item.F }}-{{ item.M }}
+                    </td>
+
+                    <td>{{ item.recency }}</td>
+
+                    <td>{{ item.frequency }}</td>
+
+                    <td>₹{{ item.monetary|floatformat:2 }}</td>
+
+                    <td>
+                        {% if item.customer_value == "High Value" %}
+                            <span class="ci-badge ci-high">{{ item.customer_value }}</span>
+                        {% elif item.customer_value == "Medium Value" %}
+                            <span class="ci-badge ci-medium">{{ item.customer_value }}</span>
+                        {% else %}
+                            <span class="ci-badge ci-low">{{ item.customer_value }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="rfm-description">{{ item.insight }}</td>
+
+                    <td class="rfm-description">{{ item.action }}</td>
+                </tr>
+
                 {% empty %}
-                    Not available
+                <tr>
+                    <td colspan="8" class="ci-empty">
+                        No customers currently have sufficient recorded activity and monetary data for RFM analysis.
+                    </td>
+                </tr>
                 {% endfor %}
-            </div>
-        </div>
-        <div class="row g-3">
-            {% for item in cluster_profiles %}
-            <div class="col-xl-4 col-md-6">
-                <div class="ci-cluster-card">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                            <div class="ci-cluster-number">Cluster {{ item.cluster }}</div>
-                            <div class="ci-note">{{ item.customer_count }} customers</div>
-                        </div>
-                        <span class="ci-segment-count">{{ item.customer_count }} records</span>
-                    </div>
-                    <div class="ci-cluster-metric"><span>Average Leads</span><strong>{{ item.avg_lead_count|floatformat:2 }}</strong></div>
-                    <div class="ci-cluster-metric"><span>Average Active Leads</span><strong>{{ item.avg_active_leads|floatformat:2 }}</strong></div>
-                    <div class="ci-cluster-metric"><span>Average Follow-ups</span><strong>{{ item.avg_followup_count|floatformat:2 }}</strong></div>
-                    <div class="ci-cluster-metric"><span>Average Transactions</span><strong>{{ item.avg_transaction_count|floatformat:2 }}</strong></div>
-                    <div class="ci-cluster-metric"><span>Average Revenue</span><strong>₹{{ item.avg_revenue|floatformat:2 }}</strong></div>
+
+                <tr id="rfmNoResults" style="display:none;">
+                    <td colspan="8" class="ci-empty">
+                        No customers match the selected search and classification.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="ci-pager d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-2 border-top small"
+         data-table="rfmInsightsTable"
+         data-default-size="10"></div>
+
+    <div class="ci-stat-note mt-2">
+        RFM scores range from 1 to 5. Higher scores indicate better performance in each dimension.
+    </div>
+</div>
+
+
+<!-- INDEPENDENT K-MEANS CUSTOMER CLUSTERS -->
+<div class="ci-card mb-4">
+
+    <div class="ci-section-title">
+        <i class="fas fa-project-diagram" style="color:#6366f1;"></i>
+        Customer Intelligence - K-Means Clusters
+    </div>
+
+    <div class="ci-note mb-3">
+        Customers are grouped into similar categories based on their recorded
+        leads, follow-ups, payments, completed services and AMC activity.
+    </div>
+
+    <!-- CLUSTER SUMMARY -->
+    <div class="row g-3 mb-3">
+
+        <div class="col-md-4">
+            <div class="ci-cluster-card">
+                <div class="ci-note">Optimal Number of Clusters</div>
+                <div class="ci-cluster-number">
+                    {{ best_k|default:"—" }}
                 </div>
             </div>
-            {% empty %}
-            <div class="col-12">
-                <div class="ci-empty">Cluster profiles will appear here.</div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="ci-cluster-card">
+                <div class="ci-note">Customers Grouped</div>
+                <div class="ci-cluster-number">
+                    {{ total_customers|default:"0" }}
+                </div>
             </div>
-            {% endfor %}
         </div>
+
+        <div class="col-md-4">
+            <div class="ci-cluster-card">
+                <div class="ci-note">Cluster Selection Method</div>
+                <div class="ci-cluster-number" style="font-size:18px;">
+                    {% if cluster_selection_status == "validated" %}
+                        Silhouette Score
+                    {% elif cluster_selection_status == "fallback" %}
+                        Fallback
+                    {% else %}
+                        Unavailable
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <!-- DETAILED RULE VS ML DISTRIBUTION -->
-    <div class="ci-card mb-4">
-        <div class="ci-section-title">
-            <i class="fas fa-table" style="color:#6366f1;"></i> Rule Segment Distribution Within ML Clusters
-        </div>
-        <div class="ci-note mb-3">
-            Shows how business-rule segments are distributed within each machine-learning cluster.
-        </div>
-        <div class="table-responsive">
-            <table class="table ci-table" id="clusterDetailsTable">
-                <thead>
-                    <tr>
-                        <th>Cluster</th>
-                        <th>Customers</th>
-                        <th>Dominant Segment</th>
-                        <th>Dominant Segment Count</th>
-                        <th>Alignment</th>
-                        <th>Rule Segment Distribution</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in cluster_comparison_details %}
-                    <tr>
-                        <td>{{ item.cluster }}</td>
-                        <td>{{ item.customer_count }}</td>
-                        <td>{{ item.dominant_segment }}</td>
-                        <td>{{ item.dominant_segment_count }}</td>
-                        <td>{{ item.alignment_percentage|floatformat:2 }}%</td>
-                        <td>
-                            {% for segment, count in item.rule_segment_distribution.items %}
-                                <span class="badge bg-light text-dark border mb-1">{{ segment }}: {{ count }}</span>
-                            {% empty %}
-                                —
-                            {% endfor %}
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="6" class="ci-empty">Comparison details are not available.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div class="ci-pager d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-2 border-top small" data-table="clusterDetailsTable" data-default-size="10"></div>
+    <div class="ci-note mb-3">
+        The number of clusters is selected using the Silhouette Score,
+        which helps evaluate how well customers are grouped.
     </div>
 
-    <!-- RECOMMENDATIONS -->
-    <div class="ci-card mb-4">
-        <div class="ci-section-title">
-            <i class="fas fa-lightbulb" style="color:#d97706;"></i> Recommended Next Actions
-        </div>
-        <div class="ci-note mb-3">
-            Suggested CRM actions based on recorded lead status, follow-up dates and invoice history.
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover ci-table" id="recommendationsTable">
-                <thead>
-                    <tr>
-                        <th>Recommended Action</th>
-                        <th>Priority</th>
-                        <th>Customers</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in recommendation_summary %}
-                    <tr>
-                        <td>{{ item.recommendation }}</td>
-                        <td>
-                            <span class="ci-badge {% if item.priority == 'High' %}ci-high{% elif item.priority == 'Medium' %}ci-medium{% else %}ci-low{% endif %}">
-                                {{ item.priority }}
-                            </span>
-                        </td>
-                        <td>{{ item.customer_count }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="3" class="ci-empty">Recommendation data will appear here.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div class="ci-pager d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-2 border-top small" data-table="recommendationsTable" data-default-size="10"></div>
+    {% if cluster_selection_status == "fallback" %}
+    <div class="alert alert-warning">
+        A validated number of clusters could not be selected.
+        The displayed grouping uses a fallback cluster count and should be reviewed.
+    </div>
+    {% endif %}
+
+    <!-- K-MEANS CLUSTER CHART -->
+    <div class="ci-chart mb-4">
+        <canvas id="clusterChart"></canvas>
     </div>
 
-    <!-- CUSTOMER INTELLIGENCE DIRECTORY -->
-    <div class="ci-card mb-4">
+    <!-- FEATURES USED -->
+    <div class="ci-note mb-3">
+        **Features used for clustering:**
+        {% for feature in cluster_feature_names %}
+            <span class="badge bg-light text-dark border">
+                {{ feature }}
+            </span>
+        {% empty %}
+            Not available
+        {% endfor %}
+    </div>
+
+    <!-- BUSINESS CLUSTER PROFILES -->
+    <div class="ci-section-title mt-4 mb-2">
+        <i class="fas fa-chart-bar" style="color:#16a34a;"></i>
+        Business Cluster Profiles
+    </div>
+
+    <div class="ci-note mb-3">
+        Each cluster represents a group of customers with similar CRM activity.
+        Select a cluster to view its customers in the directory below.
+    </div>
+
+    <div class="row g-2">
+
+        {% for item in cluster_profiles %}
+
+        <div class="col-xl-6 col-md-6">
+
+            <div class="ci-cluster-card h-100 ci-clickable-cluster p-3"
+                 role="button"
+                 tabindex="0"
+                 data-cluster-filter="{{ item.cluster }}"
+                 title="Click to view customers in this cluster">
+
+                <!-- CLUSTER NAME AND CUSTOMER COUNT -->
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold"
+                             style="font-size:14px; color:#1e293b;">
+                            {{ item.cluster_name }}
+                        </div>
+
+                        <div class="ci-note" style="font-size:11px;">
+                            Cluster {{ item.cluster }}
+                        </div>
+                    </div>
+
+                    <span class="ci-segment-count"
+                          style="font-size:11px; white-space:nowrap;">
+                        {{ item.customer_count }} customers
+                    </span>
+
+                </div>
+
+                <!-- CLUSTER DESCRIPTION -->
+                <div class="ci-note mb-2"
+                     style="font-size:12px; line-height:1.5;">
+                    {{ item.description }}
+                </div>
+
+                <!-- RECOMMENDED ACTION -->
+                <div class="pt-2 border-top">
+
+                    <div class="fw-semibold"
+                         style="font-size:11px; color:#334155;">
+                        <i class="fas fa-lightbulb me-1"
+                           style="color:#d97706;"></i>
+                        Recommended Action
+                    </div>
+
+                    <div class="ci-note mt-1"
+                         style="font-size:12px; line-height:1.5;">
+                        {{ item.recommended_action }}
+                    </div>
+
+                </div>
+
+                <!-- CLICKABLE HINT -->
+                <div class="text-end mt-2"
+                     style="font-size:10px; color:#6366f1;">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    View customers
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+            <div class="ci-empty">
+                Cluster profiles are not available.
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>  <!-- End of K-Means Clusters card -->
+
+
+<!-- CUSTOMER INTELLIGENCE DIRECTORY -->
+<div class="ci-card mb-4">
         <div class="ci-section-title">
             <i class="fas fa-address-book" style="color:#0284c7;"></i> Customer Intelligence Directory
         </div>
         <div class="ci-note mb-3">
-            Search and filter customers using their RFM value classification and business-rule behavioral segment.
+            Search customers by name or ID, and filter by RFM value, business-rule segment or independent K-Means cluster. Select a cluster profile above to view its customers.
         </div>
         <div class="row g-3 align-items-end mb-3">
-            <div class="col-lg-5 col-md-12">
-                <div class="ci-filter-label">Search Customer</div>
-                <input type="text" id="customerSearch" class="form-control" placeholder="Search by customer name...">
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="ci-filter-label">Customer Value</div>
-                <select id="valueFilter" class="form-select">
-                    <option value="all">All Values</option>
-                    <option value="high value">High Value</option>
-                    <option value="medium value">Medium Value</option>
-                    <option value="low value">Low Value</option>
-                    <option value="unclassified">Unclassified</option>
-                </select>
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="ci-filter-label">Behavioral Segment</div>
-                <select id="segmentFilter" class="form-select">
-                    <option value="all">All Segments</option>
-                    <option value="active">Active</option>
-                    <option value="at risk">At Risk</option>
-                    <option value="prospect/new">Prospect/New</option>
-                    <option value="unengaged">Unengaged</option>
-                    <option value="high value">High Value</option>
-                    <option value="low value">Low Value</option>
-                    <option value="unclassified">Unclassified</option>
-                </select>
-            </div>
-            <div class="col-lg-1 col-md-12">
-                <button type="button" id="resetFilters" class="btn btn-outline-secondary w-100" title="Reset filters">
-                    <i class="fas fa-rotate-left"></i>
-                </button>
-            </div>
-        </div>
+    <div class="col-lg-4 col-md-12">
+        <div class="ci-filter-label">Search Customer</div>
+        <input type="text" id="customerSearch" class="form-control"
+               placeholder="Search by customer name or ID...">
+    </div>
+
+    <div class="col-lg-2 col-md-6">
+        <div class="ci-filter-label">Customer Value</div>
+        <select id="valueFilter" class="form-select">
+            <option value="all">All Values</option>
+            <option value="high value">High Value</option>
+            <option value="medium value">Medium Value</option>
+            <option value="low value">Low Value</option>
+            <option value="unclassified">Unclassified</option>
+        </select>
+    </div>
+
+    <div class="col-lg-2 col-md-6">
+        <div class="ci-filter-label">Behavioral Segment</div>
+        <select id="segmentFilter" class="form-select">
+            <option value="all">All Segments</option>
+            <option value="active">Active</option>
+            <option value="at risk">At Risk</option>
+            <option value="prospect/new">Prospect/New</option>
+            <option value="unengaged">Unengaged</option>
+            <option value="high value">High Value</option>
+            <option value="low value">Low Value</option>
+            <option value="unclassified">Unclassified</option>
+        </select>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="ci-filter-label">K-Means Cluster</div>
+        <select id="clusterFilter" class="form-select">
+            <option value="all">All Clusters</option>
+            {% for item in cluster_profiles %}
+            <option value="{{ item.cluster }}">
+                {{ item.cluster_name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-lg-1 col-md-6">
+        <button type="button" id="resetFilters"
+                class="btn btn-outline-secondary w-100"
+                title="Reset filters">
+            <i class="fas fa-rotate-left"></i>
+        </button>
+    </div>
+</div>
 
         <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
             <span class="ci-directory-count">
@@ -919,27 +1107,28 @@
                 <thead>
                     <tr>
                         <th>Customer</th>
-                        <th>Leads</th>
-                        <th>Active Leads</th>
-                        <th>Follow-ups</th>
-                        <th>Invoices</th>
-                        <th>Revenue</th>
-                        <th>Customer Value</th>
-                        <th>Behavioral Segment</th>
-                        <th>Suggested Action</th>
+                        <th>Total Leads</th>
+                        <th>Active Opportunities</th>
+                        <th>Follow-up Activities</th>
+                        <th>Customer Monetary Value</th>
+                        <th>RFM Value</th>
+                        <th>Relationship Segment</th>
+			<th>K-Means Cluster</th>
+                        <th>Recommended Next Step</th>
                     </tr>
                 </thead>
                 <tbody id="customerDirectoryBody">
                     {% for customer in customer_directory %}
                     <tr class="customer-directory-row"
                         data-name="{{ customer.customer|lower }}"
+			data-id="{{ customer.customer_id }}"
                         data-value="{{ customer.customer_value|lower }}"
-                        data-segment="{{ customer.segment|lower }}">
+                        data-segment="{{ customer.segment|lower }}"
+			data-cluster="{{ customer.cluster|default_if_none:'' }}">
                         <td><strong>{{ customer.customer }}</strong></td>
                         <td>{{ customer.lead_count }}</td>
                         <td>{{ customer.active_leads }}</td>
                         <td>{{ customer.followup_count }}</td>
-                        <td>{{ customer.transaction_count }}</td>
                         <td>₹{{ customer.revenue|floatformat:2 }}</td>
                         <td>
                             {% if customer.customer_value == "High Value" %}
@@ -967,6 +1156,15 @@
                                 <span class="ci-badge ci-unclassified">{{ customer.segment }}</span>
                             {% endif %}
                         </td>
+
+                        <!-- K-Means Cluster -->
+                        <td>
+                            <span class="ci-badge"
+                                  style="background:#ede9fe;color:#5b21b6;">
+                                {{ customer.cluster_name }}
+                            </span>
+                        </td>
+
                         <td class="ci-action-cell">
                             <div>{{ customer.recommended_action }}</div>
                             <div class="mt-2">
@@ -1092,13 +1290,17 @@ document.addEventListener('DOMContentLoaded', function () {
         let pageSize = parseInt(pagerEl.dataset.defaultSize || '10', 10);
         let currentPage = 1;
 
-        function getEligibleRows() {
-            return Array.from(tbody.querySelectorAll('tr')).filter(function (row) {
-                if (row.id === 'noCustomerResults') return false;
-                if (row.querySelector('.ci-empty')) return false;
-                return row.dataset.filteredOut !== '1';
-            });
+function getEligibleRows() {
+    return Array.from(tbody.querySelectorAll('tr')).filter(function (row) {
+        if (row.id === 'noCustomerResults' || row.id === 'rfmNoResults') {
+            return false;
         }
+
+        if (row.querySelector('.ci-empty')) return false;
+
+        return row.dataset.filteredOut !== '1';
+    });
+}
 
         function render(resetPage) {
             if (resetPage) currentPage = 1;
@@ -1122,8 +1324,20 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (total === 0) {
+                const rfmNoResults = document.getElementById('rfmNoResults');
+
+                if (rfmNoResults && tableId === 'rfmInsightsTable') {
+                    rfmNoResults.style.display = '';
+                }
+
                 pagerEl.innerHTML = '<span class="text-muted">Showing 0 results</span>';
                 return;
+            }
+
+            const rfmNoResults = document.getElementById('rfmNoResults');
+
+            if (rfmNoResults && tableId === 'rfmInsightsTable') {
+                rfmNoResults.style.display = 'none';
             }
 
             let pagesHtml = '';
@@ -1185,10 +1399,75 @@ document.addEventListener('DOMContentLoaded', function () {
         pagerControllers[el.dataset.table] = initTablePagination(el);
     });
 
+    // INDIVIDUAL RFM INSIGHTS SEARCH AND FILTERS
+    const rfmSearchInput = document.getElementById('rfmCustomerSearch');
+    const rfmValueFilter = document.getElementById('rfmValueFilter');
+    const resetRfmButton = document.getElementById('resetRfmFilters');
+
+    const rfmTable = document.getElementById('rfmInsightsTable');
+
+    if (rfmSearchInput && rfmValueFilter && resetRfmButton && rfmTable) {
+
+        const rfmRows = Array.from(
+            rfmTable.tBodies[0].querySelectorAll('tr')
+        ).filter(function (row) {
+            return row.id !== 'rfmNoResults' &&
+                !row.querySelector('.ci-empty');
+        });
+
+        function filterRfmCustomers() {
+
+            const searchTerm = rfmSearchInput.value.trim().toLowerCase();
+            const selectedValue = rfmValueFilter.value.toLowerCase();
+
+            rfmRows.forEach(function (row) {
+
+                const customerName = row.dataset.name || '';
+                const customerId = (row.dataset.id || '').toLowerCase();
+
+                const classification = row.cells[5]
+                    ? row.cells[5].textContent.trim().toLowerCase()
+                    : '';
+
+                const matchesSearch =
+                    customerName.includes(searchTerm) ||
+                    customerId.includes(searchTerm);
+
+                const matchesClassification =
+                    selectedValue === 'all' ||
+                    classification.includes(selectedValue);
+
+                const showRow = matchesSearch && matchesClassification;
+
+                row.dataset.filteredOut = showRow ? '0' : '1';
+            });
+
+            if (pagerControllers['rfmInsightsTable']) {
+                pagerControllers['rfmInsightsTable'].render(true);
+            }
+        }
+
+        rfmSearchInput.addEventListener('input', filterRfmCustomers);
+
+        rfmValueFilter.addEventListener('change', filterRfmCustomers);
+
+        resetRfmButton.addEventListener('click', function () {
+            rfmSearchInput.value = '';
+            rfmValueFilter.value = 'all';
+
+            filterRfmCustomers();
+        });
+
+        filterRfmCustomers();
+    }
+
+
     const searchInput = document.getElementById('customerSearch');
     const valueFilter = document.getElementById('valueFilter');
     const segmentFilter = document.getElementById('segmentFilter');
+    const clusterFilter = document.getElementById('clusterFilter');
     const resetButton = document.getElementById('resetFilters');
+
     const rows = document.querySelectorAll('.customer-directory-row');
     const visibleCount = document.getElementById('visibleCustomerCount');
     const noResults = document.getElementById('noCustomerResults');
@@ -1197,24 +1476,47 @@ document.addEventListener('DOMContentLoaded', function () {
         const searchTerm = searchInput.value.trim().toLowerCase();
         const selectedValue = valueFilter.value.toLowerCase();
         const selectedSegment = segmentFilter.value.toLowerCase();
+        const selectedCluster = clusterFilter.value;
+
         let visible = 0;
 
         rows.forEach(function (row) {
             const name = row.dataset.name || '';
+            const customerId = row.dataset.id || '';
             const value = row.dataset.value || '';
             const segment = row.dataset.segment || '';
-            const showRow = name.includes(searchTerm)
-                && (selectedValue === 'all' || value === selectedValue)
-                && (selectedSegment === 'all' || segment === selectedSegment);
+            const cluster = row.dataset.cluster || '';
+
+            const matchesSearch =
+                name.includes(searchTerm) ||
+                customerId.includes(searchTerm);
+
+            const matchesValue =
+                selectedValue === 'all' || value === selectedValue;
+
+            const matchesSegment =
+                selectedSegment === 'all' || segment === selectedSegment;
+
+            const matchesCluster =
+                selectedCluster === 'all' || cluster === selectedCluster;
+
+            const showRow =
+                matchesSearch &&
+                matchesValue &&
+                matchesSegment &&
+                matchesCluster;
+
             row.dataset.filteredOut = showRow ? '0' : '1';
-            row.style.display = showRow ? '' : 'none';
+
             if (showRow) visible++;
         });
 
         visibleCount.textContent = visible;
+
         if (noResults) {
             noResults.style.display = visible === 0 ? '' : 'none';
         }
+
         if (pagerControllers['customerDirectoryTable']) {
             pagerControllers['customerDirectoryTable'].render(true);
         }
@@ -1223,12 +1525,42 @@ document.addEventListener('DOMContentLoaded', function () {
     searchInput.addEventListener('input', filterCustomers);
     valueFilter.addEventListener('change', filterCustomers);
     segmentFilter.addEventListener('change', filterCustomers);
+    clusterFilter.addEventListener('change', filterCustomers);
+
     resetButton.addEventListener('click', function () {
         searchInput.value = '';
         valueFilter.value = 'all';
         segmentFilter.value = 'all';
+        clusterFilter.value = 'all';
         filterCustomers();
     });
+
+    // Make each K-Means profile card clickable.
+    document.querySelectorAll('.ci-clickable-cluster').forEach(function (card) {
+
+        function selectCluster() {
+            const clusterId = card.dataset.clusterFilter;
+
+            clusterFilter.value = clusterId;
+            filterCustomers();
+
+            document.getElementById('customerDirectoryTable')
+                .scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+        }
+
+        card.addEventListener('click', selectCluster);
+
+        card.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                selectCluster();
+            }
+        });
+    });
+
     filterCustomers();
 });
 </script>

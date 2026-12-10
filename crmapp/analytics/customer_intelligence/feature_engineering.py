@@ -1,6 +1,9 @@
 
 from collections import defaultdict
 from decimal import Decimal
+from django.utils import timezone
+
+from amc.models import AMCContract
 
 from crmapp.models import (
     customer_details,
@@ -165,6 +168,9 @@ def build_customer_features():
     for invoice in invoices:
         customer_id = invoice.customer_id
 
+        if not customer_id:
+            continue
+
         invoice_counts[customer_id] += 1
         invoice_revenue[customer_id] += (
             invoice.grand_total or Decimal("0.00")
@@ -199,7 +205,6 @@ def build_customer_features():
         customer_id = payment.main_invoice.customer_id
         amount = payment.amount_paid or Decimal("0.00")
 
-        # Only count positive actual payments
         if amount <= 0:
             continue
 
@@ -237,7 +242,6 @@ def build_customer_features():
 
         completed_service_ids[customer_id].add(service_id)
 
-        # Prefer the actual technician completion date
         completion_datetime = work.completion_datetime
 
         if completion_datetime:
@@ -264,8 +268,6 @@ def build_customer_features():
 
         completed_service_ids[customer_id].add(service_id)
 
-        # Use allocation date only when this service has no
-        # actual technician completion date.
         if service_id not in services_with_completion_date:
             activity_datetime = (
                 allocation.allocated_datetime
@@ -279,7 +281,7 @@ def build_customer_features():
                 if previous_date is None or activity_date > previous_date:
                     latest_service_dates[customer_id] = activity_date
 
-    # Count distinct completed services, not technician/allocation rows
+    # Count distinct completed services
     completed_service_counts = {
         customer_id: len(service_ids)
         for customer_id, service_ids in completed_service_ids.items()
@@ -308,6 +310,45 @@ def build_customer_features():
             service_value[customer_id] += amount
 
     # --------------------------------------------------
+    # 4E. Collect active AMC contract information
+    # --------------------------------------------------
+
+    amc_contract_counts = defaultdict(int)
+    amc_contract_values = defaultdict(Decimal)
+    latest_amc_dates = {}
+
+    active_contracts = AMCContract.objects.filter(
+        is_active=True,
+        status="Active",
+    ).order_by("pk")
+
+    for contract in active_contracts:
+        customer_id = contract.customer_id
+
+        if not customer_id:
+            continue
+
+        amc_contract_counts[customer_id] += 1
+
+        amc_contract_values[customer_id] += (
+            contract.total_amount or Decimal("0.00")
+        )
+
+        contract_date = (
+            contract.start_date
+            or (
+                contract.created_at.date()
+                if contract.created_at else None
+            )
+        )
+
+        if contract_date:
+            previous_date = latest_amc_dates.get(customer_id)
+
+            if previous_date is None or contract_date > previous_date:
+                latest_amc_dates[customer_id] = contract_date
+
+    # --------------------------------------------------
     # 5. Build final customer features
     # --------------------------------------------------
 
@@ -316,6 +357,30 @@ def build_customer_features():
     for customer in customers:
         customer_id = customer.pk
         matched_leads = customer_leads.get(customer_id, [])
+
+        # Combined recency across recorded business activities
+        activity_dates = [
+            latest_invoice_dates.get(customer_id),
+            latest_payment_dates.get(customer_id),
+            latest_service_dates.get(customer_id),
+            latest_amc_dates.get(customer_id),
+        ]
+
+        activity_dates = [
+            activity_date
+            for activity_date in activity_dates
+            if activity_date is not None
+        ]
+
+        if activity_dates:
+            last_activity_date = max(activity_dates)
+            days_since_last_activity = max(
+                0,
+                (timezone.localdate() - last_activity_date).days,
+            )
+        else:
+            # No recorded invoice, payment, service or AMC activity
+            days_since_last_activity = 3650
 
         lead_count = len(matched_leads)
         active_leads = 0
@@ -359,16 +424,23 @@ def build_customer_features():
             "won_leads": won_leads,
             "lost_leads": lost_leads,
             "followup_count": followup_count,
+            "days_since_last_activity": days_since_last_activity,
+
+            # Invoice information
             "transaction_count": invoice_counts.get(customer_id, 0),
             "revenue": float(
                 invoice_revenue.get(customer_id, Decimal("0.00"))
             ),
             "latest_invoice": latest_invoice_dates.get(customer_id),
+
+            # Payment information
             "payment_count": payment_counts.get(customer_id, 0),
             "collected_amount": float(
                 payment_amounts.get(customer_id, Decimal("0.00"))
             ),
             "latest_payment": latest_payment_dates.get(customer_id),
+
+            # Completed service information
             "completed_service_count": completed_service_counts.get(
                 customer_id, 0
             ),
@@ -376,6 +448,13 @@ def build_customer_features():
             "service_value": float(
                 service_value.get(customer_id, Decimal("0.00"))
             ),
+
+            # Active AMC contract information
+            "amc_contract_count": amc_contract_counts.get(customer_id, 0),
+            "amc_contract_value": float(
+                amc_contract_values.get(customer_id, Decimal("0.00"))
+            ),
+            "latest_amc_date": latest_amc_dates.get(customer_id),
         })
 
     return customer_features

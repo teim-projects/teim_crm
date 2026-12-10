@@ -5,6 +5,7 @@ from crmapp.models import (
     customer_details,
     lead_management,
     main_followup,
+    finalfollowup,
     TaxInvoice,
 )
 
@@ -89,6 +90,19 @@ def build_seva_customer_recommendations():
     for followup in followups:
         latest_followups.setdefault(followup.lead_id, followup)
 
+    # Get the latest final follow-up outcome for each lead
+    latest_final_outcomes = {}
+
+    final_followups = finalfollowup.objects.all().order_by(
+        "lead_id", "-pk"
+    )
+
+    for followup in final_followups:
+        latest_final_outcomes.setdefault(
+            followup.lead_id,
+            followup.finalstatus,
+        )
+
     # Count TaxInvoice transactions per customer
     transaction_counts = defaultdict(int)
 
@@ -107,40 +121,53 @@ def build_seva_customer_recommendations():
         for lead in customer_leads.get(customer_id, []):
             followup = latest_followups.get(lead.pk)
 
-            if followup is None:
-                lead_type = (
-                    (lead.typeoflead or "")
-                    .strip()
-                    .lower()
-                    .replace(" ", "")
-                )
+            lead_type = (
+                (lead.typeoflead or "")
+                .strip()
+                .lower()
+                .replace(" ", "")
+            )
 
-                if lead_type in ("hot", "warm", "cold"):
-                    status = "open"
-                elif lead_type in ("notinterested", "lossoforder"):
-                    status = "closed"
-                else:
-                    status = "unknown"
+            outcome = (
+                (followup.order_status or "").strip()
+                if followup else ""
+            )
 
-                followup_date = None
-                remarks = ""
+            final_status = (
+                latest_final_outcomes.get(lead.pk, "") or ""
+            ).strip()
 
+            is_won = (
+                outcome == "Close Win"
+                or final_status == "Deal Done"
+            )
+
+            is_lost = (
+                outcome == "Close Loss"
+                or lead_type == "lossoforder"
+            )
+
+            is_not_interested = lead_type == "notinterested"
+
+            # Match the active-lead classification used by feature engineering
+            if is_won or is_lost or is_not_interested:
+                status = "closed"
             else:
-                outcome = (followup.order_status or "").strip()
+                status = "open"
 
-                if outcome == "Not Closed":
-                    status = "open"
-                elif outcome in ("Close Win", "Close Loss"):
-                    status = "closed"
-                else:
-                    status = "unknown"
+            followup_date = (
+                followup.next_followup_date
+                if followup else None
+            )
 
-                followup_date = followup.next_followup_date
-                remarks = (
+            remarks = (
+                (
                     followup.followup_remark
                     or followup.followup_comment
                     or ""
                 )
+                if followup else ""
+            )
 
             recommendation_leads.append({
                 "id": lead.pk,
