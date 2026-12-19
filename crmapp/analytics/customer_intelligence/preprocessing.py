@@ -1,3 +1,4 @@
+
 import numpy as np
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
@@ -7,8 +8,10 @@ DEFAULT_CLUSTER_FEATURES = [
     "lead_count",
     "active_leads",
     "followup_count",
-    "transaction_count",
-    "revenue",
+    "payment_count",
+    "completed_service_count",
+    "amc_contract_count",
+    "days_since_last_activity",
 ]
 
 
@@ -18,21 +21,35 @@ def prepare_customer_features(
     log_transform_features=None,
 ):
     """
-    Prepare customer-level numerical features for clustering.
+    Prepare customer-level behavioral features for K-Means.
 
     Steps:
-    1. Select configurable numerical features.
+    1. Select meaningful CRM activity features.
     2. Convert values to numeric.
     3. Handle missing values using the median.
-    4. Apply log1p to selected skewed features.
-    5. Standardize all features.
+    4. Log-transform skewed activity counts.
+    5. Standardize features.
     """
 
     feature_names = feature_names or DEFAULT_CLUSTER_FEATURES
-    log_transform_features = log_transform_features or ["revenue"]
+
+    log_transform_features = (
+        log_transform_features
+        if log_transform_features is not None
+        else [
+            "lead_count",
+            "active_leads",
+            "followup_count",
+            "payment_count",
+            "completed_service_count",
+            "amc_contract_count",
+            "days_since_last_activity",
+        ]
+    )
 
     if not customer_features:
         empty_matrix = np.empty((0, len(feature_names)), dtype=float)
+
         return {
             "customer_ids": [],
             "feature_names": feature_names,
@@ -60,22 +77,48 @@ def prepare_customer_features(
             except (TypeError, ValueError):
                 value = np.nan
 
+            if not np.isfinite(value):
+                value = np.nan
+
             row.append(value)
 
         matrix.append(row)
 
     X = np.array(matrix, dtype=float)
 
-    # Handle missing numerical values.
+    # Remove features that contain no usable values or have no variation.
+    valid_columns = [
+        index
+        for index in range(X.shape[1])
+        if np.isfinite(X[:, index]).any()
+        and np.nanstd(X[:, index]) > 0
+    ]
+
+    if not valid_columns:
+        empty_matrix = np.empty((len(customer_ids), 0), dtype=float)
+
+        return {
+            "customer_ids": customer_ids,
+            "feature_names": [],
+            "X": empty_matrix,
+            "X_scaled": empty_matrix.copy(),
+            "imputer": None,
+            "scaler": None,
+        }
+
+    X = X[:, valid_columns]
+    feature_names = [
+        feature_names[index]
+        for index in valid_columns
+    ]
+
     imputer = SimpleImputer(strategy="median")
     X = imputer.fit_transform(X)
 
-    # Log-transform highly skewed positive features such as revenue.
     for index, feature in enumerate(feature_names):
         if feature in log_transform_features:
             X[:, index] = np.log1p(np.maximum(X[:, index], 0))
 
-    # Standardize features so different scales do not dominate K-Means.
     scaler = StandardScaler()
     X_scaled = scaler.fit_transform(X)
 

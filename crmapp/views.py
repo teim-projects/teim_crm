@@ -10962,9 +10962,6 @@ from .analytics.customer_intelligence.segmentation import (
     fit_kmeans,
 )
 from .analytics.customer_intelligence.profiling import profile_clusters
-from .analytics.customer_intelligence.comparison import (
-    compare_rule_and_ml_segments,
-)
 from .analytics.customer_intelligence.recommendation_adapter import (
     build_seva_customer_recommendations,
 )
@@ -10985,10 +10982,11 @@ def customer_intelligence(request):
         payment_count = customer.get("payment_count", 0)
         service_count = customer.get("completed_service_count", 0)
         invoice_count = customer.get("transaction_count", 0)
+        amc_count = customer.get("amc_contract_count", 0)
 
         # Frequency: count payment events and completed service work.
         # Use invoice count as a fallback for invoice-only customers.
-        frequency = payment_count + service_count
+        frequency = payment_count + service_count + amc_count
 
         if frequency == 0:
             frequency = invoice_count
@@ -11001,6 +10999,7 @@ def customer_intelligence(request):
             customer.get("latest_payment"),
             customer.get("latest_service_date"),
             customer.get("latest_invoice"),
+            customer.get("latest_amc_date"),
         ]
 
         activity_dates = [
@@ -11045,42 +11044,42 @@ def customer_intelligence(request):
         rfm_results,
     )
 
-    # 4. Prepare data for K-Means
+
+    # 4. Prepare data for independent K-Means clustering
     prepared = prepare_customer_features(segmented_customers)
     X_scaled = prepared["X_scaled"]
 
-    if len(X_scaled) == 0:
-        best_k = None
-        cluster_labels = []
-        cluster_profiles = []
-        comparison_results = []
-    else:
+    best_k = None
+    cluster_labels = []
+    cluster_profiles = []
+    cluster_selection_status = "unavailable"
+
+    if X_scaled.shape[0] > 0 and X_scaled.shape[1] > 0:
+
         evaluation_results = evaluate_kmeans(X_scaled)
 
         if evaluation_results:
             best_k = select_best_k(evaluation_results)
+            cluster_selection_status = "validated"
         else:
             best_k = select_fallback_k(X_scaled)
+            cluster_selection_status = "fallback"
 
-        kmeans_result = fit_kmeans(
-            X_scaled,
-            n_clusters=best_k,
-        )
+        if best_k is not None:
+            kmeans_result = fit_kmeans(
+                X_scaled,
+                n_clusters=best_k,
+            )
 
-        best_k = kmeans_result["n_clusters"]
-        cluster_labels = kmeans_result["labels"]
+            best_k = kmeans_result["n_clusters"]
+            cluster_labels = kmeans_result["labels"]
 
-        # 5. Cluster profiling and comparison
-        cluster_profiles = profile_clusters(
-            segmented_customers,
-            cluster_labels,
-            prepared["feature_names"],
-        )
-
-        comparison_results = compare_rule_and_ml_segments(
-            segmented_customers,
-            cluster_labels,
-        )
+            # 5. Generate business-friendly cluster profiles
+            cluster_profiles = profile_clusters(
+                segmented_customers,
+                cluster_labels,
+                prepared["feature_names"],
+            )
 
     # 6. Customer recommendations
     recommendations = build_seva_customer_recommendations()
@@ -11123,38 +11122,84 @@ def customer_intelligence(request):
         )
     }
 
-    # 8. Build customer directory
+    # Map cluster IDs to their business-friendly names
+    cluster_name_by_id = {
+        item["cluster"]: item["cluster_name"]
+        for item in cluster_profiles
+    }
+
+    # 8. Build customer directory with K-Means assignments
     customer_directory = []
 
     for customer in segmented_customers:
         customer_id = customer["customer_id"]
+
         recommendation = recommendation_by_customer.get(
             customer_id, {}
         )
 
         rfm = customer.get("rfm")
 
+        cluster_id = cluster_by_customer.get(customer_id)
+
+        cluster_name = cluster_name_by_id.get(
+            cluster_id,
+            "Not Clustered",
+        )
+
         customer_directory.append({
             "customer_id": customer_id,
             "customer": customer.get("customer_name") or "Unnamed Customer",
+
+            # Rule-based segmentation
+            "segment": customer.get("segment", "Unclassified"),
+
+            # Independent K-Means assignment
+            "cluster": cluster_id,
+            "cluster_name": cluster_name,
+
+            # Customer engagement features
             "lead_count": customer.get("lead_count", 0),
             "active_leads": customer.get("active_leads", 0),
             "won_leads": customer.get("won_leads", 0),
             "lost_leads": customer.get("lost_leads", 0),
             "followup_count": customer.get("followup_count", 0),
+
+            # Payment, service and AMC activity
+            "payment_count": customer.get("payment_count", 0),
+            "completed_service_count": customer.get(
+                "completed_service_count", 0
+            ),
+            "amc_contract_count": customer.get(
+                "amc_contract_count", 0
+            ),
+            "days_since_last_activity": customer.get(
+                "days_since_last_activity", 0
+            ),
+
+            # Transaction information
             "transaction_count": customer.get("transaction_count", 0),
             "revenue": round(
-                float(customer.get("revenue", 0) or 0), 2
+                float(
+                    (rfm or {}).get("monetary")
+                    or customer.get("revenue", 0)
+                    or customer.get("service_value", 0)
+                    or customer.get("amc_contract_value", 0)
+                ),
+                2,
             ),
+
+            # RFM information
             "customer_value": (
                 rfm.get("customer_value")
                 if rfm else "Unclassified"
             ),
-            "segment": customer.get("segment", "Unclassified"),
             "rfm": rfm,
-            "cluster": cluster_by_customer.get(customer_id),
+
+            # Recommendations
             "recommended_action": recommendation.get(
-                "recommended_action", "Review customer engagement"
+                "recommended_action",
+                "Review customer engagement"
             ),
             "recommendation_reason": recommendation.get(
                 "recommendation_reason",
@@ -11180,16 +11225,20 @@ def customer_intelligence(request):
         if item.get("lead_count", 0) > 0
     )
 
-    customers_with_transactions = sum(
+    customers_with_business_activity = sum(
         1 for item in customer_features
-        if item.get("transaction_count", 0) > 0
+        if (
+            item.get("transaction_count", 0) > 0
+            or item.get("payment_count", 0) > 0
+            or item.get("completed_service_count", 0) > 0
+            or item.get("amc_contract_count", 0) > 0
+        )
     )
 
     total_revenue = sum(
         float(item.get("revenue", 0) or 0)
         for item in customer_features
     )
-
     # 10. Chart data
     rfm_counts = Counter(
         item.get("customer_value", "Unclassified")
@@ -11208,7 +11257,7 @@ def customer_intelligence(request):
     rule_values = list(rule_counts.values())
 
     cluster_labels_for_chart = [
-        f"Cluster {item['cluster']}"
+        item["cluster_name"]
         for item in cluster_profiles
     ]
 
@@ -11217,51 +11266,78 @@ def customer_intelligence(request):
         for item in cluster_profiles
     ]
 
-    # 11. Detailed Rule-vs-ML comparison
-    cluster_comparison = [
-        {
-            "cluster": item["cluster"],
-            "customer_count": item["customer_count"],
-            "dominant_segment": item["dominant_rule_segment"],
-            "alignment_percentage": item["alignment_percentage"],
-            "dominant_segment_count": item["dominant_segment_count"],
-            "rule_segment_distribution": item["rule_segment_distribution"],
-        }
-        for item in comparison_results
-    ]
-
-    # 12. Customer segmentation descriptions
+        # 12. Customer segmentation descriptions
     segment_descriptions = {
         "High Value": {
-            "description": "Customer classified as high value using available invoice history.",
-            "action": "Review purchase history and identify repeat-business opportunities.",
+            "description": (
+                "Customers with high RFM value based on their recorded "
+                "monetary contribution and activity."
+            ),
+            "action": (
+                "Focus on customer retention, maintain engagement and "
+                "explore repeat business opportunities."
+            ),
         },
         "Active": {
-            "description": "Customer has one or more active leads.",
-            "action": "Maintain engagement and review pending follow-ups.",
+            "description": (
+                "Customers with one or more active leads in the CRM."
+            ),
+            "action": (
+                "Continue engagement and progress open opportunities "
+                "through timely follow-ups."
+            ),
         },
         "Prospect/New": {
-            "description": "Customer has lead history but no recorded invoice transaction.",
-            "action": "Review lead status and identify the next sales step.",
+            "description": (
+                "Customers with recorded lead history but no recorded "
+                "completed transaction or service activity."
+            ),
+            "action": (
+                "Prioritize follow-ups, understand customer requirements "
+                "and work towards conversion."
+            ),
         },
         "At Risk": {
-            "description": "Customer has invoice history but no active leads.",
-            "action": "Review recent activity and possible future service requirements.",
+            "description": (
+                "Customers with previous business activity but no "
+                "currently active leads, requiring engagement review."
+            ),
+            "action": (
+                "Review previous customer activity and reconnect to "
+                "identify current requirements and retention opportunities."
+            ),
         },
         "Low Value": {
-            "description": "Customer falls into the low-value RFM category.",
-            "action": "Review transaction history and suitable engagement opportunities.",
+            "description": (
+                "Customers classified as low value based on their "
+                "available RFM scores."
+            ),
+            "action": (
+                "Review customer history and identify relevant "
+                "cross-selling, service or engagement opportunities."
+            ),
         },
         "Unengaged": {
-            "description": "No matched lead or invoice activity was identified.",
-            "action": "Review available customer details and assess requirements.",
+            "description": (
+                "Customers with no meaningful matched lead, follow-up, "
+                "payment or service activity identified."
+            ),
+            "action": (
+                "Verify customer records and initiate re-engagement "
+                "to understand potential requirements."
+            ),
         },
         "Unclassified": {
-            "description": "Customer could not be assigned to an available business segment.",
-            "action": "Review customer records and available activity.",
+            "description": (
+                "Customers who could not be assigned to an available "
+                "business segment."
+            ),
+            "action": (
+                "Review customer records and available activity "
+                "to determine the appropriate segment."
+            ),
         },
     }
-
     segmentation_cards = []
 
     for segment, count in rule_counts.items():
@@ -11331,65 +11407,112 @@ def customer_intelligence(request):
             f"Customer {customer_id}"
         )
 
-        # Generate insights and actions from actual RFM metrics.
-        if recency > 365:
-            insight = (
-                f"Latest recorded customer activity was "
-                f"{recency} days ago, indicating a long period "
-                "of inactivity."
-            )
-            action = (
-                "Contact the customer and assess the opportunity "
-                "to reactivate the relationship."
-            )
 
-        elif recency > 180:
-            insight = (
-                f"Latest recorded customer activity was "
-                f"{recency} days ago. Engagement has reduced."
-            )
-            action = (
-                "Follow up with the customer and identify "
-                "current service or business requirements."
-            )
+        # Generate insights and actions using all three RFM dimensions.
 
-        elif frequency <= 1:
+        if r_score <= 2 and f_score <= 2:
+            if m_score >= 4:
+                insight = (
+                    f"Customer activity was last recorded {recency} days ago. "
+                    "Low recency and frequency scores indicate an inactive "
+                    "relationship, although the monetary contribution is "
+                    "relatively strong."
+                )
+                action = (
+                    "Prioritize customer re-engagement and explore opportunities "
+                    "to retain the customer's business."
+                )
+            else:
+                insight = (
+                    f"Customer activity was last recorded {recency} days ago. "
+                    "Low recency and frequency scores indicate limited recent "
+                    "engagement and repeat activity."
+                )
+                action = (
+                    "Contact the customer, understand current requirements "
+                    "and explore opportunities to reactivate the relationship."
+                )
+
+        elif r_score >= 4 and f_score <= 2:
+            if m_score >= 4:
+                insight = (
+                    "Customer has relatively recent activity and strong "
+                    "monetary contribution, but limited recorded activity "
+                    "frequency."
+                )
+                action = (
+                    "Maintain contact and explore opportunities to encourage "
+                    "repeat business and additional services."
+                )
+            else:
+                insight = (
+                    "Customer has relatively recent activity but limited "
+                    "recorded frequency and monetary contribution."
+                )
+                action = (
+                    "Follow up to understand customer requirements and "
+                    "identify opportunities for further engagement."
+                )
+
+        elif r_score >= 4 and f_score >= 4:
+            if m_score >= 4:
+                insight = (
+                    "Customer demonstrates strong recency, frequency and "
+                    "monetary scores, indicating a highly engaged and "
+                    "valuable relationship."
+                )
+                action = (
+                    "Maintain the relationship, prioritize customer retention "
+                    "and explore cross-selling or upselling opportunities."
+                )
+            else:
+                insight = (
+                    "Customer demonstrates recent and frequent activity, "
+                    "although monetary contribution has scope to improve."
+                )
+                action = (
+                    "Strengthen the relationship and identify suitable "
+                    "additional products or services."
+                )
+
+        elif r_score <= 2 and m_score >= 4:
             insight = (
-                "Customer has recent recorded activity but "
-                "limited repeat transaction or service history."
+                f"Customer activity was last recorded {recency} days ago. "
+                "Despite a strong monetary score, recent engagement has "
+                "declined."
             )
             action = (
-                "Explore repeat-business and additional "
-                "service opportunities."
+                "Re-engage the customer and explore retention opportunities."
             )
 
         elif customer_value == "High Value":
             insight = (
-                "Customer has a strong overall RFM profile "
-                "compared with the evaluated customer base."
+                "Customer has a strong overall RFM classification, "
+                "with opportunities to maintain and strengthen engagement."
             )
             action = (
-                "Maintain engagement and explore additional "
+                "Maintain regular engagement and explore additional "
                 "business opportunities."
             )
 
         elif customer_value == "Medium Value":
             insight = (
-                "Customer has a moderate RFM profile with "
-                "scope to improve engagement and frequency."
+                "Customer has a moderate overall RFM profile, with scope "
+                "to improve recency, frequency or monetary contribution."
             )
             action = (
-                "Encourage repeat business and complementary services."
+                "Encourage repeat engagement and identify relevant "
+                "service or business opportunities."
             )
 
         else:
             insight = (
-                "Customer has a relatively low RFM profile "
-                "compared with the evaluated customer base."
+                "Customer has a relatively low overall RFM profile, "
+                "indicating scope to improve customer engagement and value."
             )
             action = (
-                "Review customer history and identify "
-                "opportunities to improve engagement."
+                "Review customer history, understand current requirements "
+                "and identify suitable engagement opportunities."
             )
 
         rfm_insights.append({
@@ -11411,7 +11534,7 @@ def customer_intelligence(request):
     context = {
         "total_customers": total_customers,
         "customers_with_leads": customers_with_leads,
-        "customers_with_transactions": customers_with_transactions,
+        "customers_with_business_activity": customers_with_business_activity,
         "total_revenue": total_revenue,
 
         "rfm_labels": json.dumps(rfm_labels),
@@ -11423,7 +11546,6 @@ def customer_intelligence(request):
         "cluster_labels": json.dumps(cluster_labels_for_chart),
         "cluster_values": json.dumps(cluster_values),
 
-        "cluster_comparison": cluster_comparison,
         "recommendation_summary": recommendation_summary,
 
         "segmentation_cards": segmentation_cards,
@@ -11434,8 +11556,7 @@ def customer_intelligence(request):
 
         "cluster_profiles": cluster_profiles,
         "cluster_feature_names": prepared["feature_names"],
-        "cluster_comparison_details": cluster_comparison,
-
+	"cluster_selection_status": cluster_selection_status,
         "customer_directory": customer_directory,
 
         "best_k": best_k,
