@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -433,7 +433,14 @@
     .ca-canvas-rect {
         position: relative;
         width: 100%;
-        height: 210px;
+        height: 300px;
+        min-height: 260px;
+    }
+
+    /* Give the CLV ranking chart enough room for customer names and axis labels. */
+    .ca-clv-ranking-chart {
+        height: 340px;
+        min-height: 300px;
     }
 
     .ca-legend-list {
@@ -799,7 +806,7 @@
                     <h1>Customer Churn &amp; CLV Analysis</h1>
                 </div>
                 <div class="ca-hero-sub">
-                    <p class="mb-1"><strong>Customer Churn Analysis:</strong> Identifies customers who may stop using the company's services or may not renew their AMC.</p>
+                    <p class="mb-1"><strong>Customer Retention Analysis:</strong> Uses CRM activity and historical renewal outcomes to estimate which customers may need retention follow-up.</p>
                     <p class="mb-0"><strong>Customer Lifetime Value (CLV):</strong> Estimates the value a customer has generated from their recorded purchases during their relationship with the company.</p>
                 </div>
                 <div class="ca-hero-badges">
@@ -814,7 +821,7 @@
                     {% if avg_risk_pct != None %}
                     <span class="ca-pastel-pill">
     <i class="fa-solid fa-gauge-high text-warning"></i>
-    Avg. Customer Churn Risk: {{ avg_risk_pct }}%
+    Avg. Churn risk Score: {{ avg_risk_pct }}%
     <span class="ca-subtext">
         (Average across {{ avg_risk_count }} scored customers)
     </span>
@@ -847,9 +854,7 @@
         </div>
         <div class="ca-threshold-note">
             <i class="fa-solid fa-circle-info me-1 text-primary"></i>
-            High Risk &ge;
-            
-            60% &middot; Medium 35&ndash;59% &middot; Low &lt;35% &middot; {{ training_count }} renewal outcome(s)
+            High &ge;61% &middot; Medium 31&ndash;60% &middot; Low 0&ndash;30% &middot; Scoring: {{ model_name }} &middot; {{ training_count }} labelled renewal outcome(s)
         </div>
     </div>
 
@@ -868,7 +873,7 @@
 
             <div class="ca-kpi-card ca-kpi-rose">
                 <div class="ca-kpi-top">
-                    <span class="ca-kpi-label">High Risk</span>
+                    <span class="ca-kpi-label">High Priority</span>
                     <span class="ca-kpi-icon" style="color:#e11d48;"><i class="fa-solid fa-triangle-exclamation"></i></span>
                 </div>
                 <div class="ca-kpi-value">{{ high_count }}</div>
@@ -877,7 +882,7 @@
 
             <div class="ca-kpi-card ca-kpi-peach">
                 <div class="ca-kpi-top">
-                    <span class="ca-kpi-label">Medium Risk</span>
+                    <span class="ca-kpi-label">Medium Priority</span>
                     <span class="ca-kpi-icon" style="color:#d97706;"><i class="fa-solid fa-clock"></i></span>
                 </div>
                 <div class="ca-kpi-value">{{ medium_count }}</div>
@@ -886,7 +891,7 @@
 
             <div class="ca-kpi-card ca-kpi-mint">
                 <div class="ca-kpi-top">
-                    <span class="ca-kpi-label">Low Risk</span>
+                    <span class="ca-kpi-label">Low Priority</span>
                     <span class="ca-kpi-icon" style="color:#16a34a;"><i class="fa-solid fa-circle-check"></i></span>
                 </div>
                 <div class="ca-kpi-value">{{ low_count }}</div>
@@ -935,8 +940,8 @@
             <div class="ca-card">
                 <div class="ca-card-head">
                     <div>
-                        <h2 class="ca-card-title"><i class="fa-solid fa-chart-bar" style="color:#e11d48;"></i> Customer Retention Risk Scores</h2>
-                        <p class="ca-card-subtitle">Behavioural risk scores (%) ordered from highest to lowest</p>
+                        <h2 class="ca-card-title"><i class="fa-solid fa-chart-bar" style="color:#e11d48;"></i> Customer Retention Priority Scores</h2>
+                        <p class="ca-card-subtitle">Retention priority scores (%) ordered from highest to lowest</p>
                     </div>
                     <span class="badge rounded-pill" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;">0&ndash;100% Scale</span>
                 </div>
@@ -967,9 +972,9 @@
                 </div>
                 <select name="risk" class="form-select form-select-sm">
                     <option value="">All risk categories</option>
-                    <option value="high" {% if risk_filter == "high" %}selected{% endif %}>High risk</option>
-                    <option value="medium" {% if risk_filter == "medium" %}selected{% endif %}>Medium risk</option>
-                    <option value="low" {% if risk_filter == "low" %}selected{% endif %}>Low risk</option>
+                    <option value="high" {% if risk_filter == "high" %}selected{% endif %}>High priority</option>
+                    <option value="medium" {% if risk_filter == "medium" %}selected{% endif %}>Medium priority</option>
+                    <option value="low" {% if risk_filter == "low" %}selected{% endif %}>Low priority</option>
                     <option value="insufficient" {% if risk_filter == "insufficient" %}selected{% endif %}>Insufficient data</option>
                 </select>
                 <select name="ret_sort" class="form-select form-select-sm">
@@ -1000,7 +1005,7 @@
         <th>Customer</th>
         <th>Last Activity (Type, Date &amp; Age)</th>
         <th>Risk Score</th>
-        <th>Category</th>
+        <th>Risk</th>
         <th>Next Action</th>
         <th class="text-end">Factors</th>
     </tr>
@@ -1031,6 +1036,8 @@
                 Service Record
             {% elif row.last_activity_type == 'Invoice' %}
                 Invoice Generated
+            {% elif row.last_activity_type == 'Quotation' %}
+                Quotation Created
             {% elif row.last_activity_type == 'AMC Service Visit' %}
                 AMC Service Visit
             {% elif row.last_activity_type == 'AMC Renewal Request' %}
@@ -1101,8 +1108,13 @@
                                             </div>
                                         {% endif %}
                                     </div>
-                                    <div class="ca-stat-chips">
+<div class="ca-stat-chips">
                                         <span><strong>Services:</strong> {{ row.service_count }}</span>
+                                        <span><strong>Service Value:</strong> &#8377;{{ row.service_value|floatformat:2 }}</span>
+                                        <span><strong>Quotations:</strong> {{ row.quotation_count }}</span>
+                                        <span><strong>Quotation Value:</strong> &#8377;{{ row.quotation_value|floatformat:2 }}</span>
+                                        <span><strong>Work Completed:</strong> {{ row.completed_work_count }}</span>
+                                        <span><strong>Work Pending:</strong> {{ row.pending_work_count }}</span>
                                         <span><strong>Invoices:</strong> {{ row.invoice_count }}</span>
                                         <span><strong>Due:</strong> &#8377;{{ row.payment_due|floatformat:2 }}</span>
                                         <span><strong>Complaints:</strong> {{ row.complaint_count }}</span>
@@ -1220,7 +1232,7 @@
 </span>
                 </div>
                 <div class="ca-chart-body">
-                    <div class="ca-canvas-rect">
+                    <div class="ca-canvas-rect ca-clv-ranking-chart">
                         <canvas id="caClvBar"></canvas>
                     </div>
                 </div>
@@ -1558,26 +1570,38 @@ document.addEventListener('DOMContentLoaded', function () {
                 indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: { padding: { left: 12, right: 18, top: 8, bottom: 8 } },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-    callbacks: {
-        label: ctx => ` Estimated CLV: ₹${Number(ctx.raw).toLocaleString('en-IN')}`
-    }
-}
+                        callbacks: {
+                            label: ctx => ` Estimated CLV: ₹${Number(ctx.raw).toLocaleString('en-IN')}`
+                        }
+                    }
                 },
                 scales: {
                     x: {
+                        type: 'linear',
                         beginAtZero: true,
                         grid: { color: '#f1f5f9' },
                         ticks: {
-    color: '#64748b',
-    callback: v => '₹' + Number(v).toLocaleString('en-IN')
-}
+                            color: '#64748b',
+                            maxTicksLimit: 7,
+                            callback: v => '₹' + Number(v).toLocaleString('en-IN')
+                        },
+                        title: { display: true, text: 'Estimated CLV (₹)', color: '#475569', font: { weight: '600' } }
                     },
                     y: {
+                        type: 'category',
+                        offset: true,
                         grid: { display: false },
-                        ticks: { color: '#334155', font: { weight: '600', size: 11 } }
+                        ticks: {
+                            display: true,
+                            autoSkip: false,
+                            color: '#334155',
+                            padding: 8,
+                            font: { weight: '600', size: 11 }
+                        }
                     }
                 }
             }

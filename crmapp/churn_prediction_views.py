@@ -1,4 +1,4 @@
-﻿import csv
+import csv
 from collections import defaultdict
 from datetime import date, datetime
 from decimal import Decimal
@@ -178,8 +178,26 @@ def _days_since(value, today):
     return max(0, (today - value).days)
 
 
+
+def _safe_decimal(value):
+    try:
+        return Decimal(str(value or 0))
+    except Exception:
+        return Decimal("0")
+
+
+def _safe_crm_model(model_name):
+    """Resolve optional CRM models without making the dashboard depend on them."""
+    from django.apps import apps
+
+    try:
+        return apps.get_model("crmapp", model_name)
+    except (LookupError, ValueError):
+        return None
+
+
 def _build_customer_rows():
-    """Build customer-level retention signals from live Seva CRM records."""
+    """Build customer-level retention signals from available Seva CRM records."""
     today = timezone.localdate()
     customers = list(customer_details.objects.all().order_by("fullname"))
     ids = [c.pk for c in customers]
@@ -187,11 +205,13 @@ def _build_customer_rows():
         return [], today
 
     service_map = defaultdict(list)
-
     for row in service_management.objects.filter(
         customer_id__in=ids, is_complaint=False
-    ).only("id", "customer_id", "service_date", "lead_date", "total_price_with_gst",
-           "total_price", "total_charges", "contract_type"):
+    ).only(
+        "id", "customer_id", "service_date", "lead_date",
+        "total_price_with_gst", "total_price", "total_charges",
+        "contract_type",
+    ):
         service_map[row.customer_id].append(row)
 
     invoice_map = defaultdict(list)
@@ -220,11 +240,61 @@ def _build_customer_rows():
         if due and due > 0:
             due_map[customer_id] += due
 
+    # Latest quotation records only: revised/parent quotation versions should
+    # not inflate the customer's quotation engagement count.
+    quotation_map = defaultdict(list)
+    quotation_model = _safe_crm_model("quotation_management")
+    if quotation_model is not None:
+        try:
+            quotations = quotation_model.objects.filter(
+                customer_id__in=ids, is_latest=True
+            ).only(
+                "id", "customer_id", "quotation_date", "total_price_with_gst"
+            )
+            for quotation in quotations:
+                quotation_map[quotation.customer_id].append(quotation)
+        except Exception:
+            # Keep all existing dashboard functionality if this optional
+            # source is unavailable or its table has not been migrated.
+            quotation_map = defaultdict(list)
+
+    # TechWorkList is linked to a customer through its service record.
+    work_map = defaultdict(lambda: {"completed": 0, "pending": 0})
+    work_model = _safe_crm_model("TechWorkList")
+    if work_model is not None:
+        try:
+            work_items = work_model.objects.filter(
+                service__customer_id__in=ids
+            ).select_related("service")
+            for work_item in work_items:
+                customer_id = work_item.service.customer_id
+                status_value = (
+                    str(getattr(work_item, "status", "") or "")
+                    .strip()
+                    .casefold()
+                    .replace("_", " ")
+                    .replace("-", " ")
+                )
+                is_completed = (
+                    status_value in {"complete", "completed", "done", "closed"}
+                    or (
+                        status_value.endswith((" completed", " complete", " done"))
+                        and "not complete" not in status_value
+                        and "not completed" not in status_value
+                        and not status_value.startswith("incomplete")
+                    )
+                )
+                if is_completed:
+                    work_map[customer_id]["completed"] += 1
+                else:
+                    work_map[customer_id]["pending"] += 1
+        except Exception:
+            work_map = defaultdict(lambda: {"completed": 0, "pending": 0})
+
     visit_map = defaultdict(list)
     for visit in AMCServiceVisit.objects.filter(
         amc__customer_id__in=ids
     ).select_related("product", "amc", "crm_service"):
-        # Keep actual visit metadata so the dashboard can explain the event.
         visit_dt = (
             visit.crm_service_created_at.date()
             if visit.crm_service_created_at else visit.service_date
@@ -242,18 +312,44 @@ def _build_customer_rows():
                 detail_parts.append(f"Status: {str(visit_status).replace('_', ' ').title()}")
             if getattr(visit, "remarks", None):
                 detail_parts.append(str(visit.remarks).strip())
-            visit_map[visit.amc.customer_id].append((visit_dt, "AMC Service Visit", " · ".join(detail_parts)))
+            visit_map[visit.amc.customer_id].append(
+                (visit_dt, "AMC Service Visit", " · ".join(detail_parts))
+            )
 
     rows = []
     for customer in customers:
-        services = service_map[customer.pk]
-        invoices = invoice_map[customer.pk]
-        contracts = sorted(contract_map[customer.pk], key=lambda x: x.end_date or date.min)
+        customer_id = customer.pk
+        services = service_map[customer_id]
+        invoices = invoice_map[customer_id]
+        quotations = quotation_map[customer_id]
+        contracts = sorted(
+            contract_map[customer_id],
+            key=lambda item: item.end_date or date.min,
+        )
         activity_events = []
 
+        service_values = []
+        service_type_counts = {"one_time": 0, "amc": 0, "warranty": 0}
+        service_dates = []
         for service in services:
-            d = service.service_date or service.lead_date
-            if d and d <= today:
+            service_date = service.service_date or service.lead_date
+            amount = _safe_decimal(
+                service.total_price_with_gst
+                or service.total_price
+                or service.total_charges
+            )
+            if amount > 0:
+                service_values.append(amount)
+            contract_type = str(service.contract_type or "").strip().casefold()
+            if "one" in contract_type:
+                service_type_counts["one_time"] += 1
+            elif "amc" in contract_type:
+                service_type_counts["amc"] += 1
+            elif "warranty" in contract_type:
+                service_type_counts["warranty"] += 1
+
+            if service_date and service_date <= today:
+                service_dates.append(service_date)
                 service_name = (
                     getattr(service, "service_subject", None)
                     or getattr(service, "service_description", None)
@@ -261,65 +357,137 @@ def _build_customer_rows():
                     or "Service record"
                 )
                 service_status = None
-                # WorkAllocation is exposed through the service reverse relation.
                 try:
                     allocations = list(service.work_allocations.all())
                     if allocations:
                         latest_allocation = max(
                             allocations,
-                            key=lambda item: getattr(item, "allocated_datetime", None) or getattr(item, "created_at", None) or datetime.min,
+                            key=lambda item: (
+                                getattr(item, "allocated_datetime", None)
+                                or getattr(item, "created_at", None)
+                                or datetime.min
+                            ),
                         )
                         service_status = getattr(latest_allocation, "status", None)
-                        work_description = getattr(latest_allocation, "work_description", None)
+                        work_description = getattr(
+                            latest_allocation, "work_description", None
+                        )
                         if work_description:
                             service_name = str(work_description).strip()
                 except Exception:
                     pass
                 status_text = f" · Status: {service_status}" if service_status else ""
-                detail = f"{str(service_name).strip()}{status_text}"
-                activity_type = "Service" if service.service_date else "Service Record"
-                activity_events.append((d, activity_type, detail))
-        for invoice in invoices:
-            d = invoice.dated or (invoice.created_at.date() if invoice.created_at else None)
-            if d and d <= today:
+                activity_events.append((
+                    service_date,
+                    "Service" if service.service_date else "Service Record",
+                    f"{str(service_name).strip()}{status_text}",
+                ))
+
+        for inv_row in invoices:
+            invoice_date = inv_row.dated or (
+                inv_row.created_at.date() if inv_row.created_at else None
+            )
+            if invoice_date and invoice_date <= today:
                 invoice_no = (
-                    getattr(invoice, "invoice_number", None)
-                    or getattr(invoice, "invoice_no", None)
-                    or getattr(invoice, "tax_invoice_number", None)
+                    getattr(inv_row, "invoice_number", None)
+                    or getattr(inv_row, "invoice_no", None)
+                    or getattr(inv_row, "tax_invoice_number", None)
                 )
-                amount = getattr(invoice, "grand_total", None)
-                detail_parts = [f"Invoice {invoice_no}" if invoice_no else "Tax invoice"]
+                amount = getattr(inv_row, "grand_total", None)
+                detail_parts = [
+                    f"Invoice {invoice_no}" if invoice_no else "Tax invoice"
+                ]
                 if amount is not None:
                     detail_parts.append(f"Amount: ₹{amount}")
-                activity_events.append((d, "Invoice", " · ".join(detail_parts)))
-        for visit_dt, activity_type, detail in visit_map[customer.pk]:
+                activity_events.append((
+                    invoice_date, "Invoice", " · ".join(detail_parts)
+                ))
+
+        quotation_dates = []
+        quotation_values = []
+        for quotation in quotations:
+            quotation_date = getattr(quotation, "quotation_date", None)
+            if quotation_date and quotation_date <= today:
+                quotation_dates.append(quotation_date)
+                quotation_amount = _safe_decimal(
+                    getattr(quotation, "total_price_with_gst", 0)
+                )
+                if quotation_amount > 0:
+                    quotation_values.append(quotation_amount)
+                activity_events.append((
+                    quotation_date,
+                    "Quotation",
+                    f"Quotation record #{quotation.pk}",
+                ))
+
+        for visit_dt, activity_type, detail in visit_map[customer_id]:
             if visit_dt and visit_dt <= today:
                 activity_events.append((visit_dt, activity_type, detail))
-        for contract in contracts:
-            renewal_dt = contract.renewal_requested_at.date() if contract.renewal_requested_at else None
-            if renewal_dt and renewal_dt <= today:
-                renewal_status = getattr(contract, "renewal_status", None) or "Status not recorded"
-                activity_events.append((renewal_dt, "AMC Renewal Request", f"Contract {contract.contract_number} · Status: {renewal_status}"))
 
-        latest_activity = max(activity_events, key=lambda event: event[0]) if activity_events else None
+        for contract in contracts:
+            renewal_dt = (
+                contract.renewal_requested_at.date()
+                if contract.renewal_requested_at else None
+            )
+            if renewal_dt and renewal_dt <= today:
+                renewal_status = (
+                    getattr(contract, "renewal_status", None)
+                    or "Status not recorded"
+                )
+                activity_events.append((
+                    renewal_dt,
+                    "AMC Renewal Request",
+                    f"Contract {contract.contract_number} · Status: {renewal_status}",
+                ))
+
+        latest_activity = (
+            max(activity_events, key=lambda event: event[0])
+            if activity_events else None
+        )
         last_activity = latest_activity[0] if latest_activity else None
         last_activity_type = latest_activity[1] if latest_activity else None
         last_activity_detail = latest_activity[2] if latest_activity else None
         recency = _days_since(last_activity, today)
+        last_service_date = max(service_dates) if service_dates else None
+        service_recency = _days_since(last_service_date, today)
+        latest_quotation_date = max(quotation_dates) if quotation_dates else None
+        quotation_recency = _days_since(latest_quotation_date, today)
+
         latest_contract = contracts[-1] if contracts else None
         contract_end_age = (
             _days_since(latest_contract.end_date, today)
             if latest_contract and latest_contract.end_date else None
         )
-        total_revenue = sum((inv.grand_total or Decimal("0")) for inv in invoices)
+        total_revenue = sum(
+            (_safe_decimal(inv.grand_total) for inv in invoices),
+            Decimal("0"),
+        )
+        total_service_value = sum(service_values, Decimal("0"))
+        average_service_value = (
+            total_service_value / Decimal(len(service_values))
+            if service_values else Decimal("0")
+        )
+        total_quotation_value = sum(quotation_values, Decimal("0"))
+        average_quotation_value = (
+            total_quotation_value / Decimal(len(quotation_values))
+            if quotation_values else Decimal("0")
+        )
+        completed_work = work_map[customer_id]["completed"]
+        pending_work = work_map[customer_id]["pending"]
+
         has_history = bool(
-            services or invoices or contracts or complaint_counts[customer.pk]
-            or due_map[customer.pk] > 0
+            services or invoices or contracts or complaint_counts[customer_id]
+            or due_map[customer_id] > 0 or quotations
+            or completed_work or pending_work
         )
 
         label = None
         if latest_contract:
-            if latest_contract.is_active and latest_contract.end_date and latest_contract.end_date >= today:
+            if (
+                latest_contract.is_active
+                and latest_contract.end_date
+                and latest_contract.end_date >= today
+            ):
                 label = 0
             elif (
                 latest_contract.renewal_status in ("NOT_RENEWED", "REJECTED")
@@ -334,18 +502,36 @@ def _build_customer_rows():
         )
         days_to_contract_end = (
             (latest_contract.end_date - today).days
-            if latest_contract and latest_contract.end_date and latest_contract.end_date >= today
-            else None
+            if latest_contract and latest_contract.end_date
+            and latest_contract.end_date >= today else None
         )
 
+        # Expanded supervised-learning feature vector. Every feature is
+        # customer-level and derived from records already present in the CRM.
         features = [
             min(recency, 3650) if recency is not None else 0,
             1 if recency is not None else 0,
-            len(services), len(invoices), float(total_revenue),
-            complaint_counts[customer.pk], float(due_map[customer.pk]),
+            len(services),
+            len(invoices),
+            float(total_revenue),
+            complaint_counts[customer_id],
+            float(due_map[customer_id]),
             min(contract_end_age, 3650) if contract_end_age is not None else 0,
             1 if latest_contract else 0,
+            min(service_recency, 3650) if service_recency is not None else 0,
+            float(total_service_value),
+            float(average_service_value),
+            service_type_counts["one_time"],
+            service_type_counts["amc"],
+            service_type_counts["warranty"],
+            len(quotations),
+            float(total_quotation_value),
+            float(average_quotation_value),
+            min(quotation_recency, 3650) if quotation_recency is not None else 0,
+            completed_work,
+            pending_work,
         ]
+
         insufficient_reasons = []
         if not services:
             insufficient_reasons.append("No non-complaint service records")
@@ -353,24 +539,46 @@ def _build_customer_rows():
             insufficient_reasons.append("No tax invoice records")
         if not contracts:
             insufficient_reasons.append("No AMC contract records")
-        if complaint_counts[customer.pk] == 0:
+        if complaint_counts[customer_id] == 0:
             insufficient_reasons.append("No complaint records")
-        if due_map[customer.pk] <= 0:
-            insufficient_reasons.append("No positive outstanding payment balance recorded")
+        if due_map[customer_id] <= 0:
+            insufficient_reasons.append(
+                "No positive outstanding payment balance recorded"
+            )
 
         rows.append({
-            "customer": customer, "features": features, "label": label,
-            "has_history": has_history, "recency_days": recency,
-            "last_activity": last_activity, "last_activity_type": last_activity_type,
+            "customer": customer,
+            "features": features,
+            "label": label,
+            "has_history": has_history,
+            "recency_days": recency,
+            "last_activity": last_activity,
+            "last_activity_type": last_activity_type,
             "last_activity_detail": last_activity_detail,
             "insufficient_reasons": insufficient_reasons,
             "service_count": len(services),
-            "invoice_count": len(invoices), "revenue": total_revenue,
-            "complaint_count": complaint_counts[customer.pk],
-            "payment_due": due_map[customer.pk], "latest_contract": latest_contract,
-            "active_contract": active_contract, "days_since_amc_end": contract_end_age,
+            "invoice_count": len(invoices),
+            "revenue": total_revenue,
+            "complaint_count": complaint_counts[customer_id],
+            "payment_due": due_map[customer_id],
+            "latest_contract": latest_contract,
+            "active_contract": active_contract,
+            "days_since_amc_end": contract_end_age,
             "days_to_contract_end": days_to_contract_end,
+            "service_recency_days": service_recency,
+            "service_value": total_service_value,
+            "average_service_value": average_service_value,
+            "one_time_service_count": service_type_counts["one_time"],
+            "amc_service_count": service_type_counts["amc"],
+            "warranty_service_count": service_type_counts["warranty"],
+            "quotation_count": len(quotations),
+            "quotation_value": total_quotation_value,
+            "average_quotation_value": average_quotation_value,
+            "quotation_recency_days": quotation_recency,
+            "completed_work_count": completed_work,
+            "pending_work_count": pending_work,
         })
+
     return rows, today
 
 
@@ -442,7 +650,7 @@ def _behaviour_score(row):
 def _score_customers(rows):
     """Use supervised learning only when CRM contains enough explicit renewal outcomes."""
     eligible = [r for r in rows if r["has_history"]]
-    model_name = "Behaviour-based retention score"
+    model_name = "Behaviour-based Retention Priority Score (Fallback)"
     validation = None
     training_rows = [r for r in eligible if r["label"] is not None]
     training_count = len(training_rows)
@@ -476,8 +684,9 @@ def _score_customers(rows):
             model.fit(X, y)
             for row in eligible:
                 row["risk"] = float(model.predict_proba([row["features"]])[0][1])
-                row["risk_drivers"] = ["Based on historical renewal patterns"]
-            model_name = "Logistic Regression (historical renewal outcomes)"
+                row["risk_drivers"] = ["Learned from historical AMC renewal outcomes"]
+                row["score_method"] = "Supervised ML"
+            model_name = "Logistic Regression (Supervised ML)"
             return model_name, validation, training_count, churned_count, retained_count
     except Exception:
         # Keep the dashboard available if optional ML dependencies are unavailable.
@@ -485,10 +694,12 @@ def _score_customers(rows):
 
     for row in eligible:
         row["risk"] = _behaviour_score(row)
+        row["score_method"] = "Behaviour-based fallback"
     for row in rows:
         if not row["has_history"]:
             row["risk"] = None
             row["risk_drivers"] = []
+            row["score_method"] = "Not scored - no recorded activity"
 
     return model_name, validation, training_count, churned_count, retained_count
 
@@ -498,6 +709,10 @@ def churn_analysis_dashboard(request):
     rows, today = _build_customer_rows()
     clv = _build_clv_summary(today)
     model_name, validation, training_count, churned_count, retained_count = _score_customers(rows)
+
+    # Expanded feature list used by the supervised model when enough labelled
+    # AMC renewal outcomes are available.
+    churn_feature_names = ['Overall activity recency', 'Activity-date indicator', 'Non-complaint service count', 'Tax invoice count', 'Tax invoice revenue', 'Complaint count', 'Outstanding payment amount', 'Days since AMC expiry', 'AMC contract indicator', 'Days since last service', 'Total service value', 'Average service value', 'One-time service count', 'AMC service count', 'Warranty service count', 'Latest quotation count', 'Latest quotation value', 'Average quotation value', 'Days since latest quotation', 'Completed work count', 'Pending work count']
 
     # Bands are priority thresholds on a 0-100 score, not probability claims.
     for row in rows:
@@ -509,7 +724,7 @@ def churn_analysis_dashboard(request):
 
         risk = row["risk"]
         row["risk_pct"] = round(risk * 100, 1)
-        if risk >= 0.60:
+        if risk >= 0.61:
             row["risk_level"] = "High"
             if row["payment_due"] > 0:
                 row["action"] = "Contact customer about outstanding payment"
@@ -519,13 +734,12 @@ def churn_analysis_dashboard(request):
                 row["action"] = "Resolve complaint and arrange retention call"
             else:
                 row["action"] = "Prioritise a customer retention call"
-        elif risk >= 0.35:
+        elif risk >= 0.31:
             row["risk_level"] = "Medium"
             row["action"] = "Schedule a retention follow-up"
         else:
             row["risk_level"] = "Low"
             row["action"] = "Maintain engagement"
-
 
     # Preserve risk-based ordering for the customer risk chart.
     risk_sorted_rows = sorted(
@@ -539,7 +753,7 @@ def churn_analysis_dashboard(request):
     )
 
 
-       # Retention table sorting
+    # Retention table sorting
     ret_sort = request.GET.get("ret_sort", "name_asc").strip()
 
     if ret_sort == "name_desc":
@@ -686,7 +900,7 @@ def churn_analysis_dashboard(request):
 
     clv["sort_by"] = clv_sort
 
-        # Generate customer initials for retention rows
+    # Generate customer initials for retention rows
     for row in rows:
         cname = row["customer"].fullname or "Unnamed customer"
         row["initials"] = "".join(
@@ -712,7 +926,6 @@ def churn_analysis_dashboard(request):
         for r in rows
     )
     active_contracts = sum(r["active_contract"] for r in rows)
-    churned_labels = sum(r["label"] == 1 for r in rows)
 
     scored_pcts = [
         r["risk_pct"] for r in rows if r["risk_pct"] is not None
@@ -809,9 +1022,12 @@ def churn_analysis_dashboard(request):
             writer.writerow([
                 "Customer", "Customer ID", "Last Activity Type",
                 "Last Activity Details", "Last Activity Date",
-                "Days Since Activity", "Risk Score (%)", "Category",
-                "Insufficient Data Reasons", "Services", "Invoices",
-                "Payment Due", "Complaints", "Next Action",
+                "Days Since Activity", "Retention Priority Score (%)", "Category",
+                "Insufficient Data Reasons", "Services", "Service Value",
+                "One-Time Services", "AMC Services", "Warranty Services",
+                "Latest Quotations", "Quotation Value", "Completed Work",
+                "Pending Work", "Invoices", "Payment Due", "Complaints",
+                "Scoring Method", "Next Action",
             ])
 
             for r in filtered:
@@ -827,9 +1043,18 @@ def churn_analysis_dashboard(request):
                     "; ".join(r.get("insufficient_reasons", []))
                     if r["risk_level"] == "Insufficient data" else "",
                     r["service_count"],
+                    r["service_value"],
+                    r["one_time_service_count"],
+                    r["amc_service_count"],
+                    r["warranty_service_count"],
+                    r["quotation_count"],
+                    r["quotation_value"],
+                    r["completed_work_count"],
+                    r["pending_work_count"],
                     r["invoice_count"],
                     r["payment_due"],
                     r["complaint_count"],
+                    r.get("score_method", ""),
                     r["action"],
                 ])
 
@@ -923,6 +1148,7 @@ def churn_analysis_dashboard(request):
         "active_section": active_section,
         "today": today,
         "model_name": model_name,
+        "churn_feature_names": churn_feature_names,
         "validation": validation,
         "training_count": training_count,
         "churned_count": churned_count,
@@ -934,7 +1160,6 @@ def churn_analysis_dashboard(request):
         "insufficient_count": insufficient,
         "inactive_180": inactive_180,
         "active_contracts": active_contracts,
-        "churned_labels": churned_labels,
         "avg_risk_pct": avg_risk_pct,
         "avg_risk_count": avg_risk_count,
         "total_due": total_due,
