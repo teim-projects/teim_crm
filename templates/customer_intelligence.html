@@ -2116,7 +2116,469 @@
     }
 }
 
+/* ==========================================
+   RFM OVERVIEW - TYPOGRAPHY IMPROVEMENTS
+========================================== */
 
+.rfm-overview-card {
+    height: 100%;
+    min-height: 145px;
+    padding: 19px;
+    border: 1px solid #dfe3f0;
+    border-radius: 13px;
+    background: #f8f9ff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rfm-overview-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(40, 45, 90, 0.10);
+}
+
+/* KPI title */
+.rfm-overview-title {
+    color: #475569 !important;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.5;
+    min-height: 38px;
+}
+
+/* KPI value */
+.rfm-overview-value {
+    color: #373b70 !important;
+    font-size: 27px;
+    font-weight: 850;
+    line-height: 1.25;
+    margin: 9px 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+/* KPI description */
+.rfm-overview-description {
+    color: #64748b !important;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   RFM BEHAVIOURAL SEGMENTATION
+   TYPOGRAPHY IMPROVEMENTS
+========================================== */
+
+.rfm-behaviour-card {
+    height: 100%;
+    padding: 19px;
+    border: 1px solid #dfe3f0;
+    border-left: 4px solid #818cf8;
+    border-radius: 13px;
+    background: #fafaff;
+    cursor: pointer;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.rfm-behaviour-card:hover,
+.rfm-behaviour-card:focus {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(40, 45, 90, 0.11);
+    outline: none;
+}
+
+.rfm-behaviour-card:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 3px;
+}
+
+/* Segment name */
+.rfm-behaviour-name {
+    color: #292e61 !important;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.45;
+    margin: 0;
+}
+
+/* Customer count */
+.rfm-behaviour-count {
+    min-width: 40px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #e9eaff;
+    color: #373b70 !important;
+    border: 1px solid #d8dafa;
+    font-size: 13px;
+    font-weight: 850;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Percentage */
+.rfm-behaviour-percentage {
+    margin-top: 9px;
+    color: #4f46b5 !important;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* Recommended action */
+.rfm-behaviour-action {
+    border-top: 1px solid #e0e3f0;
+    padding-top: 11px;
+    margin-top: 11px;
+    color: #475569 !important;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+/* Responsive typography */
+@media (max-width: 768px) {
+    .rfm-overview-card {
+        min-height: 130px;
+        padding: 15px;
+    }
+
+    .rfm-overview-value {
+        font-size: 23px;
+    }
+
+    .rfm-overview-title {
+        font-size: 12px;
+    }
+
+    .rfm-behaviour-card {
+        padding: 16px;
+    }
+
+    .rfm-behaviour-name {
+        font-size: 14px;
+    }
+}
+/* Make RFM Overview KPI cards match the top KPI cards */
+.rfm-overview-card {
+    height: 100% !important;
+    min-height: 145px !important;
+    padding: 18px !important;
+    border-radius: 12px !important;
+    box-sizing: border-box;
+}
+
+/* Keep the title styling consistent */
+.rfm-overview-title {
+    font-size: 13px !important;
+    font-weight: 750 !important;
+    line-height: 1.5;
+}
+
+/* Keep KPI values consistent */
+.rfm-overview-value {
+    font-size: 25px !important;
+    font-weight: 750 !important;
+    margin: 8px 0 !important;
+}
+
+/* Keep descriptions readable */
+.rfm-overview-description {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+}
+
+/* ==========================================
+   RFM BEHAVIOURAL SEGMENTATION
+   UI IMPROVEMENTS
+========================================== */
+
+.rfm-behaviour-card {
+    height: 100%;
+    min-height: 250px;
+    padding: 20px !important;
+    border: 1px solid #e2e5f0 !important;
+    border-left: 5px solid #818cf8 !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(40, 45, 90, 0.04);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.rfm-behaviour-card:hover,
+.rfm-behaviour-card:focus {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(40, 45, 90, 0.10);
+    outline: none;
+}
+
+.rfm-behaviour-card:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 3px;
+}
+
+/* Segment name */
+.rfm-behaviour-name {
+    color: #252b59 !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    line-height: 1.45;
+    margin: 0;
+}
+
+/* Customer count */
+.rfm-behaviour-count {
+    min-width: 46px;
+    padding: 7px 12px !important;
+    border-radius: 10px !important;
+    background: #eef0ff !important;
+    color: #373b85 !important;
+    border: 1px solid #dcdfff;
+    font-size: 23px !important;
+    font-weight: 850 !important;
+    line-height: 1.2;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Segment percentage */
+.rfm-behaviour-percentage {
+    margin-top: 10px !important;
+    color: #5148b8 !important;
+    font-size: 13px !important;
+    font-weight: 750 !important;
+    line-height: 1.5;
+}
+
+/* Segment description */
+.rfm-behaviour-card p {
+    color: #526078;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+/* Recommended action area */
+.rfm-behaviour-action {
+    border-top: 1px solid #e8eaf2 !important;
+    background: #f8f9ff;
+    border-radius: 8px;
+    padding: 12px !important;
+    margin-top: 12px !important;
+    color: #475569 !important;
+    font-size: 12.5px !important;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .rfm-behaviour-card {
+        min-height: 230px;
+        padding: 16px !important;
+    }
+
+    .rfm-behaviour-name {
+        font-size: 14px !important;
+    }
+
+    .rfm-behaviour-count {
+        font-size: 20px !important;
+    }
+}
+
+
+/* ==========================================
+   RFM BEHAVIOURAL CHART
+========================================== */
+
+.rfm-behaviour-chart-wrapper {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 18px;
+}
+
+.rfm-behaviour-chart-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.rfm-behaviour-chart-heading h6 {
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 4px;
+}
+
+.rfm-behaviour-chart-heading p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0;
+}
+
+.rfm-chart-total {
+    background: #e0f2fe;
+    color: #075985;
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.rfm-behaviour-chart-container {
+    position: relative;
+    height: 310px;
+    max-width: 650px;
+    margin: auto;
+}
+
+/* ==========================================
+   COMPACT BEHAVIOURAL CARDS
+========================================== */
+
+.rfm-behaviour-card {
+    min-height: 205px !important;
+    padding: 14px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 4px solid #0f766e !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.rfm-behaviour-card:hover,
+.rfm-behaviour-card:focus {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 17px rgba(15, 23, 42, 0.09);
+}
+
+/* Different accent colours for each segment */
+
+.rfm-behaviour-card:nth-child(1) {
+    border-left-color: #0f766e !important;
+}
+.rfm-behaviour-card:nth-child(2) {
+    border-left-color: #2563eb !important;
+}
+.rfm-behaviour-card:nth-child(3) {
+    border-left-color: #7c3aed !important;
+}
+.rfm-behaviour-card:nth-child(4) {
+    border-left-color: #0891b2 !important;
+}
+.rfm-behaviour-card:nth-child(5) {
+    border-left-color: #ca8a04 !important;
+}
+.rfm-behaviour-card:nth-child(6) {
+    border-left-color: #ea580c !important;
+}
+.rfm-behaviour-card:nth-child(7) {
+    border-left-color: #d97706 !important;
+}
+.rfm-behaviour-card:nth-child(8) {
+    border-left-color: #dc2626 !important;
+}
+.rfm-behaviour-card:nth-child(9) {
+    border-left-color: #db2777 !important;
+}
+.rfm-behaviour-card:nth-child(10) {
+    border-left-color: #64748b !important;
+}
+.rfm-behaviour-card:nth-child(11) {
+    border-left-color: #475569 !important;
+}
+
+.rfm-behaviour-name {
+    color: #1e293b !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    line-height: 1.4;
+}
+
+.rfm-behaviour-count {
+    min-width: 40px;
+    padding: 5px 9px !important;
+    background: #eef2ff !important;
+    color: #373b85 !important;
+    border-radius: 8px !important;
+    font-size: 20px !important;
+    font-weight: 850 !important;
+}
+
+.rfm-behaviour-percentage {
+    font-size: 12px !important;
+    font-weight: 750 !important;
+    color: #475569 !important;
+    margin-top: 7px !important;
+}
+
+.rfm-behaviour-card > p {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    color: #64748b !important;
+}
+
+.rfm-behaviour-action {
+    background: #f8fafc;
+    border: 0 !important;
+    border-radius: 8px;
+    padding: 9px !important;
+    margin-top: 8px !important;
+    font-size: 11px !important;
+    line-height: 1.5;
+}
+
+.rfm-behaviour-action strong {
+    color: #334155;
+    font-size: 11px;
+}
+
+.rfm-behaviour-action p {
+    font-size: 11px !important;
+    line-height: 1.5;
+    margin-top: 3px;
+}
+
+@media (max-width: 768px) {
+    .rfm-behaviour-chart-container {
+        height: 270px;
+    }
+
+    .rfm-behaviour-chart-wrapper {
+        padding: 13px;
+    }
+
+    .rfm-behaviour-card {
+        min-height: 185px !important;
+    }
+
+    .rfm-behaviour-chart-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+/* Clickable RFM value cards */
+.ci-value-card[role="button"] {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ci-value-card[role="button"]:hover,
+.ci-value-card[role="button"]:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px rgba(15, 23, 42, 0.12);
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+}
 
 </style>
 
@@ -2219,6 +2681,46 @@
 
 <!-- RFM ALGORITHM VIEW -->
 <section class="ci-algorithm-panel" id="rfmPanel" role="tabpanel" aria-labelledby="tab-rfm">
+<!-- RFM OVERVIEW KPIs -->
+<div class="ci-card mb-4">
+    <div class="ci-section-title">
+        <i class="fas fa-chart-line" style="color:#6366f1;"></i>
+        RFM Overview
+    </div>
+
+    <div class="row g-3">
+        {% for item in rfm_overview_kpis %}
+        <div class="col-xl col-lg-4 col-md-6">
+            <div class="rfm-overview-card">
+                <div class="rfm-overview-title">
+                    {{ item.title }}
+                </div>
+
+                <div class="rfm-overview-value">
+                    {% if item.format == "currency" %}
+                        ₹{{ item.value|floatformat:2 }}
+                    {% elif item.format == "decimal" %}
+                        {{ item.value|floatformat:2 }}
+                    {% elif item.format == "days" %}
+                        {{ item.value|floatformat:1 }} days
+                    {% else %}
+                        {{ item.value }}
+                    {% endif %}
+                </div>
+
+                <div class="rfm-overview-description">
+                    {{ item.description }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="ci-stat-note mt-3">
+        Overview transaction metrics use available quotation records as a data proxy.
+        Quotation values do not necessarily represent collected revenue.
+    </div>
+</div>
 
     <!-- RFM CUSTOMER VALUE ANALYSIS -->
     <div class="ci-card mb-4">
@@ -2304,14 +2806,18 @@
         <div class="row g-3">
             {% for item in rfm_value_cards %}
             <div class="col-lg-4 col-md-6">
-                <div class="ci-value-card
-                    {% if item.value == 'High Value' %}
-                        ci-value-high
-                    {% elif item.value == 'Medium Value' %}
-                        ci-value-medium
-                    {% else %}
-                        ci-value-low
-                    {% endif %}">
+            <div class="ci-value-card
+                {% if item.value == 'High Value' %}
+                    ci-value-high
+                {% elif item.value == 'Medium Value' %}
+                    ci-value-medium
+                {% else %}
+                    ci-value-low
+                {% endif %}"
+                role="button"
+                tabindex="0"
+                data-rfm-value="{{ item.value|lower }}"
+                title="View {{ item.value }} customers">
                     <div class="d-flex justify-content-between align-items-center">
                         <strong style="color:#1e293b;">{{ item.value }}</strong>
                         {% if item.value == "High Value" %}
@@ -2328,6 +2834,10 @@
                         <div class="ci-progress-bar" style="width: {{ item.percentage|default:0 }}%;"></div>
                     </div>
                     <div class="ci-stat-note">{{ item.percentage }}% of RFM-evaluated customers</div>
+
+                    <div class="text-end mt-3 small fw-semibold">
+                        View customers <i class="fas fa-arrow-right ms-1"></i>
+                    </div>
                 </div>
             </div>
             {% empty %}
@@ -2338,6 +2848,88 @@
         </div>
         <div class="ci-stat-note mt-3">RFM evaluated customers: {{ rfm_customer_count|default:"0" }}</div>
     </div>
+
+<!-- RFM BEHAVIOURAL SEGMENTATION -->
+<div class="ci-card mb-4" id="rfmBehaviouralSegments">
+
+    <div class="ci-section-title">
+        <i class="fas fa-users" style="color:#7c3aed;"></i>
+        RFM Customer Behavioural Segmentation
+    </div>
+
+    <div class="ci-note mb-3">
+        Customers are grouped into 11 behavioural segments using their
+        Recency and Frequency scores. Select a segment to view its customers.
+    </div>
+
+    <!-- BEHAVIOURAL SEGMENT DISTRIBUTION CHART -->
+    <div class="rfm-behaviour-chart-wrapper mb-4">
+        <div class="rfm-behaviour-chart-heading">
+            <div>
+                <h6>Customer Distribution by Behavioural Segment</h6>
+                <p>Distribution of RFM-evaluated customers across 11 segments.</p>
+            </div>
+            <span class="rfm-chart-total">
+                {{ rfm_customer_count|default:"0" }} Customers
+            </span>
+        </div>
+
+        <div class="rfm-behaviour-chart-container">
+            <canvas id="rfmBehaviourChart"></canvas>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        {% for item in rfm_segment_cards %}
+        <div class="col-xl-4 col-md-6">
+
+            <div class="rfm-behaviour-card"
+                 role="button"
+                 tabindex="0"
+                 data-rfm-segment="{{ item.segment }}"
+                 title="View customers in {{ item.segment }}">
+
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h6 class="rfm-behaviour-name">
+                        {{ item.segment }}
+                    </h6>
+
+                    <span class="rfm-behaviour-count">
+                        {{ item.customer_count }}
+                    </span>
+                </div>
+
+                <div class="rfm-behaviour-percentage">
+                    {{ item.percentage }}% of RFM-evaluated customers
+                </div>
+
+                <p class="ci-note mt-2 mb-2">
+                    {{ item.description }}
+                </p>
+
+                <div class="rfm-behaviour-action">
+                    <strong>Recommended Action</strong>
+                    <p class="ci-note mb-0">{{ item.action }}</p>
+                </div>
+
+                <div class="text-end mt-3 small fw-semibold">
+                    View customers <i class="fas fa-arrow-right ms-1"></i>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="ci-stat-note mt-3">
+        Total RFM-evaluated customers:
+        {{ rfm_customer_count|default:"0" }}
+    </div>
+</div>
+
+
 
 <!-- INDIVIDUAL RFM INSIGHTS -->
 <div class="ci-card mb-4">
@@ -2411,7 +3003,7 @@
 
                     <th>
                         Monetary Value (₹) (M)
-                        <select class="form-select form-select-sm rfm-sort-filter" data-column="3">
+                        <select class="form-select form-select-sm rfm-sort-filter" data-column="5">
                             <option value="">All</option>
                             <option value="asc">Low to High</option>
                             <option value="desc">High to Low</option>
@@ -2426,6 +3018,25 @@
                             <option value="high value">High Value</option>
                             <option value="medium value">Medium Value</option>
                             <option value="low value">Low Value</option>
+                        </select>
+                    </th>
+
+                    <th>
+                        RFM Behavioural Segment
+                        <select class="form-select form-select-sm rfm-column-filter"
+                                data-column="7">
+                            <option value="">All Segments</option>
+                            <option value="champions">Champions</option>
+                            <option value="loyal customers">Loyal Customers</option>
+                            <option value="potential loyalists">Potential Loyalists</option>
+                            <option value="recent customers">Recent Customers</option>
+                            <option value="promising customers">Promising Customers</option>
+                            <option value="customers needing attention">Customers Needing Attention</option>
+                            <option value="about to sleep">About to Sleep</option>
+                            <option value="at risk">At Risk</option>
+                            <option value="can't lose them">Can't Lose Them</option>
+                            <option value="hibernating">Hibernating</option>
+                            <option value="lost customers">Lost Customers</option>
                         </select>
                     </th>
 
@@ -2465,6 +3076,12 @@
                     {% endif %}
                 </td>
 
+                <td>
+                    <span class="ci-badge">
+                        {{ item.rfm_segment }}
+                    </span>
+                </td>
+
                 <td class="rfm-description">{{ item.insight }}</td>
 
                 <td class="rfm-description">{{ item.action }}</td>
@@ -2472,14 +3089,14 @@
 
             {% empty %}
             <tr>
-                <td colspan="9" class="ci-empty">
+                <td colspan="10" class="ci-empty">
                     No customers currently have sufficient recorded activity and monetary data for RFM analysis.
                 </td>
             </tr>
             {% endfor %}
 
             <tr id="rfmNoResults" style="display:none;">
-                <td colspan="9" class="ci-empty">
+                <td colspan="10" class="ci-empty">
                     No customers match the selected search and classification.
                 </td>
             </tr>
@@ -3072,6 +3689,33 @@ const ruleValues = {{ rule_values|default:"[]"|safe }};
 const clusterLabels = {{ cluster_labels|default:"[]"|safe }};
 const clusterValues = {{ cluster_values|default:"[]"|safe }};
 
+// RFM behavioural segment chart data
+const rfmBehaviourLabels = [
+    {% for item in rfm_segment_cards %}
+        "{{ item.segment|escapejs }}"{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+
+const rfmBehaviourValues = [
+    {% for item in rfm_segment_cards %}
+        {{ item.customer_count|default:0 }}{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+
+const behaviouralColors = [
+    '#0F766E',
+    '#2563EB',
+    '#7C3AED',
+    '#0891B2',
+    '#CA8A04',
+    '#EA580C',
+    '#D97706',
+    '#DC2626',
+    '#DB2777',
+    '#64748B',
+    '#475569'
+];
+
 const pastelColors = [
     '#a5b4fc',
     '#93c5fd',
@@ -3084,7 +3728,12 @@ const pastelColors = [
 
 const ciCharts = {};
 
-function createDoughnutChart(elementId, labels, values) {
+function createDoughnutChart(
+    elementId,
+    labels,
+    values,
+    chartColors = pastelColors
+) {
     const element = document.getElementById(elementId);
     if (!element || !labels.length || !values.length) return;
     ciCharts[elementId] = new Chart(element, {
@@ -3093,7 +3742,7 @@ function createDoughnutChart(elementId, labels, values) {
             labels: labels,
             datasets: [{
                 data: values,
-                backgroundColor: pastelColors,
+                backgroundColor: chartColors,
                 borderWidth: 2.5,
                 borderColor: '#ffffff',
                 hoverOffset: 6
@@ -3119,6 +3768,12 @@ function createDoughnutChart(elementId, labels, values) {
 }
 
 createDoughnutChart('rfmChart', rfmLabels, rfmValues);
+createDoughnutChart(
+    'rfmBehaviourChart',
+    rfmBehaviourLabels,
+    rfmBehaviourValues,
+    behaviouralColors
+);
 createDoughnutChart('ruleSegmentChart', ruleLabels, ruleValues);
 
 const clusterElement = document.getElementById('clusterChart');
@@ -4019,6 +4674,114 @@ if (directoryTable && directoryBody) {
     filterCustomers();
 
 }
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const rfmTable = document.getElementById("rfmInsightsTable");
+
+    if (!rfmTable) {
+        return;
+    }
+
+    // RFM Classification filter: High / Medium / Low Value
+    const valueFilter = rfmTable.querySelector(
+        '.rfm-column-filter[data-column="6"]'
+    );
+
+    // RFM Behavioural Segment filter
+    const segmentFilter = rfmTable.querySelector(
+        '.rfm-column-filter[data-column="7"]'
+    );
+
+    // Apply a filter and scroll to Individual RFM Insights
+    function applyRfmCardFilter(filter, value) {
+
+        if (!filter || !value) {
+            return;
+        }
+
+        // Clear the other card-based filter
+        if (filter === valueFilter && segmentFilter) {
+            segmentFilter.value = "";
+            segmentFilter.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+        } else if (filter === segmentFilter && valueFilter) {
+            valueFilter.value = "";
+            valueFilter.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+        }
+
+        filter.value = value.toLowerCase().trim();
+
+        filter.dispatchEvent(
+            new Event("change", { bubbles: true })
+        );
+
+        rfmTable.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    // HIGH / MEDIUM / LOW VALUE CARDS
+    const valueCards = document.querySelectorAll(".ci-value-card");
+
+    valueCards.forEach(function (card) {
+
+        function filterByValue() {
+            const value = (card.dataset.rfmValue || "").trim();
+
+            applyRfmCardFilter(valueFilter, value);
+        }
+
+        card.addEventListener("click", filterByValue);
+
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+
+        card.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                filterByValue();
+            }
+        });
+
+    });
+
+    // RFM BEHAVIOURAL SEGMENT CARDS
+    const segmentCards = document.querySelectorAll(
+        ".rfm-behaviour-card"
+    );
+
+    segmentCards.forEach(function (card) {
+
+        function filterBySegment() {
+            const segmentName = (
+                card.dataset.rfmSegment || ""
+            ).trim();
+
+            applyRfmCardFilter(segmentFilter, segmentName);
+        }
+
+        card.addEventListener("click", filterBySegment);
+
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+
+        card.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                filterBySegment();
+            }
+        });
+
+    });
+
 });
 </script>
 </body>

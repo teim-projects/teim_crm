@@ -401,7 +401,8 @@ def build_customer_features():
             followup_count += followup_counts.get(lead.pk, 0)
 
         customer_features.append({
-            "customer_id": customer_id,
+            "customer_id": customer_id,  # Internal database ID
+            "crm_customer_id": customer.customerid,  # Actual CRM Customer ID
             "customer_name": customer.fullname,
             "lead_count": lead_count,
             "active_leads": active_leads,

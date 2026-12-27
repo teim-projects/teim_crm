@@ -106,3 +106,48 @@ def calculate_rfm(transaction_features, analysis_date):
             data["customer_value"] = "Low Value"
 
     return rfm_customers
+
+def assign_rfm_segment(r_score, f_score):
+    """
+    Assign one mutually exclusive behavioural segment
+    using the customer's R and F scores.
+
+    Covers every possible R/F combination from 1 to 5.
+    Existing High/Medium/Low customer_value classification
+    is not modified.
+    """
+
+    if r_score >= 4 and f_score >= 4:
+        return "Champions"
+
+    if r_score == 3 and f_score >= 4:
+        return "Loyal Customers"
+
+    if r_score >= 4 and f_score in (2, 3):
+        return "Potential Loyalists"
+
+    if r_score == 5 and f_score == 1:
+        return "Recent Customers"
+
+    if r_score == 4 and f_score == 1:
+        return "Promising Customers"
+
+    if r_score == 3 and f_score <= 3:
+        return "Customers Needing Attention"
+
+    if r_score == 2 and f_score in (1, 2):
+        return "About to Sleep"
+
+    if r_score == 2 and f_score == 3:
+        return "At Risk"
+
+    if r_score <= 2 and f_score >= 4:
+        return "Can't Lose Them"
+
+    if r_score == 1 and f_score in (2, 3):
+        return "Hibernating"
+
+    if r_score == 1 and f_score == 1:
+        return "Lost Customers"
+
+    return "Unclassified"
