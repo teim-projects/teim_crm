@@ -35,12 +35,12 @@ app.conf.timezone = 'Asia/Kolkata'
 # }
 
 
-app.conf.beat_schedule = {
+app.conf.beat_schedule.update({
     "send-due-payment-alerts-everyday": {
         "task": "crmapp.tasks.send_due_payment_alerts",
         "schedule": crontab(hour=10, minute=0),  # daily at 10 AM
     },
-}
+})
 
 
 @app.task(bind=True)
